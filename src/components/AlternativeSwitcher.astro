@@ -1,0 +1,71 @@
+---
+// The switcher for design alternatives at /1, /2 and so on. Put it at the end
+// of each alternative's <body>. It is a control for the judges, not part of
+// any design, so it keeps its own look whatever the alternative's styles are.
+// When an alternative is chosen, delete the alternatives and keep this file.
+const pages = import.meta.glob('/src/pages/*/index.astro');
+const numbers = Object.keys(pages)
+  .map((path) => path.match(/^\/src\/pages\/(\d+)\/index\.astro$/)?.[1])
+  .filter((n): n is string => n !== undefined)
+  .map(Number)
+  .sort((a, b) => a - b);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const current = Number(
+  Astro.url.pathname.slice(base.length).split('/').filter(Boolean)[0],
+);
+---
+
+<nav class="alternative-switcher" aria-label="Design alternatives">
+  <span>Alternatives</span>
+  {
+    numbers.map((n) => (
+      <a href={`${base}/${n}/`} aria-current={n === current ? 'page' : undefined}>
+        {n}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .alternative-switcher {
+    all: initial;
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    z-index: 2147483647;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 4px 4px 12px;
+    border-radius: 999px;
+    background: #111;
+    color: #eee;
+    font: 500 13px/1 system-ui, sans-serif;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+  }
+  .alternative-switcher span {
+    margin-right: 4px;
+  }
+  .alternative-switcher a {
+    all: unset;
+    cursor: pointer;
+    min-width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: #eee;
+  }
+  .alternative-switcher a:hover {
+    background: #333;
+  }
+  .alternative-switcher a:focus-visible {
+    outline: 2px solid #8ab4ff;
+    outline-offset: 1px;
+  }
+  .alternative-switcher a[aria-current='page'] {
+    background: #eee;
+    color: #111;
+  }
+</style>

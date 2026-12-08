@@ -1,0 +1,23 @@
+# The concept of the product or idea this site presents. Fill it in before
+# designing. init.sh names this file after the site.
+#
+# If the product already has a concept elsewhere, such as its product
+# repository, design from that one and delete this file.
+$schema: https://refinery.systems/ontology/concept
+# What it is and what it is for, in a sentence or two.
+description: ""
+# What it is, through its parts: noun phrases, keyed by a lower-kebab-case slug.
+properties:
+  example-part: ""
+# What it does: verb phrases, keyed by slug. The site's copy draws on these.
+features:
+  example-feature: ""
+# What it is worth to the people it is for.
+benefits:
+  - ""
+# Questions still open, keyed Q01, Q02 and so on.
+open-questions:
+  Q01: ""
+# What it deliberately leaves out.
+exclusions:
+  - ""
