@@ -1,5 +1,5 @@
 {
-  "name": "<site name> Devcontainer",
+  "name": "intentional.foo Devcontainer",
   "image": "mcr.microsoft.com/devcontainers/base:noble",
   "features": {
     "ghcr.io/devcontainers/features/node:1": {},
