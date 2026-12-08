@@ -1,0 +1,5 @@
+---
+import DocsShell from '../_components/DocsShell.astro';
+import { Content, frontmatter } from '../../../prototype-docs/verify.md';
+---
+<DocsShell title={frontmatter.title} description={frontmatter.description} current="verify"><Content /></DocsShell>

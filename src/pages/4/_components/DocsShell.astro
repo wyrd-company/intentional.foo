@@ -1,0 +1,82 @@
+---
+import Layout from './Layout.astro';
+import { docsNav, builtDocs } from '../../../prototype-docs/nav';
+interface Props { title: string; description?: string; current: string; }
+const { title, description, current } = Astro.props;
+const href = (slug: string) => (slug === '' ? '/4/docs/' : `/4/docs/${slug}/`);
+---
+<Layout title={`${title} · intentional CLI docs`} description={description} area="cli">
+  <div class="a4-shell">
+    <aside class="a4-side" aria-label="CLI documentation">
+      <p class="a4-side-label">Intentional CLI <span class="a4-badge a4-avail">Available</span></p>
+      <details class="a4-side-details" open>
+        <summary>Pages</summary>
+        {docsNav.map((s) => (
+          <div class="a4-grp">
+            <h2>{s.section}</h2>
+            <ul>
+              {s.items.map((i) => builtDocs.includes(i.slug) ? (
+                <li><a href={href(i.slug)} aria-current={i.slug === current ? 'page' : undefined}>{i.title}</a></li>
+              ) : (
+                <li><span class="a4-soon">{i.title}<small>soon</small></span></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </details>
+    </aside>
+    <main id="main" class="a4-doc">
+      <p class="a4-crumb">CLI <span aria-hidden="true">/</span> {title}</p>
+      <h1>{title}</h1>
+      {description && <p class="a4-lede">{description}</p>}
+      <div class="a4-prose4"><slot /></div>
+      <aside class="a4-note">
+        <strong>Looking for the release process?</strong> Intentional Release, which carries a tagged version on to publication, is in use only for Wyrd's own repositories and is not open to others. <a href="/4/docs/release/">About that process</a>.
+      </aside>
+    </main>
+  </div>
+</Layout>
+<script>
+  // collapse the page list on small screens only
+  const d = document.querySelector<HTMLDetailsElement>('.a4-side-details');
+  if (d && window.matchMedia('(max-width: 900px)').matches) d.open = false;
+</script>
+<style is:global>
+  .alt4 .a4-shell { max-width:1160px; margin:0 auto; padding:0 24px; display:grid; grid-template-columns:250px minmax(0,1fr); gap:56px; }
+  .alt4 .a4-side { position:sticky; top:60px; align-self:start; max-height:calc(100vh - 60px); overflow:auto; padding:32px 0; font-size:15px; }
+  .alt4 .a4-side-label { margin:0 0 14px; font-weight:600; display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
+  .alt4 .a4-side-details summary { display:none; cursor:pointer; font-weight:600; padding:10px 0; }
+  .alt4 .a4-grp h2 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:#64748b; margin:20px 0 6px; font-weight:600; }
+  .alt4 .a4-grp ul { list-style:none; margin:0; padding:0; }
+  .alt4 .a4-grp a, .alt4 .a4-grp .a4-soon { display:flex; justify-content:space-between; align-items:center; padding:6px 10px; border-radius:8px; margin-left:-10px; text-decoration:none; }
+  .alt4 .a4-grp a { color:#1e293b; }
+  .alt4 .a4-grp a:hover { background:#f1f5f9; }
+  .alt4 .a4-grp a[aria-current] { background:#eef2ff; color:#4338ca; font-weight:600; }
+  .alt4 .a4-grp .a4-soon { color:#64748b; cursor:default; }
+  .alt4 .a4-grp small { font-size:11px; border:1px solid #e2e8f0; border-radius:99px; padding:0 7px; color:#64748b; }
+  .alt4 .a4-doc { width:100%; padding:40px 0 0; max-width:760px; min-width:0; }
+  .alt4 .a4-crumb { margin:0 0 8px; font-size:14px; color:#64748b; }
+  .alt4 .a4-doc h1 { font-size:clamp(34px,5vw,46px); line-height:1.1; letter-spacing:-.025em; margin:0 0 12px; }
+  .alt4 .a4-lede { font-size:20px; color:#475569; margin:0 0 28px; }
+  .alt4 .a4-prose4 { border-top:1px solid #e2e8f0; padding-top:24px; }
+  .alt4 .a4-prose4 h2 { font-size:25px; letter-spacing:-.015em; margin:2.1em 0 .5em; line-height:1.2; }
+  .alt4 .a4-prose4 h2::before { content:''; display:inline-block; width:8px; height:8px; border-radius:2px; background:#4338ca; margin-right:10px; vertical-align:middle; position:relative; top:-2px; }
+  .alt4 .a4-prose4 p, .alt4 .a4-prose4 li { color:#1e293b; }
+  .alt4 .a4-prose4 p { margin:0 0 1em; } .alt4 .a4-prose4 pre { margin:0 0 1.1em; }
+  .alt4 .a4-prose4 ul { padding-left:1.2em; } .alt4 .a4-prose4 li { margin:.35em 0; }
+  .alt4 .a4-prose4 :not(pre) > code { background:#eef2ff; color:#3730a3; padding:.12em .4em; border-radius:6px; font-size:.86em; }
+  .alt4 .a4-prose4 pre { background:#0f172a !important; color:#e2e8f0; border-radius:12px; padding:16px 18px; overflow-x:auto; font-size:14px; line-height:1.6; border:1px solid #1e293b; }
+  .alt4 .a4-prose4 pre code { background:none; padding:0; color:inherit; }
+  .alt4 .a4-prose4 table { width:100%; border-collapse:collapse; font-size:15px; display:block; overflow-x:auto; }
+  .alt4 .a4-prose4 th { text-align:left; background:#f8fafc; font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:#475569; }
+  .alt4 .a4-prose4 th, .alt4 .a4-prose4 td { padding:10px 14px; border:1px solid #e2e8f0; vertical-align:top; }
+  .alt4 .a4-prose4 td:first-child { white-space:nowrap; }
+  .alt4 .a4-note { margin-top:56px; padding:18px 20px; border:1px dashed #cbd5e1; border-radius:14px; background:#f8fafc; font-size:15px; color:#334155; }
+  @media (max-width:900px) {
+    .alt4 .a4-shell { grid-template-columns:minmax(0,1fr); gap:0; padding:0 18px; }
+    .alt4 .a4-side { position:static; max-height:none; padding:16px 0 0; border-bottom:1px solid #e2e8f0; }
+    .alt4 .a4-side-label { flex-direction:row; align-items:center; }
+    .alt4 .a4-side-details summary { display:block; }
+    .alt4 .a4-doc { padding-top:24px; }
+  }
+</style>

@@ -1,0 +1,43 @@
+---
+const cmds = [
+  { id: 'brew', label: 'Homebrew', cmd: 'brew install wyrd-company/tools/intentional' },
+  { id: 'cargo', label: 'Cargo', cmd: 'cargo install intentional-cli --locked' },
+  { id: 'npm', label: 'npm', cmd: 'npm install --global @wyrd-company/intentional' },
+  { id: 'npx', label: 'npx', cmd: 'npx --yes @wyrd-company/intentional --version' },
+];
+---
+<div class="inst" data-inst>
+  <div role="tablist" aria-label="Install method" class="inst-tabs">
+    {cmds.map((c, i) => <button role="tab" type="button" aria-selected={i === 0 ? 'true' : 'false'} data-cmd={c.cmd}>{c.label}</button>)}
+  </div>
+  <div class="inst-row">
+    <code class="inst-cmd"><span aria-hidden="true">$ </span><span data-out>{cmds[0].cmd}</span></code>
+    <button type="button" class="inst-copy" data-copy>Copy</button>
+  </div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-inst]').forEach((root) => {
+    const out = root.querySelector('[data-out]')!;
+    const tabs = root.querySelectorAll<HTMLButtonElement>('[role=tab]');
+    tabs.forEach((t) => t.addEventListener('click', () => {
+      tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+      out.textContent = t.dataset.cmd ?? '';
+    }));
+    const copy = root.querySelector<HTMLButtonElement>('[data-copy]')!;
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(out.textContent ?? ''); copy.textContent = 'Copied'; } catch { copy.textContent = 'Select and copy'; }
+      setTimeout(() => (copy.textContent = 'Copy'), 1600);
+    });
+  });
+</script>
+<style>
+  .inst { border:1px solid #cbd5e1; border-radius:14px; background:#fff; overflow:hidden; box-shadow:0 1px 2px rgb(15 23 42 / .06), 0 8px 24px -12px rgb(67 56 202 / .25); max-width:640px; }
+  .inst-tabs { display:flex; gap:2px; padding:6px 6px 0; background:#f1f5f9; border-bottom:1px solid #e2e8f0; overflow-x:auto; }
+  .inst-tabs button { font:500 14px 'Inter Tight',sans-serif; color:#475569; background:transparent; border:0; padding:8px 14px; border-radius:8px 8px 0 0; cursor:pointer; }
+  .inst-tabs button[aria-selected=true] { background:#fff; color:#4338ca; box-shadow:0 -1px 0 #e2e8f0 inset; }
+  .inst-row { display:flex; align-items:center; gap:8px; padding:12px 12px 12px 16px; }
+  .inst-cmd { flex:1; font-size:14.5px; color:#0f172a; overflow-x:auto; white-space:nowrap; padding:4px 0; }
+  .inst-cmd span:first-child { color:#64748b; }
+  .inst-copy { font:600 13px 'Inter Tight',sans-serif; background:#4338ca; color:#fff; border:0; border-radius:8px; padding:8px 14px; cursor:pointer; min-width:64px; }
+  .inst-copy:hover { background:#3730a3; }
+</style>

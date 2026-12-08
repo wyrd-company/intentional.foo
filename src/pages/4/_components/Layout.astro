@@ -1,0 +1,88 @@
+---
+import '../../../styles/tailwind.css';
+import AlternativeSwitcher from '../../../components/AlternativeSwitcher.astro';
+interface Props { title: string; description?: string; area?: 'home' | 'cli' | 'release'; }
+const { title, description = 'Intentional versions and releases repositories in any package ecosystem.', area = 'home' } = Astro.props;
+const tabs = [
+  { key: 'cli', label: 'CLI', href: '/4/docs/' },
+  { key: 'release', label: 'Intentional Release', href: '/4/docs/release/' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body class="alt4">
+    <a href="#main" class="a4-skip">Skip to content</a>
+    <header class="a4-top">
+      <div class="a4-top-in">
+        <a href="/4/" class="a4-brand" aria-label="intentional home">
+          <img src="/brand/logo.svg" alt="" width="26" height="26" />
+          <span>intentional</span>
+        </a>
+        <nav aria-label="Primary" class="a4-top-nav">
+          {area === 'home' ? (
+            <>
+              <a href="/4/#layers">Layers</a>
+              <a href="/4/#ladder" class="a4-hide-sm">Ladder</a>
+            </>
+          ) : (
+            tabs.map((t) => (
+              <a href={t.href} class="a4-tab" aria-current={t.key === area ? 'page' : undefined}>{t.label}</a>
+            ))
+          )}
+          {area === 'home' && <a href="/4/docs/">Docs</a>}
+          <a href="https://github.com/wyrd-company/intentional" class="a4-gh">GitHub<span class="a4-hide-sm"> ↗</span></a>
+        </nav>
+      </div>
+    </header>
+    <slot />
+    <footer class="a4-foot">
+      <div class="a4-wrap a4-foot-in">
+        <p>Made by <a href="https://wyrd.company">Wyrd</a>. The <code>intentional</code> CLI is available now. Intentional Release is in use only for Wyrd's own repositories and is not open to others.</p>
+        <p><a href="/4/docs/">CLI docs</a> · <a href="/4/docs/release/">Intentional Release</a> · <a href="https://github.com/wyrd-company/intentional">Source</a></p>
+      </div>
+    </footer>
+    <AlternativeSwitcher />
+  </body>
+</html>
+<style is:global>
+  .alt4 { --ink:#0f172a; --mute:#475569; --line:#e2e8f0; --soft:#f8fafc; --acc:#4338ca; --acc-soft:#eef2ff;
+    margin:0; font-family:'Inter Tight',system-ui,sans-serif; color:var(--ink); background:#fff; font-size:17px; line-height:1.55; -webkit-font-smoothing:antialiased; }
+  .alt4 *, .alt4 *::before, .alt4 *::after { box-sizing:border-box; }
+  .alt4 a { color:var(--acc); text-underline-offset:3px; }
+  .alt4 a:focus-visible, .alt4 button:focus-visible { outline:3px solid #818cf8; outline-offset:2px; border-radius:4px; }
+  .alt4 code, .alt4 pre, .alt4 .a4-mono { font-family:'JetBrains Mono',ui-monospace,monospace; }
+  .alt4 .a4-wrap { max-width:1160px; margin:0 auto; padding:0 24px; }
+  .alt4 .a4-skip { position:absolute; left:-999px; top:8px; background:#fff; padding:8px 12px; z-index:100; }
+  .alt4 .a4-skip:focus { left:8px; }
+  .alt4 .a4-top { position:sticky; top:0; z-index:20; background:rgb(255 255 255 / .92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  .alt4 .a4-top-in { max-width:1160px; margin:0 auto; padding:0 24px; height:60px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .alt4 .a4-brand { display:flex; align-items:center; gap:8px; font-weight:700; font-size:19px; color:var(--ink); text-decoration:none; letter-spacing:-.01em; }
+  .alt4 .a4-top-nav { display:flex; align-items:center; gap:4px; font-size:15px; font-weight:500; }
+  .alt4 .a4-top-nav a { color:var(--mute); text-decoration:none; padding:8px 10px; border-radius:8px; white-space:nowrap; }
+  .alt4 .a4-top-nav a:hover { color:var(--ink); background:var(--soft); }
+  .alt4 .a4-top-nav a.tab[aria-current] { color:var(--acc); background:var(--acc-soft); }
+  .alt4 .a4-top-nav a.gh { border:1px solid var(--line); color:var(--ink); }
+  .alt4 .a4-foot { border-top:1px solid var(--line); background:var(--soft); margin-top:96px; padding:32px 0 88px; color:var(--mute); font-size:15px; }
+  .alt4 .a4-foot-in { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px 32px; }
+  .alt4 .a4-foot p { margin:0; max-width:640px; }
+  @media (max-width:640px) { .alt4 .a4-hide-sm { display:none; } .alt4 .a4-top-nav a { padding:8px 8px; font-size:14px; } .alt4 .a4-top-in{padding:0 14px;} .alt4 .a4-brand span{display:none;} .alt4 .a4-top-nav a.a4-gh{padding:8px 10px;} }
+  body.alt4.alt4 :is(h1,h2,h3,p,li,dt,dd,td,th,figcaption,summary,small,a,button){ font-family:"Inter Tight",system-ui,sans-serif; }
+  body.alt4.alt4 :is(h1,h2,h3){ color:#0f172a; font-style:normal; text-transform:none; }
+  /* badges */
+  .alt4 .a4-badge { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; padding:3px 10px 3px 8px; border-radius:999px; border:1px solid; white-space:nowrap; line-height:1.4; }
+  .alt4 .a4-badge::before { content:''; width:7px; height:7px; border-radius:50%; background:currentColor; }
+  .alt4 .a4-badge.a4-avail { color:#047857; background:#ecfdf5; border-color:#a7f3d0; }
+  .alt4 .a4-badge.a4-ours { color:#92400e; background:#fffbeb; border-color:#fde68a; }
+  .alt4 .a4-badge.a4-design { color:#475569; background:#f8fafc; border-color:#cbd5e1; border-style:dashed; }
+  .alt4 .a4-badge.a4-design::before { background:transparent; border:1.5px solid currentColor; }
+</style>
