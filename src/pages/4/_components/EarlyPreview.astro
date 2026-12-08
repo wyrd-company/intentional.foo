@@ -1,0 +1,34 @@
+---
+interface Props { id?: string; }
+const { id = 'preview-form' } = Astro.props;
+---
+<form class="ep" data-ep>
+  <label for={`${id}-email`}>Email address</label>
+  <div class="ep-row">
+    <input id={`${id}-email`} name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+    <button type="submit">Join the early preview</button>
+  </div>
+  <p class="ep-thanks" role="status" hidden>Thank you. Your address is noted for the Intentional Release early preview.</p>
+</form>
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-ep]').forEach((f) => {
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!f.reportValidity()) return;
+      f.querySelector('.ep-row')!.setAttribute('hidden', '');
+      f.querySelector('label')!.setAttribute('hidden', '');
+      f.querySelector<HTMLElement>('.ep-thanks')!.hidden = false;
+    });
+  });
+</script>
+<style>
+  .ep { max-width:520px; width:100%; min-width:0; }
+  .ep label { display:block; font-size:14px; font-weight:600; margin-bottom:6px; color:#0f172a; }
+  .ep-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .ep input { flex:1 1 220px; min-width:0; font:inherit; font-size:16px; padding:10px 12px; border:1px solid #94a3b8; border-radius:10px; background:#fff; color:#0f172a; }
+  .ep input:focus-visible { outline:3px solid #818cf8; outline-offset:1px; }
+  .ep button { font:600 15px 'Inter Tight',sans-serif; background:#4338ca; color:#fff; border:0; border-radius:10px; padding:11px 18px; cursor:pointer; }
+  .ep button:hover { background:#3730a3; }
+  .ep-thanks { margin:0; padding:12px 14px; border-radius:10px; background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; font-weight:500; }
+  .ep [hidden] { display:none; }
+</style>

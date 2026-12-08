@@ -1,6 +1,6 @@
 ---
-interface Props { kind: 'avail' | 'ours' | 'design'; }
-const labels = { avail: 'Available', ours: 'Our repositories only', design: 'Designed' } as const;
+interface Props { kind: 'avail' | 'preview'; }
+const labels = { avail: 'Available', preview: 'Early preview' } as const;
 const { kind } = Astro.props;
 ---
 <span class={`a4-badge a4-${kind}`}><slot>{labels[kind]}</slot></span>

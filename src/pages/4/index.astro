@@ -2,24 +2,25 @@
 import Layout from './_components/Layout.astro';
 import Badge from './_components/Badge.astro';
 import Install from './_components/Install.astro';
+import EarlyPreview from './_components/EarlyPreview.astro';
 const cliSteps = ['init', 'add', 'status', 'apply', 'tag', 'verify'];
 const ecosystems = ['npm', 'Cargo', 'Pub', 'Python (PEP 621)', 'MSBuild', 'Go modules', 'Dev Container Features and Templates', 'Any JSON, TOML or YAML version field'];
 const ladder = [
-  { name: 'Versioned', kind: 'avail', by: 'The CLI', text: 'Each change declares its effect on the version. Versions and changelogs are computed and written for you.' },
-  { name: 'Tracked', kind: 'ours', by: 'The release template', text: 'A release is followed from its tag to every place it is published. Offered today, in Wyrd\'s own repositories.' },
-  { name: 'Proven', kind: 'design', by: 'Designed', text: 'Designed as the next level. The release template does not offer it yet.' },
-  { name: 'Gated', kind: 'design', by: 'Designed', text: 'Designed to include approval before production. The release template does not offer it yet.' },
+  { name: 'Versioned', by: 'Intentional versions', text: 'Versions, changelogs and tags come from Intentional\'s intents, the same ones the CLI gives you.' },
+  { name: 'Tracked', by: 'The release service', text: 'Each release is followed from its tag to every place it is published, and the service knows what it is waiting on.' },
+  { name: 'Proven', by: 'Tests and records', text: 'Each package is tested before publication, and each release records who made it, from which commit and workflow, and what was checked.' },
+  { name: 'Gated', by: 'A person approves', text: 'A release waits until its build has passed staging and someone you trust approves production, with one press in GitHub.' },
 ] as const;
 ---
 <Layout title="intentional: release versioning for every ecosystem, and an optional process on top">
   <main id="main">
     <section class="a4-hero a4-wrap">
       <div class="a4-hero-copy">
-        <p class="a4-eyebrow"><Badge kind="avail" /> The CLI is available now</p>
-        <h1>One tool for the version. An optional process for the release.</h1>
-        <p class="a4-sub">Intentional is a command line tool that versions repositories in any package ecosystem and records each release as a verifiable Git tag. A separate, optional layer, Intentional Release, takes a tagged version on to publication. Here is what each layer is, and what you can use today.</p>
+        <p class="a4-eyebrow"><Badge kind="avail" /> The CLI is available now <Badge kind="preview" /> Release</p>
+        <h1>One tool for the version. A service for the release.</h1>
+        <p class="a4-sub">Intentional is a command line tool that versions repositories in any package ecosystem and records each release as a verifiable Git tag. A second layer, Intentional Release, takes a tagged version through build, staging, approval and publication. It is in early preview. Here is what each layer is and how to start with it.</p>
         <Install />
-        <p class="a4-ctas"><a class="a4-btn" href="/4/docs/">Read the docs</a> <a class="a4-btn a4-ghost" href="https://github.com/wyrd-company/intentional">View the source ↗</a></p>
+        <p class="a4-ctas"><a class="a4-btn" href="/4/docs/">Read the docs</a> <a class="a4-btn a4-ghost" href="https://github.com/wyrd-company/intentional">View the source ↗</a> <a class="a4-btn a4-ghost" href="#preview">Join the early preview</a></p>
       </div>
       <figure class="a4-hero-fig">
         <img src="/brand/demo.gif" width="640" alt="Terminal recording: intentional add declares a change, then intentional status shows the pending release." loading="eager" />
@@ -29,16 +30,16 @@ const ladder = [
 
     <section id="layers" class="a4-wrap a4-sec">
       <h2>Two layers, with a clear line between them</h2>
-      <p class="a4-sec-lede">The CLI stands alone and needs only Git. The release process sits on top of it and reads what the CLI records. Each layer is labelled with where it stands today.</p>
+      <p class="a4-sec-lede">The CLI stands alone, needs only Git and works with any release process. Intentional Release builds on it and reads what the CLI records. Each layer is labelled with where it stands.</p>
 
       <div class="a4-stack">
         <div class="a4-layer a4-top-layer">
           <div class="a4-layer-head">
             <h3>Layer 2 · Intentional Release</h3>
-            <Badge kind="ours" />
+            <Badge kind="preview" />
           </div>
-          <p>An optional release service and a template of small release workflows. It follows a tagged version through build, staging and publication. It is in use only for Wyrd's own repositories and is not open to others.</p>
-          <ul class="a4-chips"><li>Build</li><li>Staging and smoke tests</li><li>Publish to each registry</li><li>Hold and retry</li></ul>
+          <p>A release service and a chain of small release workflows. It follows a tagged version from the tag to everywhere your users get it: one build, staged and tested, approved by a person when you want one, then published.</p>
+          <ul class="a4-chips"><li>Build once</li><li>Staging and tests</li><li>Approval</li><li>Publish everywhere</li><li>Retry a failed step</li></ul>
         </div>
 
         <div class="a4-link" aria-hidden="true">
@@ -62,7 +63,7 @@ const ladder = [
 
         <div class="a4-layer a4-git-layer">
           <h3>Your repository and your process</h3>
-          <p>Intent files, manifests, changelogs and annotated tags live in Git. Commits, pushes, builds and publication stay yours, whichever CI you use.</p>
+          <p>Intent files, manifests, changelogs and annotated tags live in Git. Commits, pushes and builds stay yours, whichever CI you use.</p>
         </div>
       </div>
 
@@ -77,13 +78,13 @@ const ladder = [
           <a href="/4/docs/">CLI docs →</a>
         </article>
         <article class="a4-card">
-          <div class="a4-layer-head"><h3>Intentional Release</h3><Badge kind="ours" /></div>
+          <div class="a4-layer-head"><h3>Intentional Release</h3><Badge kind="preview" /></div>
           <dl>
-            <dt>Use it</dt><dd>Not open to other organizations. There is no sign-up, price or date.</dd>
-            <dt>Runs</dt><dd>Wyrd's own repositories, including this CLI.</dd>
+            <dt>Use it</dt><dd>Join the early preview, then adopt a repository from a short interview.</dd>
+            <dt>Runs</dt><dd>Your own workflows build; the service carries each release on.</dd>
             <dt>Reads</dt><dd>The Release Model, <code>.intentional/release-model.json</code>.</dd>
           </dl>
-          <a href="/4/docs/release/">About this process →</a>
+          <a href="/4/docs/release/">Adopt a repository →</a>
         </article>
       </div>
     </section>
@@ -91,13 +92,12 @@ const ladder = [
     <section id="ladder" class="a4-sec a4-ladder-sec">
       <div class="a4-wrap">
         <h2>The accountability ladder</h2>
-        <p class="a4-sec-lede">Four levels of release accountability. Each adds to the one below. Two exist today; two are designed and not offered.</p>
+        <p class="a4-sec-lede">Intentional Release offers four levels of release accountability. Each adds to the one below, and the owner chooses the level each repository climbs to.</p>
         <ol class="a4-ladder">
           {ladder.map((l, i) => (
-            <li class={`a4-rung a4-${l.kind}`} style={`--n:${i}`}>
+            <li class="a4-rung" style={`--n:${i}`}>
               <span class="a4-rung-n a4-mono">{i + 1}</span>
               <h3>{l.name}</h3>
-              <Badge kind={l.kind} />
               <p class="a4-by">{l.by}</p>
               <p>{l.text}</p>
             </li>
@@ -120,11 +120,22 @@ const ladder = [
       <ul class="a4-eco">{ecosystems.map((e) => <li>{e}</li>)}</ul>
     </section>
 
+    <section id="preview" class="a4-wrap a4-sec">
+      <div class="a4-cta a4-cta-prev">
+        <div>
+          <p class="a4-eyebrow2"><Badge kind="preview" /></p>
+          <h2>Join the Intentional Release early preview</h2>
+          <p>Leave your email address and we will be in touch about adopting Release for your repositories. Release also works for private repositories on any GitHub plan.</p>
+        </div>
+        <EarlyPreview />
+      </div>
+    </section>
+
     <section class="a4-wrap a4-sec">
       <div class="a4-cta">
         <div>
-          <h2>Start with the layer you can use today</h2>
-          <p>Install the CLI, run <code>intentional init</code> in a repository, and declare your first change.</p>
+          <h2>Start with the CLI</h2>
+          <p>Install the CLI, run <code>intentional init</code> in a repository, and declare your first change. Release is there when you want it.</p>
         </div>
         <Install />
       </div>
@@ -173,9 +184,7 @@ const ladder = [
   .alt4 .a4-ladder-sec .a4-sec-lede { margin-bottom:40px; }
   .alt4 .a4-ladder { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,1fr); gap:16px; align-items:end; }
   .alt4 .a4-rung { position:relative; background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px; min-height:calc(190px + var(--n) * 28px); display:flex; flex-direction:column; align-items:flex-start; gap:6px; }
-  .alt4 .a4-rung.a4-avail { border-color:#6ee7b7; border-top:4px solid #10b981; }
-  .alt4 .a4-rung.a4-ours { border-color:#fcd34d; border-top:4px solid #f59e0b; }
-  .alt4 .a4-rung.a4-design { border-style:dashed; border-color:#94a3b8; background:transparent; }
+  .alt4 .a4-rung { border-color:#c7d2fe; border-top:4px solid #4338ca; }
   .alt4 .a4-rung h3 { margin:0; font-size:21px; }
   .alt4 .a4-rung p { margin:0; font-size:15px; color:#334155; }
   .alt4 .a4-rung .a4-by { color:#64748b; font-size:13.5px; font-weight:500; }
@@ -186,6 +195,7 @@ const ladder = [
   .alt4 .a4-eco { list-style:none; display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; }
   .alt4 .a4-eco li { border:1px solid #cbd5e1; border-radius:999px; padding:5px 14px; font-size:15px; background:#fff; }
   .alt4 .a4-cta { background:linear-gradient(135deg,#eef2ff,#f8fafc); border:1px solid #c7d2fe; border-radius:24px; padding:40px; display:grid; grid-template-columns:1fr 1.1fr; gap:32px; align-items:center; }
+  .alt4 .a4-cta > * { min-width:0; } .alt4 .a4-eyebrow2 { margin:0 0 12px; } .alt4 .a4-cta-prev { background:linear-gradient(135deg,#f8fafc,#eef2ff); }
   .alt4 .a4-cta h2 { font-size:28px; } .alt4 .a4-cta p { color:var(--mute); margin:0; }
   @media (max-width:960px) {
     .alt4 .a4-hero { grid-template-columns:minmax(0,1fr); gap:32px; padding-top:36px; }

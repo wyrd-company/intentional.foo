@@ -1,17 +1,18 @@
 ---
 import Layout from './Layout.astro';
-import { docsNav, builtDocs } from '../../../prototype-docs/nav';
-interface Props { title: string; description?: string; current: string; }
-const { title, description, current } = Astro.props;
+import { docsNav, releaseNav, builtDocs } from '../../../prototype-docs/nav';
+interface Props { title: string; description?: string; current: string; area?: 'cli' | 'release'; }
+const { title, description, current, area = 'cli' } = Astro.props;
+const nav = area === 'release' ? releaseNav : docsNav;
 const href = (slug: string) => (slug === '' ? '/4/docs/' : `/4/docs/${slug}/`);
 ---
-<Layout title={`${title} · intentional CLI docs`} description={description} area="cli">
+<Layout title={`${title} · ${area === 'release' ? 'Intentional Release' : 'intentional CLI'} docs`} description={description} area={area}>
   <div class="a4-shell">
-    <aside class="a4-side" aria-label="CLI documentation">
-      <p class="a4-side-label">Intentional CLI <span class="a4-badge a4-avail">Available</span></p>
+    <aside class="a4-side" aria-label={area === 'release' ? 'Intentional Release documentation' : 'CLI documentation'}>
+      <p class="a4-side-label">{area === 'release' ? 'Intentional Release' : 'Intentional CLI'} {area === 'release' ? <span class="a4-badge a4-preview">Early preview</span> : <span class="a4-badge a4-avail">Available</span>}</p>
       <details class="a4-side-details" open>
         <summary>Pages</summary>
-        {docsNav.map((s) => (
+        {nav.map((s) => (
           <div class="a4-grp">
             <h2>{s.section}</h2>
             <ul>
@@ -26,12 +27,16 @@ const href = (slug: string) => (slug === '' ? '/4/docs/' : `/4/docs/${slug}/`);
       </details>
     </aside>
     <main id="main" class="a4-doc">
-      <p class="a4-crumb">CLI <span aria-hidden="true">/</span> {title}</p>
+      <p class="a4-crumb">{area === 'release' ? 'Intentional Release' : 'CLI'} <span aria-hidden="true">/</span> {title}</p>
       <h1>{title}</h1>
       {description && <p class="a4-lede">{description}</p>}
       <div class="a4-prose4"><slot /></div>
       <aside class="a4-note">
-        <strong>Looking for the release process?</strong> Intentional Release, which carries a tagged version on to publication, is in use only for Wyrd's own repositories and is not open to others. <a href="/4/docs/release/">About that process</a>.
+        {area === 'release' ? (
+          <><strong>Want to try it?</strong> Intentional Release is in early preview. <a href="/4/#preview">Join the early preview</a>. It builds on the <code>intentional</code> CLI: <a href="/4/docs/">CLI docs</a>.</>
+        ) : (
+          <><strong>Looking for the release process?</strong> Intentional Release carries a tagged version on to publication, and is in early preview. <a href="/4/docs/release/">Adopt a repository</a> or <a href="/4/#preview">join the early preview</a>.</>
+        )}
       </aside>
     </main>
   </div>
