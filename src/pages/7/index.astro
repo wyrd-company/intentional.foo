@@ -1,0 +1,99 @@
+---
+import Layout from './_components/Layout.astro';
+import Audience from './_components/Audience';
+import Install from './_components/Install.astro';
+const benefits = [
+  ['Intent at change time', 'What changed and why it matters is decided by the person who made the change, not reconstructed at release time.'],
+  ['One tool, every ecosystem', 'A repository that releases in several ecosystems gets one tool and one set of rules, instead of one tool for each.'],
+  ['Checkable from Git alone', 'Anyone can verify what was released, and from what, offline, using only the annotated tags.'],
+  ['Your manifests, untouched', 'Only the version fields change. Formatting and comments stay as you wrote them.'],
+  ['Fits your process', 'It versions and tags. Commits, pushes, builds and publication stay with the CI you already run.'],
+  ['A guide that matches the binary', 'Agents get a workflow guide embedded in each installed version, so it never describes a different release of the tool.'],
+];
+const ecosystems = ['npm', 'Cargo', 'Pub', 'Python (PEP 621)', 'MSBuild', 'Go modules', 'Dev Container Features and Templates', 'Any JSON, TOML or YAML version field'];
+---
+<Layout title="intentional: release versioning built for you and your agent">
+  <Audience client:load />
+
+  <section class="a7-wrap a7-section" aria-labelledby="skill-title">
+    <div class="a7-split">
+      <div>
+        <p class="a7-eyebrow">For agents</p>
+        <h2 id="skill-title" class="a7-h2">A release guide your agent can install.</h2>
+        <p>Instructions for coding agents usually live in a wiki, a prompt, or someone’s head, and drift from the tool they describe. Here the guide ships inside the binary.</p>
+        <ul>
+          <li><strong>One command.</strong> <code>intentional skill</code> prints a valid SKILL.md you can drop into an agent’s skill directory.</li>
+          <li><strong>Same version as the CLI.</strong> Upgrade intentional and the guide upgrades with it.</li>
+          <li><strong>Clear limits.</strong> It spells out what Intentional owns, and says the commit, the push and the publish happen only when you grant that authority.</li>
+        </ul>
+      </div>
+      <pre tabindex="0"><code>$ intentional skill
+---
+name: intentional
+description: Operate Intentional's intent-driven polyglot
+  versioning and release workflow safely...
+---
+
+# Operate Intentional
+
+## Preserve the authority boundary
+
+Treat these as Intentional-owned state:
+
+- `.intentional/config.yml` defines release units,
+  projections, dependency propagation, tags...
+- `.intentional/intents/*.md` declare pending
+  user-visible changes and bumps.
+- annotated Git tags record released versions...
+
+Intentional may write its state, projected files,
+changelogs, and annotated tags. It does not commit,
+push, publish packages, create forge releases, or
+open pull requests.</code></pre>
+    </div>
+  </section>
+
+  <section class="a7-wrap a7-section" aria-labelledby="why-title">
+    <p class="a7-eyebrow">Why people stay</p>
+    <h2 id="why-title" class="a7-h2">Built for how you already release.</h2>
+    <ul class="a7-benefits">
+      {benefits.map(([h, p]) => <li><strong>{h}</strong>{p}</li>)}
+    </ul>
+  </section>
+
+  <section class="a7-wrap a7-section" aria-labelledby="eco-title">
+    <div class="a7-split">
+      <div>
+        <p class="a7-eyebrow">Ecosystems</p>
+        <h2 id="eco-title" class="a7-h2">A Rust crate, an npm launcher and an Action? One version.</h2>
+        <p>Release units are the things that version and release together. Each has one version, one changelog and one primary tag, and can project that version into one manifest, several, or none.</p>
+      </div>
+      <div>
+        <ul class="a7-chips">{ecosystems.map((e) => <li>{e}</li>)}</ul>
+        <p>Intentional writes the version without reformatting anything else in the file.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="a7-wrap a7-section" aria-labelledby="use-title">
+    <div class="a7-how">
+      <p class="a7-eyebrow">How we use it</p>
+      <h2 id="use-title" class="a7-h2">We release intentional with intentional.</h2>
+      <p>Wyrd, the company that makes it, runs its own releases this way. After the tag, an optional release process called Intentional Release carries each version through build, staging and publication. It reads the Release Model that the CLI commits to your repository.</p>
+      <p><strong style="color:var(--text)">Intentional Release is not open to other repositories yet.</strong> The CLI does not need it, and works without it. We are not taking sign-ups, and have no date to give.</p>
+      <ol class="a7-ladder" aria-label="Accountability ladder">
+        <li class="on"><b>Versioned</b><span>The CLI</span></li>
+        <li class="on"><b>Tracked</b><span>In our release template</span></li>
+        <li><b>Proven</b>Designed, not offered</li>
+        <li><b>Gated</b>Designed, not offered</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="a7-wrap a7-final" aria-labelledby="go-title">
+    <p class="a7-eyebrow">Install</p>
+    <h2 id="go-title" class="a7-h2">Install it, then tell your agent.</h2>
+    <Install />
+    <p class="a7-links" style="justify-content:center;margin-top:28px"><a href="/7/docs/">Get started</a><a href="/7/docs/verify/">Verify a release</a><a href="https://github.com/wyrd-company/intentional">Source on GitHub</a></p>
+  </section>
+</Layout>

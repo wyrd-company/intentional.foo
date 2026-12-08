@@ -1,0 +1,9 @@
+---
+import DocsShell from '../_components/DocsShell.astro';
+import { Content, frontmatter } from '../../../prototype-docs/get-started.md';
+import raw from '../../../prototype-docs/get-started.md?raw';
+---
+<DocsShell title={frontmatter.title} description={frontmatter.description} slug="" markdown={raw}>
+  <Content />
+  <nav slot="after" class="a7-pager" aria-label="Pages"><span></span><a href="/7/docs/verify/">Verify a release →</a></nav>
+</DocsShell>

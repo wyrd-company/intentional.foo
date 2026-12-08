@@ -1,0 +1,14 @@
+---
+import CopyButton from './CopyButton';
+const cmds = [
+  ['Homebrew', 'brew install wyrd-company/tools/intentional'],
+  ['Cargo', 'cargo install intentional-cli --locked'],
+  ['npm', 'npm install --global @wyrd-company/intentional'],
+  ['npx', 'npx --yes @wyrd-company/intentional --version'],
+];
+---
+<ul class="a7-installs">
+  {cmds.map(([name, cmd]) => (
+    <li><code><span style="color:var(--muted)">{name}&nbsp;&nbsp;</span>{cmd}</code><CopyButton client:load text={cmd} /></li>
+  ))}
+</ul>

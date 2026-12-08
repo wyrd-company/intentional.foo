@@ -1,0 +1,51 @@
+---
+import Layout from './Layout.astro';
+import CopyButton from './CopyButton';
+import { docsNav, builtDocs } from '../../../prototype-docs/nav.ts';
+const { title, description, slug, markdown } = Astro.props;
+const href = (s: string) => (s === '' ? '/7/docs/' : `/7/docs/${s}/`);
+---
+<Layout title={`${title} · intentional docs`} description={description} current={slug === '' ? 'docs' : slug}>
+  <div class="a7-wrap a7-docs">
+    <details class="a7-side" open>
+      <summary>Documentation</summary>
+      <nav aria-label="Documentation">
+        {docsNav.map((group) => (
+          <>
+            <h2>{group.section}</h2>
+            <ul>
+              {group.items.map((item) => (
+                <li>
+                  {builtDocs.includes(item.slug) ? (
+                    <a href={href(item.slug)} aria-current={item.slug === slug ? 'page' : undefined}>{item.title}</a>
+                  ) : (
+                    <span class="a7-soon">{item.title}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        ))}
+      </nav>
+    </details>
+    <article class="a7-article">
+      <div class="a7-tools">
+        <p class="a7-crumb">Docs / {title}</p>
+        <CopyButton client:load text={markdown} label="Copy page as Markdown" copiedLabel="Markdown copied" />
+      </div>
+      <div class="a7-agentbox">
+        <div><b>For agents</b><span>Run <code>intentional skill</code> to print the full workflow as a SKILL.md that matches your installed version.</span></div>
+        <CopyButton client:load text="intentional skill" label="Copy command" />
+      </div>
+      <div class="a7-prose">
+        <h1>{title}</h1>
+        <p class="a7-desc">{description}</p>
+        <slot />
+      </div>
+      <slot name="after" />
+    </article>
+  </div>
+  <script is:inline>
+    if (window.matchMedia('(max-width: 980px)').matches) document.querySelector('.a7-side')?.removeAttribute('open');
+  </script>
+</Layout>
