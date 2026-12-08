@@ -1,0 +1,20 @@
+---
+import Shell from '../../_components/Shell.astro';
+import PreviewForm from '../../_components/PreviewForm.astro';
+import { Content, frontmatter } from '../../../../prototype-docs/release-adopt.md';
+---
+<Shell title={frontmatter.title} description={frontmatter.description} current="release">
+  <article class="prose">
+    <p class="eyebrow">Intentional Release · Adopt a repository</p>
+    <h1>{frontmatter.title} <span class="badge">Early preview</span></h1>
+    <p class="lede">{frontmatter.description}</p>
+    <Content />
+    <h2 id="early-preview">Join the early preview</h2>
+    <p>Intentional Release is in early preview. Leave your email address to join.</p>
+    <PreviewForm id="docs" />
+  </article>
+  <nav class="pager" aria-label="Pages">
+    <a href="/1/docs/verify/"><small>Previous</small><span>Verify a release</span></a>
+    <span></span>
+  </nav>
+</Shell>

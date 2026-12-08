@@ -1,0 +1,39 @@
+---
+interface Props { id?: string }
+const { id = 'ep' } = Astro.props;
+---
+<div class="pform" data-pform>
+  <form novalidate>
+    <label for={`${id}-email`}>Email address</label>
+    <div class="row">
+      <input id={`${id}-email`} name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+      <button type="submit">Join the early preview</button>
+    </div>
+    <p class="err" role="alert" hidden>Enter a valid email address.</p>
+  </form>
+  <p class="thanks" role="status" tabindex="-1" hidden>Thank you. You are on the list for the Intentional Release early preview.</p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pform]').forEach((box) => {
+    const form = box.querySelector('form')!;
+    const err = box.querySelector<HTMLElement>('.err')!;
+    const thanks = box.querySelector<HTMLElement>('.thanks')!;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = form.querySelector('input')!;
+      if (!input.value || !input.checkValidity()) { err.hidden = false; input.focus(); return; }
+      err.hidden = true; form.hidden = true; thanks.hidden = false; thanks.focus();
+    });
+  });
+</script>
+<style is:global>
+  .m1 .pform { border: 1px solid var(--line); border-radius: 8px; padding: 16px; background: var(--bg2); max-width: 520px; margin: 0 0 18px; }
+  .m1 .pform label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .m1 .pform .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .m1 .pform input { flex: 1 1 200px; min-width: 0; font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid #8d8d86; border-radius: 6px; background: #fff; color: var(--ink); }
+  .m1 .pform input:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+  .m1 .pform button { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border: 0; border-radius: 6px; background: var(--acc); color: #fff; cursor: pointer; }
+  .m1 .pform button:hover { background: #0f5448; }
+  .m1 .pform .err { color: #a3261c; font-size: 13px; margin: 6px 0 0; }
+  .m1 .pform .thanks { margin: 0; font-weight: 600; color: var(--acc); }
+</style>

@@ -1,5 +1,6 @@
 ---
 import Shell from './_components/Shell.astro';
+import PreviewForm from './_components/PreviewForm.astro';
 const eco = [
   ['npm', 'package.json', 'The version field'],
   ['Cargo', 'Cargo.toml', 'package.version, or workspace version'],
@@ -11,7 +12,7 @@ const eco = [
   ['Any JSON, TOML or YAML', 'A file and a key path you name', 'The version field'],
 ];
 ---
-<Shell title="Overview" description="intentional is a release and versioning command line tool. Declare what each change means; it computes versions and records releases as Git tags." current="home">
+<Shell title="Overview" description="intentional versions and tags your releases. Intentional Release carries each tagged version through build, staging, approval and publication." current="home">
   <div class="prose">
     <p class="eyebrow">Overview</p>
     <h1>intentional</h1>
@@ -22,7 +23,23 @@ const eco = [
       It is a single native executable that needs only Git. It does not commit, push, publish, or call a hosting platform. Those stay with you and your release process.
     </p>
 
-    <h2 id="install">Install</h2>
+    <h2 id="products">Two products</h2>
+    <div class="prods">
+      <section aria-labelledby="p-cli">
+        <p class="k">The command line</p>
+        <h3 id="p-cli">intentional</h3>
+        <p>Versions, changelogs and verifiable tags for repositories that release to several ecosystems. It stands alone and works with any release process.</p>
+        <p><a class="btn" href="#install">Install it</a> <a href="/1/docs/">Get started</a></p>
+      </section>
+      <section aria-labelledby="p-rel">
+        <p class="k">The release service <span class="badge">Early preview</span></p>
+        <h3 id="p-rel">Intentional Release</h3>
+        <p>Takes each tagged version through build, staging, approval and publication, with as much accountability as you choose. It builds on <code class="inl">intentional</code>.</p>
+        <p><a class="btn" href="#early-preview">Join the early preview</a> <a href="/1/docs/release/">Adopt a repository</a></p>
+      </section>
+    </div>
+
+    <h2 id="install">Install <code class="inl">intentional</code></h2>
     <pre><code>brew install wyrd-company/tools/intentional</code></pre>
     <p>Other channels:</p>
     <pre><code>cargo install intentional-cli --locked
@@ -39,6 +56,17 @@ npx --yes @wyrd-company/intentional --version</code></pre>
         <li><span class="n">3</span><div><code class="c">intentional apply</code><p>Write the next versions into every manifest and changelog and consume the intents, as one planned operation. You commit the result.</p></div></li>
         <li><span class="n">4</span><div><code class="c">intentional tag</code><p>Create the annotated tags that establish the release, each carrying a tag record. Pushing them is up to you.</p></div></li>
         <li><span class="n">5</span><div><code class="c">intentional verify</code><p>Check a past release from any of its tags, offline, from Git history alone. Each failure has a stable code.</p></div></li>
+      </ol>
+    </div>
+
+    <h3 id="after-tag" class="after">After <code class="inl">tag</code>: what Release does</h3>
+    <p>The five commands stop at the tag. <a href="/1/docs/release/">Intentional Release</a> picks up from there and follows the release to every place your users get it.</p>
+    <div class="steps">
+      <ol>
+        <li><span class="n">6</span><div><code class="c">build</code><p>Your own workflows build the release once.</p></div></li>
+        <li><span class="n">7</span><div><code class="c">stage</code><p>The service stages that build and tests each package from the very file that will be published.</p></div></li>
+        <li><span class="n">8</span><div><code class="c">approve</code><p>At the Gated level, it holds the release until a person you trust approves production with one press in GitHub.</p></div></li>
+        <li><span class="n">9</span><div><code class="c">publish</code><p>It sends the same build everywhere, starting each next step for you and waiting until each package is available.</p></div></li>
       </ol>
     </div>
 
@@ -59,6 +87,7 @@ npx --yes @wyrd-company/intentional --version</code></pre>
     <div class="cards">
       <a href="/1/docs/"><span class="k">Start</span><strong>Get started</strong><span>Install, initialize, declare a change, apply and tag.</span></a>
       <a href="/1/docs/verify/"><span class="k">Release</span><strong>Verify a release</strong><span>Check what was released, and from what, using Git alone.</span></a>
+      <a href="/1/docs/release/"><span class="k">Intentional Release</span><strong>Adopt a repository</strong><span>Set a repository up for Release from a short interview.</span></a>
       <div class="soonc"><span class="k">Release</span><strong>Declare changes</strong><span>Not written yet.</span></div>
       <div class="soonc"><span class="k">Reference</span><strong>Configuration</strong><span>Not written yet.</span></div>
     </div>
@@ -66,13 +95,37 @@ npx --yes @wyrd-company/intentional --version</code></pre>
     <h2 id="agents">For coding agents</h2>
     <p>Each installed version embeds a complete workflow guide for coding agents. <code class="inl">intentional skill</code> prints it as a ready-to-install <code class="inl">SKILL.md</code>, so the guide always matches the version you run.</p>
 
-    <h2 id="release-processes">Release processes</h2>
+    <h2 id="release">Intentional Release <span class="badge">Early preview</span></h2>
     <p>
-      <code class="inl">intentional</code> writes the Release Model, a committed document at <code class="inl">.intentional/release-model.json</code> that describes the repository's release units, projections, tags and dependencies. A release process template reads it; the CLI does not generate or run CI workflows.
+      Intentional Release takes a version from tag to everywhere your users get it. You adopt a set of small release workflows for your repository and connect it to the Intentional Release service. The service follows each release from the moment it is tagged. Your workflows build it once; the service has that one build staged and tested, packages included, asks a person to approve production when you want one, and then sends the same build everywhere.
     </p>
-    <p class="note">
-      Wyrd keeps a release process template of its own, Intentional Release, that reads the Release Model for its own repositories. It is a template, not an offered service: it is not available to other organizations yet.
-    </p>
+    <ul>
+      <li>One tag reaches every destination the repository releases to: GitHub Releases, crates.io, npm, Homebrew taps and a GitHub Action's major version tag.</li>
+      <li>Each package is tested from the file that will be published, and the service waits until each one is available to the people who install it.</li>
+      <li>A failed step is shown and run again without starting the release over.</li>
+      <li>Release status, approval and recovery are in GitHub, where your approvers already work.</li>
+      <li>You choose who makes release commits and tags: Intentional Release, or your own GitHub App with its key kept where you keep it.</li>
+    </ul>
+    <p>Building, signing and uploading your software stay with your own workflows. Release does not protect a repository's release process from its own owner.</p>
+
+    <h3 id="ladder">The accountability ladder</h3>
+    <p>Each level adds to the one below. The owner chooses a level for each repository, and can change it as the repository matures.</p>
+    <div class="tablewrap">
+      <table class="ref">
+        <thead><tr><th scope="col">Level</th><th scope="col">What your releases carry</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" class="lv">Versioned</th><td>Versions, changelogs and verifiable tags from <code class="inl">intentional</code>.</td></tr>
+          <tr><th scope="row" class="lv">Tracked</th><td>Every step followed from tag to publication, held and retried when it fails.</td></tr>
+          <tr><th scope="row" class="lv">Proven</th><td>A record of who released what, from which commit and workflow, and what was checked.</td></tr>
+          <tr><th scope="row" class="lv">Gated</th><td>Production waits for a person you trust to approve the staged build, with one press in GitHub.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Approval gates work for private repositories on any GitHub plan, and can use GitHub's own environment reviewers where your plan has them.</p>
+
+    <h3 id="early-preview">Join the early preview</h3>
+    <p>Intentional Release is in early preview. Leave your email address to join. <a href="/1/docs/release/">Adopt a repository</a> describes the setup.</p>
+    <PreviewForm id="home" />
   </div>
 </Shell>
 
@@ -91,4 +144,16 @@ npx --yes @wyrd-company/intentional --version</code></pre>
   .m1 .cards .k { font: 500 11px 'JetBrains Mono', monospace; color: var(--mute); text-transform: uppercase; letter-spacing: 0.05em; }
   .m1 .note { border-left: 3px solid var(--line); padding: 2px 0 2px 14px; color: #3d3d39; }
   @media (max-width: 640px) { .m1 .cards { grid-template-columns: 1fr; } }
+  .m1 .prose > ol, .m1 .prose :not(.steps) > ol { padding-left: 22px; list-style: decimal; }
+  .m1 .prose h3 { font-size: 17px; font-weight: 650; letter-spacing: -0.01em; margin: 30px 0 10px; line-height: 1.3; }
+  .m1 .after { font-size: 16px; margin: 28px 0 8px; }
+  .m1 .prods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .m1 .prods section { border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px 4px; }
+  .m1 .prods h3 { margin: 0 0 6px; font-size: 18px; }
+  .m1 .prods .k { font: 500 11px 'JetBrains Mono', monospace; color: var(--mute); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .m1 .prods p { font-size: 14.5px; }
+  .m1 .btn { display: inline-block; background: var(--acc); color: #fff !important; text-decoration: none !important; font-weight: 600; padding: 5px 12px; border-radius: 6px; margin-right: 12px; font-size: 14px; }
+  .m1 .lv { font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--line); font-size: 14px; padding: 9px 12px 9px 0; white-space: nowrap; }
+  .m1 h2 .badge { vertical-align: middle; margin-left: 6px; }
+  @media (max-width: 640px) { .m1 .prods { grid-template-columns: 1fr; } }
 </style>
