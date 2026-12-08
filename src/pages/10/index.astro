@@ -1,0 +1,330 @@
+---
+import Layout from './_components/Layout.astro';
+import Install from './_components/Install.astro';
+import Run from './_components/Run.astro';
+import { ecosystems } from './_components/data';
+
+const steps = [
+  { key: 'add', label: 'add', href: '#run-add' },
+  { key: 'status', label: 'status', href: '#run-status' },
+  { key: 'apply', label: 'apply', href: '#run-apply' },
+  { key: 'tag', label: 'tag', href: '#run-tag' },
+  { key: 'verify', label: 'verify', href: '#run-verify' },
+];
+const changed = ecosystems.filter((e) => !e.noFileChange).length;
+const verifyChecks = [
+  'The tag is annotated, carries a valid tag record, and is tagged by Intentional.',
+  'The release plan, recomputed where it was planned, has the digest the tag record carries.',
+  'The release commit holds what applying that plan writes, and none of the intents it consumed.',
+  'Every tag the plan names exists at the release commit, for the same plan digest.',
+];
+---
+<Layout title="intentional: versions, decided when the change is made" description="intentional is a command line tool that computes the next version of everything your repository releases, writes it into your manifests and changelogs, and records the release as Git tags." product="cli">
+  <div class="x-hero">
+    <img src="/brand/logo.svg" alt="intentional" class="x-logo" width="160" height="224" />
+    <h1>Versions, decided when the change is made.</h1>
+    <p class="x-def"><span class="x-mono">intentional</span> is a command line tool that computes the next version of everything your repository releases, writes it into your manifests and changelogs, and records the release as Git tags.</p>
+    <div class="c-hero-inst"><Install id="i-top" /></div>
+    <figure class="c-demo">
+      <img src="/brand/demo.gif" alt="Terminal recording: intentional add declares a change, then intentional status shows the next version." width="1280" height="800" />
+    </figure>
+  </div>
+
+  <Run id="cli-run" label="one release with intentional" steps={steps}>
+    <Fragment slot="head">
+      <h2 id="cli-run-h">Now the whole release. Scroll, and it runs.</h2>
+      <p>One repository that ships one library through npm, Cargo, Pub, Python and MSBuild, plus a Go module, a Dev Container Feature and a service config. One change, one minor release, every file.</p>
+    </Fragment>
+
+    <!-- add -->
+    <section class="x-step" id="run-add" data-step="add" aria-labelledby="run-add-h">
+      <h3 class="x-cmd" id="run-add-h"><span class="x-cmd-in">
+        <code class="c-multi"><span class="x-p" aria-hidden="true">$ </span>intentional add \
+<span class="c-ind">  --release-unit sample-library:minor \</span>
+<span class="c-ind">  --release-unit sample-module:minor \</span>
+<span class="c-ind">  --message "Add a user-visible capability."</span></code>
+      </span></h3>
+      <div class="x-body c-add">
+        <div>
+          <p class="x-say">Say what the change means while you are making it: which release units it touches, whether it is a patch, minor or major, and the line for the changelog.</p>
+          <p class="x-say">The intent is a small Markdown file. Commit it with the change it describes. Run <code>add</code> with no flags and it asks instead.</p>
+        </div>
+        <figure class="c-file" data-play>
+          <figcaption><code>.intentional/intents/add-capability.md</code><span>new file</span></figcaption>
+          <div class="c-code">
+            <span class="x-in" style="--i:0">---</span>
+            <span class="x-in" style="--i:1">sample-library: <b class="x-mark">minor</b></span>
+            <span class="x-in" style="--i:2">sample-module: <b class="x-mark">minor</b></span>
+            <span class="x-in" style="--i:3">---</span>
+            <span class="x-in" style="--i:4">&nbsp;</span>
+            <span class="x-in" style="--i:5">Add a user-visible capability.</span>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- status -->
+    <section class="x-step" id="run-status" data-step="status" aria-labelledby="run-status-h">
+      <h3 class="x-cmd" id="run-status-h"><span class="x-cmd-in"><code><span class="x-p" aria-hidden="true">$ </span>intentional status</code></span></h3>
+      <div class="x-body">
+        <p class="x-say c-wide">Before anything is written, see every next version: current versions read from the tags, the pending intents, and where the two lead.</p>
+        <div class="c-status" data-play>
+          <p class="c-status-top x-in"><span>1 pending intent</span><span>no drift between manifests and tags</span></p>
+          <table>
+            <caption class="x-sr">Release units, their current and next versions, and what each writes</caption>
+            <thead><tr class="x-in" style="--i:1"><th scope="col">release unit</th><th scope="col">current</th><th scope="col">next</th><th scope="col">writes its version to</th></tr></thead>
+            <tbody>
+              <tr class="x-in" style="--i:2"><th scope="row">sample-library</th><td>1.4.0</td><td><span class="x-mark c-next">1.5.0</span></td><td>{changed} manifests and a changelog</td></tr>
+              <tr class="x-in" style="--i:3"><th scope="row">sample-module</th><td>v1.4.0</td><td><span class="x-mark c-next">v1.5.0</span></td><td>no file: the tag is the version</td></tr>
+              <tr class="x-in" style="--i:4"><th scope="row">sample-cli</th><td>2.0.3</td><td>2.0.3</td><td>crates/cli/Cargo.toml, unchanged</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="c-units">
+          <p class="x-say"><strong>Release units</strong> are what you release as one: one version, one changelog, one primary tag. A unit can write its version into several manifests, into one, or into none.</p>
+          <p class="x-small">The same rules for every ecosystem, from one tool. In continuous integration, <code>intentional check</code> validates configuration, intents, tag records and committed versions, so a release problem fails the build before it ships.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- apply -->
+    <section class="x-step" id="run-apply" data-step="apply" aria-labelledby="run-apply-h">
+      <h3 class="x-cmd" id="run-apply-h"><span class="x-cmd-in c-two">
+        <code><span class="x-p" aria-hidden="true">$ </span>intentional plan &gt; release-plan.json</code>
+        <code><span class="x-p" aria-hidden="true">$ </span>intentional apply</code>
+      </span></h3>
+      <div class="x-body c-apply-head">
+        <p class="x-say">One planned operation writes the new version into every manifest and the changelog, and consumes the intent. In each file the version line is the only thing that moves: comments, key order and spacing stay as you wrote them.</p>
+      </div>
+      <div class="c-wall" data-play>
+        {ecosystems.map((e, i) => (
+          <figure class="c-tile x-in" style={`--i:${i}`}>
+            <figcaption>
+              <code class="c-path">{e.file}</code>
+              <span class="c-eco">{e.label}</span>
+              {e.noFileChange
+                ? <span class="c-delta">no file change</span>
+                : <span class="c-delta">{e.from} <span aria-hidden="true">&rarr;</span><span class="x-sr">to</span> {e.to}</span>}
+            </figcaption>
+            <div class="c-code">
+              {e.lines.map((l) => {
+                if (!l.includes('{v}')) return <span>{l || '\u00a0'}</span>;
+                const [a, b] = l.split('{v}');
+                return <span class="c-chg">{a}<span class="c-v"><span class="c-old" aria-hidden="true">{e.from}</span><span class="c-new">{e.to}</span></span>{b}</span>;
+              })}
+            </div>
+            {e.noFileChange && <p class="c-tagnote">A Go module takes its version from the Git tag, so <code>apply</code> writes nothing here. <code>tag</code> creates <b class="x-mark">{e.to}</b>.</p>}
+          </figure>
+        ))}
+        <figure class="c-tile c-log x-in" style={`--i:${ecosystems.length}`}>
+          <figcaption><code class="c-path">packages/library/CHANGELOG.md</code><span class="c-eco">Changelog</span><span class="c-delta">new entry</span></figcaption>
+          <div class="c-code">
+            <span class="c-chg c-chg-full">## 1.5.0</span>
+            <span class="c-chg c-chg-full">&nbsp;</span>
+            <span class="c-chg c-chg-full">- Add a user-visible capability.</span>
+            <span>&nbsp;</span>
+            <span>## 1.4.0</span>
+            <span class="c-dim">…</span>
+          </div>
+        </figure>
+      </div>
+      <div class="x-body c-apply-foot">
+        <p class="x-small">Shown: npm, Cargo, Pub, Python, MSBuild, Go modules, Dev Containers, and a YAML field. Any JSON, TOML or YAML version field can carry the version. A dry run shows the writes before they happen.</p>
+      </div>
+    </section>
+
+    <!-- commit: yours -->
+    <section class="x-step" id="run-commit" data-step="apply" aria-labelledby="run-commit-h">
+      <h3 class="x-cmd x-cmd--yours" id="run-commit-h"><span class="x-cmd-in">
+        <code><span class="x-p" aria-hidden="true">$ </span>git add -A &amp;&amp; git commit -m "chore: apply release"</code>
+        <span class="x-who">Your command</span>
+      </span></h3>
+      <div class="x-body c-yours">
+        <p class="x-say">You commit. <span class="x-mono">intentional</span> never commits, never pushes, and never calls a hosting platform. It needs Git and nothing else: no service, no credentials.</p>
+      </div>
+    </section>
+
+    <!-- tag -->
+    <section class="x-step" id="run-tag" data-step="tag" aria-labelledby="run-tag-h">
+      <h3 class="x-cmd" id="run-tag-h"><span class="x-cmd-in"><code><span class="x-p" aria-hidden="true">$ </span>intentional tag --plan release-plan.json</code></span></h3>
+      <div class="x-body">
+        <ul class="c-tags" data-play aria-label="Tags created">
+          <li class="x-in" style="--i:0"><code>sample-library@1.5.0</code></li>
+          <li class="x-in" style="--i:2"><code>v1.5.0</code></li>
+        </ul>
+        <div class="c-tag-say">
+          <p class="x-say">The release is these annotated tags, created in a fixed order. Each binds the version, the release commit, the version of <span class="x-mono">intentional</span> that made it, and the digest of the plan it carried out.</p>
+          <p class="x-say">The tags are the authority for what was released.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- verify -->
+    <section class="x-step" id="run-verify" data-step="verify" aria-labelledby="run-verify-h">
+      <h3 class="x-cmd" id="run-verify-h"><span class="x-cmd-in"><code><span class="x-p" aria-hidden="true">$ </span>intentional verify sample-library@1.5.0</code></span></h3>
+      <div class="x-body c-verify">
+        <p class="x-say">Anyone can check any past release from any of its tags, later, offline, from Git history alone.</p>
+        <ol class="c-checks" data-play aria-label="What verify checks">
+          {verifyChecks.map((c, i) => <li class="x-in" style={`--i:${i}`}><span class="c-ok" aria-hidden="true">pass</span><span>{c}</span></li>)}
+          <li class="x-in c-exit" style={`--i:${verifyChecks.length}`}><span class="c-ok" aria-hidden="true">exit 0</span><span>Each failure has a stable code, such as <code>plan-digest-mismatch</code>, and the exit is 1.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- push: yours -->
+    <section class="x-step" id="run-push" data-step="verify" aria-labelledby="run-push-h">
+      <h3 class="x-cmd x-cmd--yours" id="run-push-h"><span class="x-cmd-in">
+        <code><span class="x-p" aria-hidden="true">$ </span>git push --follow-tags</code>
+        <span class="x-who">Your command</span>
+      </span></h3>
+      <div class="x-body c-push">
+        <p class="x-say">From here the release belongs to the process around it: your CI builds and publishes the way it already does.</p>
+        <p class="c-onward"><a href="/10/release/">Take each version further: Intentional Release</a> <span class="x-badge">Early preview</span></p>
+      </div>
+    </section>
+  </Run>
+
+  <section class="c-end" aria-labelledby="end-h">
+    <div class="x-wrap">
+      <h2 id="end-h">Your turn.</h2>
+      <Install id="i-end" label="Install: one native executable" />
+      <div class="c-end-cols">
+        <p class="x-say">Then run <code>intentional init</code>. It finds your manifests, proposes release units with the evidence for each, and asks you to settle what it cannot prove. It works on repositories that have released before, and takes over from Changesets.</p>
+        <p class="x-say">For coding agents, <code>intentional skill</code> prints a ready-to-install <code>SKILL.md</code> that matches the version installed.</p>
+      </div>
+      <p class="x-small">Prebuilt for Linux (x64, arm64), macOS (arm64) and Windows (x64). Elsewhere, build it with Cargo. <a href="/5/docs/">Get started in the docs</a> &middot; <a href="https://github.com/wyrd-company/intentional">Source on GitHub</a></p>
+    </div>
+  </section>
+</Layout>
+
+<style is:global>
+  .alt10 .c-hero-inst { margin-top: clamp(48px, 7vw, 96px); }
+  .alt10 .c-demo { margin: clamp(40px, 6vw, 80px) 0 0; border: 2px solid #000; }
+  .alt10 .c-demo img { display: block; width: 100%; height: auto; }
+
+  .alt10 .x-cmd code.c-multi { white-space: pre; font-size: clamp(16px, 2.5vw, 38px); }
+  .alt10 .c-two { flex-direction: column; align-items: flex-start; gap: 4px; }
+
+  /* add */
+  .alt10 .c-add { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
+  .alt10 .c-file { margin: 0; border: 2px solid #000; }
+  .alt10 .c-file figcaption, .alt10 .c-tile figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; border-bottom: 2px solid #000; padding: 10px 16px; font-size: 14px; }
+  .alt10 .c-file figcaption span { font-weight: 600; }
+  .alt10 .c-code { font-family: 'JetBrains Mono', monospace; overflow-x: auto; padding: 14px 0; }
+  .alt10 .c-code > span { display: block; white-space: pre; padding: 0 16px; min-width: max-content; }
+  .alt10 .c-file .c-code { font-size: clamp(15px, 1.6vw, 21px); line-height: 1.6; }
+  .alt10 .c-file .x-mark { font-weight: 700; padding: 0 .2em; }
+
+  /* status */
+  .alt10 .c-wide { max-width: 30em; }
+  .alt10 .c-status { margin-top: clamp(32px, 4vw, 56px); border-top: 2px solid #000; border-bottom: 2px solid #000; font-family: 'JetBrains Mono', monospace; font-size: clamp(14px, 1.7vw, 22px); }
+  .alt10 .c-status-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin: 0; padding: 12px 0; border-bottom: 2px solid #000; color: #000; }
+  .alt10 .c-status table { width: 100%; border-collapse: collapse; }
+  .alt10 .c-status th, .alt10 .c-status td { text-align: left; padding: 12px 24px 12px 0; vertical-align: baseline; font-weight: 400; }
+  .alt10 .c-status thead th { font-size: .72em; color: var(--mute); padding-top: 14px; padding-bottom: 6px; font-weight: 500; }
+  .alt10 .c-status tbody th { font-weight: 700; }
+  .alt10 .c-status tbody tr { border-top: 1px solid #000; }
+  .alt10 .c-status td:last-child { font-family: 'Instrument Sans', sans-serif; font-size: .9em; padding-right: 0; }
+  .alt10 .c-next { padding: 2px 8px; font-weight: 700; }
+  .alt10 .c-units { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); margin-top: clamp(32px, 4vw, 56px); align-items: end; }
+  .alt10 .c-units .x-small { margin: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .alt10 .c-status .c-next { transition: background-color .5s var(--ease-out) .5s; }
+    .alt10 .c-status.x-pending .c-next { background: transparent; }
+  }
+
+  /* apply: the wall */
+  .alt10 .c-apply-head { padding-bottom: clamp(32px, 4vw, 56px); }
+  .alt10 .c-wall { max-width: 1680px; margin: 0 auto; padding: 0 clamp(12px, 2vw, 32px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+  .alt10 .c-wall { background: #000; border: 2px solid #000; padding: 0; width: calc(100% - 2 * clamp(12px, 2vw, 32px)); }
+  .alt10 .c-tile { margin: 0; background: #fff; display: flex; flex-direction: column; min-width: 0; }
+  .alt10 .c-tile figcaption { padding: 10px 14px; font-size: 13px; align-items: baseline; }
+  .alt10 .c-path { font-weight: 700; flex: 1 1 100%; overflow-wrap: anywhere; }
+  .alt10 .c-eco { font-weight: 600; }
+  .alt10 .c-delta { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .alt10 .c-tile .c-code { font-size: clamp(12px, .95vw, 14px); line-height: 1.65; flex: 1; }
+  .alt10 .c-tile .c-code > span { padding: 0 14px; }
+  .alt10 .c-chg { background: var(--sig); font-weight: 700; }
+  .alt10 .c-dim { color: var(--mute); }
+  .alt10 .c-v { display: inline-grid; vertical-align: bottom; overflow: hidden; }
+  .alt10 .c-v > span { grid-area: 1 / 1; }
+  .alt10 .c-old { visibility: hidden; }
+  .alt10 .c-tagnote { margin: 0; padding: 12px 14px; border-top: 2px solid #000; font-size: 15px; line-height: 1.4; }
+  .alt10 .c-tagnote code { font-size: .9em; }
+  .alt10 .c-tagnote b { font-family: 'JetBrains Mono', monospace; padding: 0 .2em; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* the wave: each tile's version line flips from the old number to the new, left to right */
+    .alt10 .c-wall .c-tile { --d: calc(var(--i, 0) * 110ms + 250ms); }
+    .alt10 .c-wall.x-pending .x-in, .alt10 .c-wall.x-played .x-in { opacity: 1; transform: none; }
+    .alt10 .c-wall .c-chg { transition: background-color .35s var(--ease-out) var(--d); }
+    .alt10 .c-wall .c-old, .alt10 .c-wall .c-new { transition: transform .55s var(--ease-out) var(--d), visibility 0s linear var(--d); }
+    .alt10 .c-wall.x-pending .c-chg { background: transparent; font-weight: 400; }
+    .alt10 .c-wall.x-pending .c-old { visibility: visible; }
+    .alt10 .c-wall.x-pending .c-new { transform: translateY(105%); }
+    .alt10 .c-wall.x-played .c-old { transform: translateY(-105%); }
+    .alt10 .c-wall.x-pending .c-tagnote b, .alt10 .c-wall.x-pending .c-log .c-chg { background: transparent; }
+    .alt10 .c-wall .c-tagnote b { transition: background-color .35s var(--ease-out) var(--d); }
+    .alt10 .c-wall .c-log .c-chg { transition: background-color .35s var(--ease-out) var(--d), opacity .4s var(--ease-out) var(--d); }
+    .alt10 .c-wall.x-pending .c-log .c-chg { opacity: 0; }
+  }
+  .alt10 .c-apply-foot { padding-top: 20px; }
+
+  /* yours */
+  .alt10 .c-yours { padding-bottom: clamp(48px, 6vw, 88px); }
+
+  /* tag */
+  .alt10 .c-tags { list-style: none; margin: 0; padding: 0; }
+  .alt10 .c-tags li { display: block; border-bottom: 2px solid #000; padding: 4px 0; }
+  .alt10 .c-tags li:first-child { border-top: 2px solid #000; }
+  .alt10 .c-tags code { display: inline-block; font-size: clamp(30px, 7.4vw, 112px); font-weight: 700; letter-spacing: -.055em; line-height: 1.08; background: linear-gradient(var(--sig), var(--sig)) no-repeat 0 100% / 100% .14em; padding: 0 .1em .12em 0; overflow-wrap: anywhere; }
+  .alt10 .c-tag-say { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); margin-top: clamp(28px, 4vw, 48px); align-items: end; }
+  .alt10 .c-tag-say .x-say + .x-say { margin: 0; font-weight: 700; }
+  @media (prefers-reduced-motion: no-preference) {
+    .alt10 .c-tags code { transition: background-size .8s var(--ease-out) calc(var(--i, 0) * 120ms + 300ms); }
+    .alt10 .c-tags.x-pending code { background-size: 0% .16em; }
+  }
+
+  /* verify */
+  .alt10 .c-verify { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
+  .alt10 .c-checks { list-style: none; margin: 0; padding: 0; border-top: 2px solid #000; }
+  .alt10 .c-checks li { display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid #000; font-size: 18px; line-height: 1.4; }
+  .alt10 .c-ok { font: 700 14px/1.9 'JetBrains Mono', monospace; }
+  .alt10 .c-exit { border-bottom: 2px solid #000 !important; }
+  .alt10 .c-exit .c-ok { background: #000; color: #fff; text-align: center; align-self: start; }
+
+  /* push */
+  .alt10 .c-push { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: end; padding-bottom: clamp(48px, 6vw, 88px); }
+  .alt10 .c-onward { margin: 0; font-size: clamp(24px, 3vw, 42px); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+  .alt10 .c-onward a { text-decoration-thickness: 3px; }
+  .alt10 .c-onward a::after { content: ' \2192'; }
+  .alt10 .c-onward .x-badge { vertical-align: middle; margin-left: 6px; }
+
+  /* end */
+  .alt10 .c-end { background: #000; color: #fff; padding: clamp(56px, 8vw, 120px) 0 clamp(56px, 7vw, 104px); }
+  .alt10 .c-end h2 { font-size: clamp(56px, 11vw, 168px); line-height: .9; letter-spacing: -.055em; margin: 0 0 clamp(32px, 4vw, 56px); font-weight: 700; }
+  .alt10 .c-end .x-label { color: #fff; }
+  .alt10 .c-end .x-inst-tabs [role=tab] { background: #000; color: #fff; border-color: #fff; }
+  .alt10 .c-end .x-inst-tabs [role=tab]:hover { background: #222; }
+  .alt10 .c-end .x-inst-tabs [role=tab][aria-selected=true] { background: #fff; color: #000; }
+  .alt10 .c-end .x-inst-cmd { border-color: #fff; }
+  .alt10 .c-end .x-inst-p { color: #9a9a9a; }
+  .alt10 .c-end .x-inst-cmd [data-copy] { background: var(--sig); color: #000; }
+  .alt10 .c-end a:focus-visible, .alt10 .c-end button:focus-visible { outline-color: #fff; }
+  .alt10 .c-end-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); margin-top: clamp(40px, 5vw, 72px); }
+  .alt10 .c-end .x-say code, .alt10 .c-end .x-small code { background: #333; color: #fff; }
+  .alt10 .c-end .x-small { margin-top: clamp(32px, 4vw, 56px); color: #fff; }
+
+  @media (max-width: 1100px) {
+    .alt10 .c-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 800px) {
+    .alt10 .c-add, .alt10 .c-units, .alt10 .c-tag-say, .alt10 .c-verify, .alt10 .c-push, .alt10 .c-end-cols { grid-template-columns: minmax(0, 1fr); }
+    .alt10 .c-wall { grid-template-columns: minmax(0, 1fr); }
+    .alt10 .c-status thead { display: none; }
+    .alt10 .c-status tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 14px; padding: 10px 0; }
+    .alt10 .c-status th, .alt10 .c-status td { padding: 0; }
+    .alt10 .c-status td:last-child { grid-column: 1 / -1; padding-top: 2px; }
+    .alt10 .c-checks li { grid-template-columns: 4.6em minmax(0, 1fr); font-size: 17px; }
+    .alt10 .x-cmd code.c-multi { white-space: pre-wrap; }
+  }
+</style>

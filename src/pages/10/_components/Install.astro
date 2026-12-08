@@ -1,0 +1,64 @@
+---
+import { installTabs } from './data';
+interface Props { id: string; label?: string }
+const { id, label = 'Install the CLI' } = Astro.props;
+---
+<div class="x-inst" data-install>
+  <p class="x-label" id={`${id}-h`}>{label}</p>
+  <div role="tablist" aria-labelledby={`${id}-h`} class="x-inst-tabs">
+    {installTabs.map((t, i) => (
+      <button type="button" role="tab" id={`${id}-tab-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`${id}-panel`} data-cmd={t.cmd} tabindex={i === 0 ? 0 : -1}>{t.label}</button>
+    ))}
+  </div>
+  <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-brew`} class="x-inst-cmd">
+    <code><span aria-hidden="true" class="x-inst-p">$ </span><span data-cmdtext>{installTabs[0].cmd}</span></code>
+    <button type="button" data-copy>Copy</button>
+  </div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-install]').forEach((box) => {
+    const tabs = [...box.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panel = box.querySelector<HTMLElement>('[role=tabpanel]')!;
+    const text = box.querySelector<HTMLElement>('[data-cmdtext]')!;
+    const copy = box.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const pick = (t: HTMLButtonElement) => {
+      tabs.forEach((x) => { x.setAttribute('aria-selected', String(x === t)); x.tabIndex = x === t ? 0 : -1; });
+      text.textContent = t.dataset.cmd!;
+      panel.setAttribute('aria-labelledby', t.id);
+      copy.textContent = 'Copy';
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => pick(t));
+      t.addEventListener('keydown', (e) => {
+        let n = -1;
+        if (e.key === 'ArrowRight') n = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') n = 0;
+        else if (e.key === 'End') n = tabs.length - 1;
+        if (n < 0) return;
+        e.preventDefault();
+        tabs[n].focus(); pick(tabs[n]);
+      });
+    });
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(text.textContent ?? ''); copy.textContent = 'Copied'; }
+      catch { copy.textContent = 'Select and copy'; }
+    });
+  });
+</script>
+<style is:global>
+  .alt10 .x-inst-tabs { display: flex; flex-wrap: wrap; }
+  .alt10 .x-inst-tabs [role=tab] { font: inherit; font-weight: 600; font-size: 16px; background: #fff; color: #000; border: 2px solid #000; margin: 0 -2px -2px 0; padding: 8px 18px; cursor: pointer; }
+  .alt10 .x-inst-tabs [role=tab]:hover { background: #eee; }
+  .alt10 .x-inst-tabs [role=tab][aria-selected=true] { background: #000; color: #fff; }
+  .alt10 .x-inst-tabs [role=tab]:focus-visible { position: relative; z-index: 1; outline-offset: 2px; }
+  .alt10 .x-inst-cmd { display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 2px solid #000; padding: 20px 24px; font-size: clamp(14px, 2vw, 26px); overflow-x: auto; }
+  .alt10 .x-inst-cmd code { white-space: nowrap; }
+  .alt10 .x-inst-p { color: var(--mute); }
+  .alt10 .x-inst-cmd [data-copy] { font: 600 15px 'Instrument Sans', sans-serif; background: #000; color: #fff; border: 0; padding: 8px 16px; cursor: pointer; flex-shrink: 0; }
+  @media (max-width: 700px) {
+    .alt10 .x-inst-cmd { padding: 16px; flex-wrap: wrap; font-size: 15px; }
+    .alt10 .x-inst-cmd code { white-space: normal; overflow-wrap: anywhere; }
+    .alt10 .x-inst-tabs [role=tab] { padding: 8px 14px; font-size: 15px; }
+  }
+</style>
