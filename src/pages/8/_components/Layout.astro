@@ -1,0 +1,43 @@
+---
+import '../../../styles/tailwind.css';
+import AlternativeSwitcher from '../../../components/AlternativeSwitcher.astro';
+interface Props { title: string; back?: boolean; wide?: boolean }
+const { title, back = false } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body class="alt8">
+    {back && (
+      <header class="a8-top">
+        <a href="/8/docs/" class="a8-back">&larr; Contents</a>
+        <a href="/8/" class="a8-mark" aria-label="intentional home"><img src="/brand/logo.svg" alt="" width="20" height="28" /></a>
+      </header>
+    )}
+    <slot />
+    <footer class="a8-foot">
+      <span>Made by <a href="https://wyrd.company">Wyrd</a></span>
+      <span><a href="https://github.com/wyrd-company/intentional">Source</a></span>
+    </footer>
+    <AlternativeSwitcher />
+  </body>
+</html>
+<style is:global>
+  .alt8 { margin:0; background:#fff; color:#000; font-family:'Instrument Sans',system-ui,sans-serif; font-size:18px; line-height:1.5; -webkit-font-smoothing:antialiased; min-height:100vh; display:flex; flex-direction:column; }
+  .alt8 > :not(.a8-foot):not(.a8-top):not(nav) { flex:1 0 auto; }
+  .alt8 a { color:inherit; text-underline-offset:.2em; }
+  .alt8 a:focus-visible, .alt8 button:focus-visible { outline:3px solid #000; outline-offset:3px; }
+  .alt8 .a8-top { display:flex; justify-content:space-between; align-items:center; padding:20px clamp(20px,4vw,48px); border-bottom:2px solid #000; font-weight:600; }
+  .alt8 .a8-top a { text-decoration:none; }
+  .alt8 .a8-top .back:hover { text-decoration:underline; }
+  .alt8 .a8-foot { display:flex; justify-content:space-between; gap:16px; padding:20px clamp(20px,4vw,48px); border-top:2px solid #000; font-size:15px; margin-top:80px; }
+  .alt8 .a8-mono { font-family:'JetBrains Mono',ui-monospace,monospace; }
+</style>

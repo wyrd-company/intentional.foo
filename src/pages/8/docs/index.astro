@@ -1,0 +1,55 @@
+---
+import Layout from '../_components/Layout.astro';
+import { docsNav, builtDocs } from '../../../prototype-docs/nav';
+const href = (s: string) => (s === '' ? '/8/docs/get-started/' : `/8/docs/${s}/`);
+let n = 0;
+---
+<Layout title="Contents: intentional docs" back>
+  <main class="a8-c">
+    <h1>Contents</h1>
+    <p class="a8-lead">Documentation for the <span class="a8-mono">intentional</span> command line tool. Greyed entries are not written yet.</p>
+    {docsNav.map((sec) => (
+      <section class="a8-sec" aria-labelledby={`s-${sec.section}`}>
+        <h2 id={`s-${sec.section}`}>{sec.section}</h2>
+        <ul>
+          {sec.items.map((it) => { n++; const built = builtDocs.includes(it.slug); return (
+            <li>
+              <span class="a8-num a8-mono">{String(n).padStart(2, '0')}</span>
+              {built ? <a href={href(it.slug)}>{it.title}</a> : <span class="a8-todo">{it.title}</span>}
+              <span class="a8-st">{built ? 'Read' : 'Not yet written'}</span>
+            </li>
+          ); })}
+        </ul>
+      </section>
+    ))}
+    <section class="a8-sec" aria-labelledby="s-rp">
+      <h2 id="s-rp">Release processes</h2>
+      <ul>
+        <li>
+          <span class="a8-num a8-mono">{String(n + 1).padStart(2, '0')}</span>
+          <span class="a8-todo">Release processes</span>
+          <span class="a8-st">Not yet written</span>
+        </li>
+      </ul>
+      <p class="a8-note">Intentional Release: not open yet.</p>
+    </section>
+  </main>
+</Layout>
+<style is:global>
+  .alt8 .a8-c { max-width:1000px; width:100%; margin:0 auto; padding:clamp(32px,6vw,80px) clamp(20px,4vw,48px) 0; }
+  .alt8 .a8-c h1 { font-size:clamp(56px,12vw,160px); line-height:.9; letter-spacing:-.05em; font-weight:700; margin:0; }
+  .alt8 .a8-c .a8-lead { font-size:clamp(18px,2vw,24px); max-width:28em; margin:28px 0 clamp(40px,6vw,80px); }
+  .alt8 .a8-sec { border-top:2px solid #000; padding:16px 0 0; margin-bottom:48px; display:grid; grid-template-columns:200px 1fr; gap:0 24px; }
+  .alt8 .a8-sec h2 { font-size:15px; font-weight:600; text-transform:uppercase; letter-spacing:.02em; margin:6px 0 0; }
+  .alt8 .a8-sec ul { list-style:none; margin:0; padding:0; }
+  .alt8 .a8-sec li { display:grid; grid-template-columns:40px 1fr auto; gap:12px; align-items:baseline; padding:8px 0 10px; border-bottom:1px solid #000; font-size:clamp(22px,3vw,36px); font-weight:600; letter-spacing:-.025em; }
+  .alt8 .a8-sec li:last-child { border-bottom:0; }
+  .alt8 .a8-sec .a8-num { font-size:13px; font-weight:400; letter-spacing:0; }
+  .alt8 .a8-sec li a { text-decoration:none; }
+  .alt8 .a8-sec li a:hover { text-decoration:underline; text-decoration-thickness:.07em; }
+  .alt8 .a8-sec .a8-todo { color:#6b6b6b; }
+  .alt8 .a8-sec .a8-st { font-size:13px; font-weight:500; letter-spacing:0; color:#595959; }
+  .alt8 .a8-sec li a + .a8-st { color:#000; }
+  .alt8 .a8-sec .a8-note { grid-column:2; margin:8px 0 0; font-size:16px; font-weight:600; }
+  @media (max-width:700px) { .alt8 .a8-sec { grid-template-columns:1fr; } .alt8 .a8-sec h2 { margin-bottom:8px; } .alt8 .a8-sec .a8-note { grid-column:1; } .alt8 .a8-sec li { grid-template-columns:32px 1fr; } .alt8 .a8-sec .a8-st { grid-column:2; } }
+</style>

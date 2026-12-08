@@ -1,0 +1,5 @@
+---
+import Guide from '../_components/Guide.astro';
+import { Content, frontmatter } from '../../../prototype-docs/get-started.md';
+---
+<Guide title={frontmatter.title} description={frontmatter.description} num="01"><Content /></Guide>
