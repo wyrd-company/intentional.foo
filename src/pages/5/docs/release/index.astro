@@ -1,0 +1,11 @@
+---
+import Layout from '../../_components/Layout.astro';
+import { Content, frontmatter } from '../../../../prototype-docs/release-adopt.md';
+---
+<Layout title={`${frontmatter.title} | Intentional Release`} docs slug="release">
+  <span class="doc-kicker">Intentional Release &middot; Early preview</span>
+  <h1 class="doc-title">{frontmatter.title}</h1>
+  <p class="doc-lede">{frontmatter.description}</p>
+  <div class="md"><Content /></div>
+  <p class="md" style="margin-top:48px"><a href="/5/#release">Join the early preview</a> to be among the first to adopt it.</p>
+</Layout>

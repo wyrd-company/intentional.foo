@@ -2,6 +2,8 @@
 import Layout from './_components/Layout.astro';
 import EcosystemSwitcher from './_components/EcosystemSwitcher';
 import InstallTabs from './_components/InstallTabs';
+import ReleaseMap from './_components/ReleaseMap';
+import ReleaseForm from './_components/ReleaseForm.astro';
 
 const a5units = [
   {
@@ -32,6 +34,12 @@ const a5units = [
     c: '#dff4f4', a: '#0e7490',
   },
 ];
+const a5ladder = [
+  ['Versioned', 'Versions, changelogs and verifiable tags from intentional.', '#e3f1fb'],
+  ['Tracked', 'Every step followed from tag to publication, held and retried when it fails.', '#dff4f4'],
+  ['Proven', 'A record of who released what, from which commit and workflow, and what was checked.', '#e6f3df'],
+  ['Gated', 'Production waits for a person you trust to approve the staged build, with one press in GitHub.', '#fdeedd'],
+];
 const a5steps = [
   ['add', 'Say what the change means: patch, minor or major, plus the changelog line.'],
   ['status', 'See each next version before anything is written.'],
@@ -60,6 +68,30 @@ const a5steps = [
     <p class="sec-p">Each tab shows a realistic manifest before and after a minor release. Only the version line changes; comments, ordering and spacing stay exactly as you wrote them.</p>
     <EcosystemSwitcher client:load />
     <p class="a5small">Also supported: any JSON, TOML or YAML version field you point a projection at.</p>
+  </section>
+
+  <section class="wrap rel-sec" id="release" aria-labelledby="rel-h">
+    <span class="ep-badge">Early preview</span>
+    <h2 id="rel-h" class="sec-h">&hellip;and every place it ships</h2>
+    <p class="sec-p"><strong>Intentional Release</strong> takes one tagged version to every registry, package index and environment your repository releases to. It follows the release from the moment it is tagged: your workflows build it once, the service stages and tests that build, and it ships that same build everywhere, starting each next step for you. Pick a destination to see what happens there.</p>
+    <ReleaseMap client:load />
+
+    <h3 class="sec-h sub-h" style="margin-top:56px;font-size:26px">Choose how much accountability each repository carries</h3>
+    <p class="sec-p">Each level adds to the one below. The owner picks a level per repository, and Intentional Release provides it.</p>
+    <ol class="ladder">
+      {a5ladder.map(([n, t, c]) => (
+        <li style={`--c:${c}`}><b>{n}</b><p>{t}</p></li>
+      ))}
+    </ol>
+    <p class="sec-p">Progress, approval and recovery appear in GitHub, where your approvers already work. When a step fails or a registry is slow, the release waits where you can see it, and you retry the step without starting over. Your own workflows still build, sign and upload your software. <a href="/5/docs/release/">Read how to adopt a repository</a>.</p>
+
+    <div class="ep-card">
+      <div>
+        <h3>Join the early preview</h3>
+        <p>Intentional Release is in early preview. Leave your email and we will write to you about it.</p>
+      </div>
+      <ReleaseForm id="ep-home" />
+    </div>
   </section>
 
   <section class="wrap a5units" aria-labelledby="units-h">

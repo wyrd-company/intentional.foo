@@ -1,0 +1,26 @@
+---
+interface Props { id?: string }
+const { id = 'ep' } = Astro.props;
+---
+<div class="a5ep" data-ep>
+  <form class="ep-form" data-ep-form>
+    <label for={`${id}-email`}>Email address</label>
+    <div class="ep-row">
+      <input id={`${id}-email`} name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+      <button type="submit" class="btn">Join the early preview</button>
+    </div>
+  </form>
+  <p class="ep-thanks" data-ep-thanks role="status" tabindex="-1" hidden>Thank you. You are on the early preview list.</p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ep]').forEach((box) => {
+    const form = box.querySelector<HTMLFormElement>('[data-ep-form]')!;
+    const thanks = box.querySelector<HTMLElement>('[data-ep-thanks]')!;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      form.hidden = true;
+      thanks.hidden = false;
+      thanks.focus();
+    });
+  });
+</script>
