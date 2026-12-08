@@ -1,8 +1,8 @@
 ---
 import '../../../styles/tailwind.css';
 import AlternativeSwitcher from '../../../components/AlternativeSwitcher.astro';
-interface Props { title: string; description?: string; current?: 'session' | 'docs' }
-const { title, description = 'intentional: a release and versioning CLI.', current } = Astro.props;
+interface Props { title: string; description?: string; current?: 'session' | 'docs' | 'release' }
+const { title, description = 'intentional: a release and versioning CLI, and Intentional Release.', current } = Astro.props;
 ---
 <html lang="en">
   <head>
@@ -15,75 +15,78 @@ const { title, description = 'intentional: a release and versioning CLI.', curre
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet" />
   </head>
-  <body>
+  <body class="alt2">
     <a class="skip" href="#main">Skip to content</a>
     <header class="bar">
-      <a href="/2/" class="brand" aria-label="intentional home"><img src="/brand/logo-dark.svg" alt="" width="22" height="22" /><span>intentional<span class="dim">(1)</span></span></a>
+      <a href="/2/" class="brand" aria-label="intentional home"><img src="/brand/logo-dark.svg" alt="" width="22" height="22" /><span>intentional</span></a>
       <nav aria-label="Primary">
         <a href="/2/" aria-current={current === 'session' ? 'page' : undefined}>session</a>
         <a href="/2/docs/" aria-current={current === 'docs' ? 'page' : undefined}>docs</a>
+        <a href="/2/docs/release/" aria-current={current === 'release' ? 'page' : undefined}>release</a>
         <a href="https://github.com/wyrd-company/intentional" class="hide-sm">source<span aria-hidden="true"> ↗</span></a>
       </nav>
     </header>
     <slot />
     <footer class="foot">
       <p><span class="dim">$</span> exit</p>
-      <p class="dim">intentional is made by <a href="https://wyrd.company">Wyrd</a>. <a href="https://github.com/wyrd-company/intentional">Source on GitHub</a>.</p>
+      <p class="dim">intentional and Intentional Release are made by <a href="https://wyrd.company">Wyrd</a>. <a href="https://github.com/wyrd-company/intentional">Source on GitHub</a>.</p>
     </footer>
     <AlternativeSwitcher />
   </body>
 </html>
 
 <style is:global>
-  :root {
+  .alt2 {
     --bg: #0e0d0b; --bg2: #151310; --ink: #ebe3d0; --dim: #9a917d; --rule: #2e2a23;
     --amber: #f2b04a; --amber-dim: #b9833a; --ok: #9fc78a; --bad: #e58b78;
   }
-  html { background: var(--bg); color-scheme: dark; }
-  body {
+  html:has(.alt2) { background: var(--bg); color-scheme: dark; }
+  .alt2 {
     margin: 0; background: var(--bg); color: var(--ink);
     font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
     font-size: 15px; line-height: 1.65; -webkit-font-smoothing: antialiased;
   }
-  a { color: var(--amber); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-  a:hover { color: #ffd08a; }
-  :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 2px; }
-  .dim { color: var(--dim); }
-  .skip { position: absolute; left: -999px; top: 8px; background: var(--amber); color: #000; padding: 6px 10px; z-index: 100; }
-  .skip:focus { left: 8px; }
-  .bar {
+  .alt2 a { color: var(--amber); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .alt2 a:hover { color: #ffd08a; }
+  .alt2 :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 2px; }
+  .alt2 .dim { color: var(--dim); }
+  .alt2 .skip { position: absolute; left: -999px; top: 8px; background: var(--amber); color: #000; padding: 6px 10px; z-index: 100; }
+  .alt2 .skip:focus { left: 8px; }
+  .alt2 .bar {
     position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between;
     height: 48px; padding: 0 20px; background: rgb(14 13 11 / .92); backdrop-filter: blur(6px);
     border-bottom: 1px solid var(--rule); font-size: 13px;
   }
-  .bar .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 700; }
-  .bar nav { display: flex; gap: 20px; }
-  .bar nav a { color: var(--dim); text-decoration: none; padding: 4px 0; border-bottom: 1px solid transparent; }
-  .bar nav a:hover { color: var(--ink); }
-  .bar nav a[aria-current] { color: var(--amber); border-bottom-color: var(--amber); }
-  @media (max-width: 480px) { .hide-sm { display: none; } .bar { padding: 0 14px; } .bar nav { gap: 16px; } }
-  .foot { border-top: 1px solid var(--rule); padding: 28px 20px 90px; max-width: 1100px; margin: 64px auto 0; font-size: 13px; }
-  .foot p { margin: 4px 0; }
-  .foot a { color: var(--ink); }
-
+  .alt2 .bar .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 700; }
+  .alt2 .bar nav { display: flex; gap: 20px; }
+  .alt2 .bar nav a { color: var(--dim); text-decoration: none; padding: 4px 0; border-bottom: 1px solid transparent; }
+  .alt2 .bar nav a:hover { color: var(--ink); }
+  .alt2 .bar nav a[aria-current] { color: var(--amber); border-bottom-color: var(--amber); }
+  @media (max-width: 480px) {
+  .alt2 .hide-sm { display: none; }
+  .alt2 .bar { padding: 0 14px; }
+  .alt2 .bar nav { gap: 16px; } }
+  .alt2 .foot { border-top: 1px solid var(--rule); padding: 28px 20px 90px; max-width: 1100px; margin: 64px auto 0; font-size: 13px; }
+  .alt2 .foot p { margin: 4px 0; }
+  .alt2 .foot a { color: var(--ink); }
   /* terminal blocks */
   .term { background: var(--bg2); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
-  .term-head { display: flex; justify-content: space-between; gap: 12px; padding: 6px 14px; border-bottom: 1px solid var(--rule); font-size: 12px; color: var(--dim); }
-  .term pre { margin: 0; padding: 14px 16px; overflow-x: auto; font: inherit; font-size: 13.5px; line-height: 1.6; color: var(--ink); }
-  .term .p { color: var(--amber); user-select: none; }
-  .term .c { color: var(--dim); }
-  .term .ok { color: var(--ok); }
-  .term .bad { color: var(--bad); }
-  .term .hl { color: var(--amber); }
-
-  .copy {
+  .alt2 .term-head { display: flex; justify-content: space-between; gap: 12px; padding: 6px 14px; border-bottom: 1px solid var(--rule); font-size: 12px; color: var(--dim); }
+  .alt2 .term pre { margin: 0; padding: 14px 16px; overflow-x: auto; font: inherit; font-size: 13.5px; line-height: 1.6; color: var(--ink); }
+  .alt2 .term .p { color: var(--amber); user-select: none; }
+  .alt2 .term .c { color: var(--dim); }
+  .alt2 .term .ok { color: var(--ok); }
+  .alt2 .term .bad { color: var(--bad); }
+  .alt2 .term .hl { color: var(--amber); }
+  .alt2 .copy {
     display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer;
     background: var(--bg2); border: 1px solid var(--amber-dim); border-radius: 6px; padding: 12px 14px;
     color: var(--ink); font: inherit; font-size: 14px;
   }
-  .copy:hover { border-color: var(--amber); }
-  .copy code { flex: 1; overflow-x: auto; white-space: nowrap; font: inherit; scrollbar-width: none; }
-  .copy .p { color: var(--amber); }
-  .copy .tag { font-size: 11px; color: var(--dim); border: 1px solid var(--rule); padding: 1px 7px; border-radius: 3px; }
-  .copy[data-done] .tag { color: var(--ok); border-color: var(--ok); }
+  .alt2 .copy:hover { border-color: var(--amber); }
+  .alt2 .copy code { flex: 1; overflow-x: auto; white-space: nowrap; font: inherit; scrollbar-width: none; }
+  .alt2 .copy .p { color: var(--amber); }
+  .alt2 .copy .tag { font-size: 11px; color: var(--dim); border: 1px solid var(--rule); padding: 1px 7px; border-radius: 3px; }
+  .alt2 .copy[data-done] .tag { color: var(--ok); border-color: var(--ok); }
+
 </style>

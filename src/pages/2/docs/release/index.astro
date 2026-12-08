@@ -1,0 +1,22 @@
+---
+import DocPage from '../../_components/DocPage.astro';
+import Preview from '../../_components/Preview.astro';
+import { Content, frontmatter } from '../../../../prototype-docs/release-adopt.md';
+---
+<DocPage
+  title={frontmatter.title}
+  slug="release"
+  current="release"
+  man="7"
+  manName="INTENTIONAL-RELEASE"
+  name="intentional-release - take a tagged version to everywhere users get it (early preview)"
+  synopsis={['toha apply gh:wyrd-company/intentional-release#templates/release-chain .', 'intentional tag', '# then Intentional Release follows the release']}
+  description={frontmatter.description}
+  seeAlso={[{ label: 'intentional-get-started(1)', href: '/2/docs/' }, { label: 'intentional-verify(1)', href: '/2/docs/verify/' }, { label: 'session (the walk-through)', href: '/2/#act2' }]}
+>
+  <Content />
+  <Fragment slot="after">
+    <h2 class="mh">EARLY PREVIEW</h2>
+    <div class="ind"><p>Intentional Release is in early preview. Leave an email address to join.</p><Preview id="join-docs" /></div>
+  </Fragment>
+</DocPage>

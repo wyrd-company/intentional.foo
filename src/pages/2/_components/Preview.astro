@@ -1,0 +1,39 @@
+---
+interface Props { id?: string }
+const { id = 'preview' } = Astro.props;
+---
+<form class="join" data-join aria-labelledby={`${id}-t`}>
+  <p class="join-t" id={`${id}-t`}><span class="p" aria-hidden="true">$</span> intentional-release join <span class="dim">--early-preview</span></p>
+  <label for={`${id}-email`} class="join-l">Join the early preview. Email:</label>
+  <div class="join-row">
+    <span class="p" aria-hidden="true">&gt;</span>
+    <input id={`${id}-email`} name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+    <button type="submit">join</button>
+  </div>
+  <p class="join-ok" role="status" aria-live="polite" hidden><span class="ok">ok</span> Thanks. You are on the early preview list, and we will write to that address.</p>
+</form>
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-join]').forEach((f) => {
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!f.reportValidity()) return;
+      f.querySelector<HTMLElement>('.join-ok')!.hidden = false;
+      f.querySelector<HTMLElement>('.join-row')!.hidden = true;
+      f.querySelector<HTMLElement>('.join-l')!.hidden = true;
+    });
+  });
+</script>
+<style is:global>
+  .alt2 .join { background: var(--bg2); border: 1px solid var(--amber-dim); border-radius: 6px; padding: 14px 16px; max-width: 560px; }
+  .alt2 .join-t { margin: 0 0 10px; font-size: 13.5px; }
+  .alt2 .join .p, .alt2 .join .ok { color: var(--amber); }
+  .alt2 .join .ok { color: var(--ok); }
+  .alt2 .join-l { display: block; font-size: 13px; color: var(--dim); margin-bottom: 6px; }
+  .alt2 .join-row { display: flex; gap: 10px; align-items: center; }
+  .alt2 .join-row[hidden], .alt2 .join-l[hidden], .alt2 .join-ok[hidden] { display: none; }
+  .alt2 .join-row input { flex: 1; min-width: 0; background: transparent; border: 0; border-bottom: 1px solid var(--dim); color: var(--ink); font: inherit; font-size: 14px; padding: 6px 2px; }
+  .alt2 .join-row input::placeholder { color: #8a826f; }
+  .alt2 .join-row button { background: var(--amber); color: #120f08; border: 0; border-radius: 4px; font: inherit; font-size: 13px; font-weight: 700; padding: 6px 14px; cursor: pointer; }
+  .alt2 .join-row button:hover { background: #ffd08a; }
+  .alt2 .join-ok { margin: 0; font-size: 13.5px; }
+</style>
