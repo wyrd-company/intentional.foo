@@ -21,7 +21,7 @@ const facts = [
     <p class="a8-def"><span class="a8-mono">intentional</span> is a command line tool that computes the next version of everything your repository releases, writes it into your manifests and changelogs, and records the release as Git tags.</p>
 
     <section aria-labelledby="install" class="a8-install">
-      <h2 id="install">Install</h2>
+      <h2 id="install">Install the CLI</h2>
       <div role="tablist" aria-label="Install method">
         {tabs.map((t, i) => <button role="tab" id={`tab-${t.id}`} aria-selected={i === 0} aria-controls="cmd" data-cmd={t.cmd} tabindex={i === 0 ? 0 : -1}>{t.label}</button>)}
       </div>
@@ -39,6 +39,24 @@ const facts = [
       </ol>
     </section>
 
+    <section aria-labelledby="release" class="a8-rel">
+      <h2 id="release">Intentional Release <span class="a8-badge">Early preview</span></h2>
+      <p class="a8-def">Takes each tagged version through build, staging, approval and publication, to everywhere your users get it.</p>
+      <ol class="a8-ladder" aria-label="The accountability ladder">
+        <li>Versioned</li><li>Tracked</li><li>Proven</li><li>Gated</li>
+      </ol>
+      <p class="a8-ladnote">Each level adds to the one below. You choose a level for each repository.</p>
+      <form id="preview" class="a8-form">
+        <label for="email">Join the early preview</label>
+        <div class="a8-row">
+          <input id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+          <button type="submit">Join</button>
+        </div>
+        <p id="thanks" class="a8-thanks" role="status" hidden>Thank you. We will write when the early preview has room for you.</p>
+      </form>
+      <p class="a8-rdocs"><a href="/8/docs/release/">Release docs</a></p>
+    </section>
+
     <nav aria-label="Links" class="a8-links">
       <a href="/8/docs/">Docs</a>
       <a href="https://github.com/wyrd-company/intentional">GitHub</a>
@@ -47,6 +65,14 @@ const facts = [
   </main>
 </Layout>
 <script>
+  const form = document.getElementById('preview') as HTMLFormElement;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    (document.getElementById('thanks') as HTMLElement).hidden = false;
+    (form.querySelector('.a8-row') as HTMLElement).hidden = true;
+    form.querySelector('label')!.hidden = true;
+  });
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role=tab]')];
   const text = document.getElementById('cmdtext')!;
   const panel = document.getElementById('cmd')!;
@@ -95,5 +121,19 @@ const facts = [
   .alt8 .a8-links { display:flex; flex-wrap:wrap; gap:8px clamp(24px,4vw,56px); margin-top:clamp(48px,7vw,96px); font-size:clamp(32px,6vw,88px); font-weight:700; letter-spacing:-.04em; line-height:1; }
   .alt8 .a8-links a { text-decoration:none; }
   .alt8 .a8-links a:hover { text-decoration:underline; text-decoration-thickness:.08em; }
-  @media (max-width:700px) { .alt8 .a8-facts li { grid-template-columns:40px 1fr; } .alt8 .a8-facts p { grid-column:2; } .alt8 .a8-cmd { padding:16px; } }
+  .alt8 .a8-rel { margin-top:clamp(56px,8vw,112px); border-top:2px solid #000; padding-top:16px; }
+  .alt8 .a8-rel h2 { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+  .alt8 .a8-badge { font-size:12px; border:2px solid #000; padding:1px 8px; }
+  .alt8 .a8-ladder { list-style:none; margin:clamp(24px,4vw,48px) 0 0; padding:0; display:grid; grid-template-columns:repeat(4,auto); justify-content:space-between; gap:0 16px; font-size:clamp(28px,6.2vw,88px); font-weight:700; letter-spacing:-.045em; line-height:1; }
+  .alt8 .a8-ladnote { margin:16px 0 0; font-size:18px; }
+  .alt8 .a8-form { margin-top:clamp(32px,5vw,56px); max-width:640px; }
+  .alt8 .a8-form label { display:block; font-size:15px; font-weight:600; text-transform:uppercase; letter-spacing:.02em; margin-bottom:8px; }
+  .alt8 .a8-row { display:flex; }
+  .alt8 .a8-row[hidden], .alt8 .a8-form [hidden] { display:none; }
+  .alt8 .a8-form input { flex:1; min-width:0; font:inherit; font-size:20px; border:2px solid #000; border-radius:0; padding:12px 16px; background:#fff; color:#000; }
+  .alt8 .a8-form input:focus-visible { outline:3px solid #000; outline-offset:3px; }
+  .alt8 .a8-form button { font:600 18px 'Instrument Sans',sans-serif; background:#000; color:#fff; border:2px solid #000; border-radius:0; padding:12px 28px; cursor:pointer; margin-left:-2px; }
+  .alt8 .a8-thanks { font-size:clamp(22px,3vw,32px); font-weight:700; letter-spacing:-.02em; margin:0; line-height:1.2; }
+  .alt8 .a8-rdocs { margin:24px 0 0; font-weight:600; }
+  @media (max-width:700px) { .alt8 .a8-ladder { grid-template-columns:1fr 1fr; font-size:clamp(32px,11vw,56px); gap:8px 16px; justify-content:start; } .alt8 .a8-facts li { grid-template-columns:40px 1fr; } .alt8 .a8-facts p { grid-column:2; } .alt8 .a8-cmd { padding:16px; } }
 </style>

@@ -1,13 +1,13 @@
 ---
 import Layout from '../_components/Layout.astro';
-import { docsNav, builtDocs } from '../../../prototype-docs/nav';
+import { docsNav, releaseNav, builtDocs } from '../../../prototype-docs/nav';
 const href = (s: string) => (s === '' ? '/8/docs/get-started/' : `/8/docs/${s}/`);
 let n = 0;
 ---
 <Layout title="Contents: intentional docs" back>
   <main class="a8-c">
     <h1>Contents</h1>
-    <p class="a8-lead">Documentation for the <span class="a8-mono">intentional</span> command line tool. Greyed entries are not written yet.</p>
+    <p class="a8-lead">Documentation for the <span class="a8-mono">intentional</span> command line tool, then for Intentional Release. Greyed entries are not written yet.</p>
     {docsNav.map((sec) => (
       <section class="a8-sec" aria-labelledby={`s-${sec.section}`}>
         <h2 id={`s-${sec.section}`}>{sec.section}</h2>
@@ -22,17 +22,20 @@ let n = 0;
         </ul>
       </section>
     ))}
-    <section class="a8-sec" aria-labelledby="s-rp">
-      <h2 id="s-rp">Release processes</h2>
-      <ul>
-        <li>
-          <span class="a8-num a8-mono">{String(n + 1).padStart(2, '0')}</span>
-          <span class="a8-todo">Release processes</span>
-          <span class="a8-st">Not yet written</span>
-        </li>
-      </ul>
-      <p class="a8-note">Intentional Release: not open yet.</p>
-    </section>
+    {releaseNav.map((sec) => (
+      <section class="a8-sec" aria-labelledby="s-rel">
+        <h2 id="s-rel">{sec.section} <span class="a8-badge">Early preview</span></h2>
+        <ul>
+          {sec.items.map((it) => { n++; const built = builtDocs.includes(it.slug); return (
+            <li>
+              <span class="a8-num a8-mono">{String(n).padStart(2, '0')}</span>
+              {built ? <a href={href(it.slug)}>{it.title}</a> : <span class="a8-todo">{it.title}</span>}
+              <span class="a8-st">{built ? 'Read' : 'Not yet written'}</span>
+            </li>
+          ); })}
+        </ul>
+      </section>
+    ))}
   </main>
 </Layout>
 <style is:global>
@@ -51,5 +54,6 @@ let n = 0;
   .alt8 .a8-sec .a8-st { font-size:13px; font-weight:500; letter-spacing:0; color:#595959; }
   .alt8 .a8-sec li a + .a8-st { color:#000; }
   .alt8 .a8-sec .a8-note { grid-column:2; margin:8px 0 0; font-size:16px; font-weight:600; }
+  .alt8 .a8-sec .a8-badge { font-size:11px; border:2px solid #000; padding:0 6px; margin-left:6px; white-space:nowrap; }
   @media (max-width:700px) { .alt8 .a8-sec { grid-template-columns:1fr; } .alt8 .a8-sec h2 { margin-bottom:8px; } .alt8 .a8-sec .a8-note { grid-column:1; } .alt8 .a8-sec li { grid-template-columns:32px 1fr; } .alt8 .a8-sec .a8-st { grid-column:2; } }
 </style>
