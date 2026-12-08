@@ -1,9 +1,14 @@
 ---
 import Layout from './Layout.astro';
-import { docsNav, builtDocs } from '../../../prototype-docs/nav';
+import Preview from './Preview.astro';
+import { docsNav, releaseNav, builtDocs } from '../../../prototype-docs/nav';
 interface Props { slug: string; title: string; description?: string; headings: { depth: number; slug: string; text: string }[] }
 const { slug, title, description, headings } = Astro.props;
-const flat = docsNav.flatMap((s) => s.items.map((i) => ({ ...i, section: s.section })));
+const parts = [
+  { label: 'Part I · The CLI', nav: docsNav },
+  { label: 'Part II · Intentional Release (early preview)', nav: releaseNav },
+];
+const flat = parts.flatMap((p) => p.nav.flatMap((s) => s.items.map((i) => ({ ...i, section: s.section, part: p.label }))));
 const numbered = flat.map((c, i) => ({ ...c, n: i + 1, built: builtDocs.includes(c.slug) }));
 const href = (s: string) => (s === '' ? '/3/docs/' : `/3/docs/${s}/`);
 const built = numbered.filter((c) => c.built);
@@ -16,7 +21,7 @@ const local = headings.filter((h) => h.depth === 2);
 <Layout title={`${title} · The intentional handbook`} description={description} section="handbook">
   <main id="main" class="hb">
     <header class="hb-head">
-      <p class="hb-kicker">The handbook · Chapter {current.n}</p>
+      <p class="hb-kicker">The handbook · {current.part} · Chapter {current.n}</p>
       <h1>{title}</h1>
       {description && <p class="hb-dek">{description}</p>}
     </header>
@@ -25,9 +30,12 @@ const local = headings.filter((h) => h.depth === 2);
       <details open={slug === ''}>
         <summary>Contents of the handbook</summary>
         <div class="hb-cols">
-          {docsNav.map((s) => (
+          {parts.map((p) => (
+            <div class="hb-part">
+              <h2 class="hb-partname">{p.label}</h2>
+              {p.nav.map((s) => (
             <div>
-              <h2>{s.section}</h2>
+              <h3>{s.section}</h3>
               <ol>
                 {numbered.filter((c) => c.section === s.section).map((c) => (
                   <li><span class="num">{String(c.n).padStart(2, "0")}</span>
@@ -37,6 +45,8 @@ const local = headings.filter((h) => h.depth === 2);
                   </li>
                 ))}
               </ol>
+            </div>
+              ))}
             </div>
           ))}
         </div>
@@ -50,6 +60,8 @@ const local = headings.filter((h) => h.depth === 2);
     </nav>
 
     <article class="hb-prose"><slot /></article>
+
+    {slug === 'release' && <Preview id="hb-preview" lead="Intentional Release is in early preview. Leave an email address and we will write to you." />}
 
     <nav class="hb-pn" aria-label="Chapters">
       {prev ? <a class="prev" href={href(prev.slug)}><small>Previous · Chapter {prev.n}</small><span>{prev.title}</span></a> : <span></span>}
@@ -65,9 +77,12 @@ const local = headings.filter((h) => h.depth === 2);
   .hb-dek { font: italic 400 1.35rem/1.45 var(--serif); color: var(--ink-2); margin: 0; }
   .hb-toc { margin: 2.5rem 0 3rem; border-top: 3px double var(--ink); border-bottom: 1px solid var(--rule); padding: 1rem 0; font-size: 1rem; }
   .hb-toc summary { cursor: pointer; font: italic 500 1.1rem var(--display); color: var(--accent); }
-  .hb-cols { display: grid; gap: 1.25rem 2rem; margin-top: 1rem; grid-template-columns: 1fr; }
-  @media (min-width: 560px) { .hb-cols { grid-template-columns: 1fr 1fr; } .hb-cols > div:first-child { grid-row: span 1; } }
-  .hb-toc h2 { font: 500 .75rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 .4rem; }
+  .hb-cols { display: grid; gap: 1.5rem 2rem; margin-top: 1rem; grid-template-columns: 1fr; }
+  @media (min-width: 560px) { .hb-cols { grid-template-columns: 1fr 1fr; } }
+  .hb-toc h2, .hb-toc h3 { font: 500 .75rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 .4rem; }
+  .hb-partname { color: var(--accent) !important; }
+  .hb-part + .hb-part { margin-top: .5rem; }
+  .hb-toc h3 { margin-top: .8rem !important; }
   .hb-toc ol { list-style: none; padding: 0; margin: 0; }
   .hb-toc li { display: flex; gap: .6rem; line-height: 1.7; }
   .hb-toc .num { font: 400 .8rem/2.1 var(--mono); color: var(--ink-2); min-width: 1.5rem; }
@@ -77,13 +92,15 @@ const local = headings.filter((h) => h.depth === 2);
   .hb-here { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
   .hb-here ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
   .hb-prose h2 { font: 600 1.85rem/1.15 var(--display); letter-spacing: -.02em; margin: 3rem 0 1rem; scroll-margin-top: 1rem; }
-  .hb-prose p, .hb-prose ul, .hb-prose table { margin: 0 0 1.2rem; }
+  .hb-prose p, .hb-prose ul, .hb-prose ol, .hb-prose table { margin: 0 0 1.2rem; }
   .hb-prose a { text-decoration-color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 2px; }
   .hb-prose code { font: 400 .84em var(--mono); background: var(--paper-2); padding: .1em .35em; overflow-wrap: anywhere; }
   .hb-prose pre { background: var(--paper-2) !important; color: var(--ink) !important; border-top: 2px solid var(--ink); padding: 1rem; overflow-x: auto; font: 400 .88rem/1.7 var(--mono); margin: 1.5rem 0; }
   .hb-prose pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
   .hb-prose pre span { color: var(--ink) !important; }
-  .hb-prose ul { padding-left: 1.25rem; }
+  .hb-prose ul, .hb-prose ol { padding-left: 1.5rem; }
+  .hb-prose ul { list-style: disc; }
+  .hb-prose ol { list-style: decimal; }
   .hb-prose li { margin-bottom: .5rem; }
   .hb-prose li::marker { color: var(--accent); }
   .hb-prose table { border-collapse: collapse; width: 100%; font-size: 1rem; display: block; overflow-x: auto; }

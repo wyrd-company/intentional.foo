@@ -1,0 +1,39 @@
+---
+interface Props { id?: string; heading?: string; lead?: string }
+const { id = 'preview', heading = 'Join the early preview', lead = 'Leave an email address and we will write to you about Intentional Release.' } = Astro.props;
+---
+<aside class="pv" aria-labelledby={`${id}-h`}>
+  <h2 id={`${id}-h`} class="pv-h">{heading}</h2>
+  <p class="pv-lead">{lead}</p>
+  <form class="pv-form" data-preview>
+    <label for={`${id}-email`}>Email address</label>
+    <div class="pv-row">
+      <input id={`${id}-email`} name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+      <button type="submit">Join the early preview</button>
+    </div>
+    <p class="pv-thanks" role="status" hidden>Thank you. We have your address and will write to you about the early preview.</p>
+  </form>
+</aside>
+<script is:inline>
+  document.querySelectorAll('form[data-preview]').forEach(function (f) {
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var t = f.querySelector('.pv-thanks');
+      f.querySelector('.pv-row').hidden = true;
+      f.querySelector('label').hidden = true;
+      t.hidden = false;
+    });
+  });
+</script>
+<style>
+  .pv { border-top: 3px double var(--ink); border-bottom: 1px solid var(--rule); padding: 1.25rem 0 1.25rem; margin: 2.5rem 0 0; }
+  .pv-h { font: italic 500 1.25rem var(--display); margin: 0 0 .4rem; color: var(--accent); }
+  .pv-lead { margin: 0 0 1rem; font-size: 1.05rem; }
+  .pv-form label { display: block; font: 500 .75rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin-bottom: .4rem; }
+  .pv-row { display: flex; gap: .75rem; flex-wrap: wrap; }
+  .pv-row[hidden], .pv-form label[hidden] { display: none; }
+  .pv-row input { flex: 1 1 15rem; font: 400 1rem var(--mono); background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: .7rem .9rem; min-height: 2.75rem; }
+  .pv-row button { font: 500 .95rem var(--serif); background: var(--ink); color: var(--paper); border: 0; padding: 0 1.2rem; min-height: 2.75rem; cursor: pointer; }
+  .pv-row button:hover { background: var(--accent); }
+  .pv-thanks { margin: 0; font: italic 500 1.2rem var(--display); }
+</style>

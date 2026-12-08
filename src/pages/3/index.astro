@@ -1,11 +1,12 @@
 ---
 import Layout from './_components/Layout.astro';
 import Install from './_components/Install.astro';
+import Preview from './_components/Preview.astro';
 const ladder = [
-  ['Versioned', 'The CLI gives you this. Each release has a version, computed from declared changes.', 'Available'],
-  ['Tracked', 'Each release is followed from its tag to every place it is published. Our template offers this today.', 'In use for our repositories'],
-  ['Proven', 'Designed. Not offered yet.', 'Designed'],
-  ['Gated', 'Designed, including approval before production. Not offered yet.', 'Designed'],
+  ['Versioned', 'Versions, changelogs and verifiable tags from the intents your CLI already reads.'],
+  ['Tracked', 'Every step followed from tag to publication, held in place and retried when it fails.'],
+  ['Proven', 'A record of who released what, from which commit and workflow, and what was checked along the way.'],
+  ['Gated', 'Production waits for a person you trust to approve the staged build, with one press in GitHub.'],
 ];
 ---
 <Layout title="intentional: decide what a change means when you make it">
@@ -13,11 +14,13 @@ const ladder = [
     <header class="es-hero">
       <p class="es-kicker">An essay on releasing, and a tool</p>
       <h1>Decide what a change means when you make it.</h1>
-      <p class="es-dek">Most release trouble starts with a question asked too late: what did that change do to the version? We built <code>intentional</code> so the person who made the change answers it then, and Git remembers the answer.</p>
+      <p class="es-dek">Most release trouble starts with a question asked too late: what did that change do to the version? We built <code>intentional</code> so the person who made the change answers it then, and Git remembers the answer. And because a tag is not a release, we built Intentional Release to carry each tagged version everywhere it is going.</p>
       <Install />
     </header>
 
     <article class="es-body">
+      <p class="part">Part I · The CLI</p>
+
       <section aria-labelledby="s1">
         <h2 id="s1"><span>I.</span> The question arrives too late</h2>
         <p class="lead">Release day is the worst time to decide what a change meant. The author has moved on. What is left is a pile of commit messages, and someone is asked to turn them into a version number and a changelog.</p>
@@ -67,27 +70,51 @@ intentional tag --plan release-plan.json</code></pre></figure>
         <figure class="demo"><img src="/brand/demo.gif" alt="Terminal recording: intentional add declares a change, then intentional status lists the pending release." width="800" /><figcaption>Recorded in a terminal: <code>add</code>, then <code>status</code>.</figcaption></figure>
       </section>
 
-      <section aria-labelledby="s6" class="after">
+      <p class="part part-2">Part II · Intentional Release <span class="tag">Early preview</span></p>
+
+      <section aria-labelledby="s6">
         <h2 id="s6"><span>VI.</span> What comes after the tag</h2>
-        <p class="status">Not open. Used today only for our own repositories.</p>
-        <p>A tag says what a release is. It does not carry it to the registry. For our own repositories we run a second, optional layer, Intentional Release: a service and a template of small workflows that follow each release from its version tag through build, staging and smoke tests to every place it is published. A failed step or a slow registry holds the release where it can be seen and retried.</p>
-        <p>The layer is chosen by how much accountability a repository wants, and each level adds to the one below.</p>
+        <p>A tag says what a release is. It does not carry it to the registry. Intentional Release takes a version from its tag to everywhere your users get it, with as much accountability as you choose. You adopt a short chain of small workflows, one for each step of a release, by answering a few questions about what you release and where. Then you connect the repository to the Intentional Release service.</p>
+        <p>The service follows each release from the moment it is tagged, and knows at every moment what it is waiting on. Your workflows build the release once. The service has that one build staged and tested, packages included, and then sends the same build everywhere: GitHub Releases, crates.io, npm, Homebrew taps, a GitHub Action's major version tag. It starts each next step for you, and it waits until each package is really available to the people who install it, however long the registry takes.</p>
+        <blockquote>Build it once. Ship what you tested.</blockquote>
+        <p>Each package is tested from the very file that will be published, before anyone can install it. A failed step or a slow registry holds the release where it can be seen. You retry that step, and the release continues without starting over.</p>
+        <p>Building, signing and uploading your software stays with your own workflows. Release does the waiting, checking and handing off that you would otherwise write into every repository.</p>
+      </section>
+
+      <section aria-labelledby="s7">
+        <h2 id="s7"><span>VII.</span> How much accountability you want</h2>
+        <p>Not every repository needs the same ceremony. A small library and a tool that reaches production should not release the same way. So Intentional Release offers four levels, each adding to the one below, and the owner chooses one for each repository.</p>
         <ol class="ladder">
-          {ladder.map(([name, text, status], i) => (
-            <li data-status={status === 'Designed' ? 'designed' : 'live'}>
+          {ladder.map(([name, text], i) => (
+            <li>
               <span class="rung">{i + 1}</span>
               <div><h3>{name}</h3><p>{text}</p></div>
-              <span class="tag">{status}</span>
             </li>
           ))}
         </ol>
-        <p>We are saying this now so you can see where the CLI is headed, not to sell you something. Intentional Release is not available to other organizations, and we have no date for when it will be. We would rather prove it on our own repositories, and learn what it costs to run, first.</p>
+        <p>There is more than one way to reach each level, so a repository adds the ceremony it wants in the way that suits it. The adoption interview suggests a level from what a bad release could reach. You may pick any level, above or below the suggestion.</p>
+        <p class="more">The handbook chapter <a href="/3/docs/release/">Adopt a repository</a> walks through the interview.</p>
+      </section>
+
+      <section aria-labelledby="s8">
+        <h2 id="s8"><span>VIII.</span> The person who approves</h2>
+        <p>At the top of the ladder, someone has to say yes. That person may be the maintainer, a code owner, or a reviewer who does not work on the repository day to day. They need to see what they are approving: the version, its changes, and how the build did in staging.</p>
+        <p>At Gated, Intentional Release holds the release until its build has passed staging and a person you trust approves production, with one press in GitHub. What they approve is the very build that ships. Approval works for private repositories on any GitHub plan, and can use GitHub's own environment reviewers where your plan has them.</p>
+        <blockquote>The approver learns nothing new, and approves exactly what ships.</blockquote>
+        <p>Progress, approval and recovery appear in the place you already work. You also choose who makes your release commits and tags: Intentional Release, or your own GitHub App, with its key kept where you keep it.</p>
+        <p>The release also keeps its own record. It shows who made each release, from which commit and workflow, and what was checked along the way.</p>
+      </section>
+
+      <section aria-labelledby="s9" class="after">
+        <h2 id="s9"><span>IX.</span> Join the early preview</h2>
+        <p>Intentional Release is in early preview. If you maintain repositories that release to several places, or you are the person who signs off production, we would like you to try it and tell us where it falls short.</p>
+        <Preview id="preview-end" />
       </section>
     </article>
 
     <section class="es-end" aria-labelledby="end">
-      <h2 id="end">Start with the part that is ready.</h2>
-      <p>The CLI is available now, and it asks nothing of you but Git.</p>
+      <h2 id="end">Start with the CLI.</h2>
+      <p>It asks nothing of you but Git, and it works with whatever release process you run.</p>
       <Install id="install-end" heading="Install it" />
       <p class="links"><a href="/3/docs/">Read the handbook</a> <span aria-hidden="true">·</span> <a href="https://github.com/wyrd-company/intentional" rel="noopener">Read the source</a></p>
     </section>
@@ -125,7 +152,10 @@ intentional tag --plan release-plan.json</code></pre></figure>
   .es figure.demo figcaption { font-size: .95rem; color: var(--ink-2); margin-top: .5rem; }
   .after { background: var(--paper-2); margin-left: -1.5rem; margin-right: -1.5rem; padding: 2.5rem 1.5rem; border-top: 3px double var(--ink); }
   @media (min-width: 700px) { .after { margin-left: -2.5rem; margin-right: -2.5rem; padding: 3rem 2.5rem; } }
-  .after .status { font: 500 .85rem var(--mono); color: var(--accent); border: 1px solid var(--accent); display: inline-block; padding: .2rem .6rem; }
+  .part { font: 500 .8rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); margin: 4.5rem 0 -2.5rem; padding-top: .8rem; border-top: 1px solid var(--ink); }
+  .part:first-child { margin-top: 0; }
+  .part-2 { margin-top: 6rem; }
+  .part .tag { font: 500 .75rem var(--mono); color: var(--accent); border: 1px solid var(--accent); padding: .1rem .5rem; margin-left: .6rem; letter-spacing: .06em; }
   .after code { background: var(--paper); }
   .ladder { list-style: none; padding: 0; margin: 1.75rem 0; counter-reset: r; }
   .ladder li { display: grid; grid-template-columns: 2.2rem 1fr; gap: .2rem 1rem; padding: 1rem 0; border-top: 1px solid var(--rule); }
@@ -133,11 +163,6 @@ intentional tag --plan release-plan.json</code></pre></figure>
   .ladder .rung { font: italic 600 1.6rem/1 var(--display); color: var(--accent); }
   .ladder h3 { font: 600 1.25rem var(--display); margin: 0; display: inline; }
   .ladder p { margin: .2rem 0 0; font-size: 1.05rem; }
-  .ladder .tag { grid-column: 2; justify-self: start; font: 500 .75rem var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
-  .ladder li[data-status='designed'] { color: var(--ink-2); }
-  .ladder li[data-status='designed'] h3 { font-style: italic; }
-  .ladder li[data-status='designed'] .rung { color: #8a7d68; }
-  .ladder li[data-status='live'] .tag { color: var(--accent); }
   .es-end { max-width: 40rem; margin: 6rem 0 0; }
   @media (min-width: 1100px) { .es-end { margin-left: 8rem; } }
   .es-end h2 { font: 600 clamp(2rem, 5vw, 3.2rem)/1.08 var(--display); letter-spacing: -.025em; margin: 0 0 1rem; text-wrap: balance; }

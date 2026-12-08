@@ -1,0 +1,5 @@
+---
+import Handbook from '../../_components/Handbook.astro';
+import { Content, frontmatter, getHeadings } from '../../../../prototype-docs/release-adopt.md';
+---
+<Handbook slug="release" title={frontmatter.title} description={frontmatter.description} headings={getHeadings()}><Content /></Handbook>
