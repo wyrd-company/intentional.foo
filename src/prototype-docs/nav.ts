@@ -30,4 +30,18 @@ export const docsNav = [
   },
 ] as const;
 
-export const builtDocs = ['', 'verify'];
+// Intentional Release's docs section. Only 'release' (adopt a repository) is built.
+export const releaseNav = [
+  {
+    section: 'Intentional Release',
+    items: [
+      { title: 'Adopt a repository', slug: 'release' },
+      { title: 'The accountability ladder', slug: 'release/ladder' },
+      { title: 'Approve a release', slug: 'release/approve' },
+      { title: 'Retry a failed step', slug: 'release/retry' },
+      { title: 'Release hooks', slug: 'release/hooks' },
+    ],
+  },
+] as const;
+
+export const builtDocs = ['', 'verify', 'release'];
