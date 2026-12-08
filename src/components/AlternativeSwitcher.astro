@@ -3,7 +3,9 @@
 // of each alternative's <body>. It is a control for the judges, not part of
 // any design, so it keeps its own look whatever the alternative's styles are.
 // When an alternative is chosen, delete the alternatives and keep this file.
-const pages = import.meta.glob('/src/pages/*/index.astro');
+// Glob as raw text so the alternatives' modules, and their styles, stay out
+// of each page's module graph; only the paths are used.
+const pages = import.meta.glob('/src/pages/*/index.astro', { query: '?raw', import: 'default' });
 const numbers = Object.keys(pages)
   .map((path) => path.match(/^\/src\/pages\/(\d+)\/index\.astro$/)?.[1])
   .filter((n): n is string => n !== undefined)
