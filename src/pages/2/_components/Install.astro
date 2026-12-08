@@ -1,0 +1,31 @@
+---
+interface Props { alt?: boolean }
+const { alt = true } = Astro.props;
+const cmd = 'brew install wyrd-company/tools/intentional';
+---
+<div class="install">
+  <button type="button" class="copy" data-cmd={cmd} aria-label={`Copy: ${cmd}`}>
+    <span class="p" aria-hidden="true">$</span><code>{cmd}</code><span class="tag" aria-live="polite">copy</span>
+  </button>
+  {alt && (
+    <p class="alt dim">
+      or <code>cargo install intentional-cli --locked</code><br />
+      or <code>npm install --global @wyrd-company/intentional</code><br />
+      or <code>npx --yes @wyrd-company/intentional --version</code>
+    </p>
+  )}
+</div>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copy').forEach((b) => {
+    b.addEventListener('click', async () => {
+      const tag = b.querySelector('.tag')!;
+      try { await navigator.clipboard.writeText(b.dataset.cmd!); tag.textContent = 'copied'; b.dataset.done = '1'; }
+      catch { tag.textContent = 'select + copy'; }
+      setTimeout(() => { tag.textContent = 'copy'; delete b.dataset.done; }, 1800);
+    });
+  });
+</script>
+<style>
+  .alt { font-size: 12.5px; margin: 12px 2px 0; line-height: 1.9; word-break: break-word; }
+  .alt code { color: var(--ink); font: inherit; }
+</style>

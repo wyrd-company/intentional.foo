@@ -1,0 +1,14 @@
+---
+import DocPage from '../_components/DocPage.astro';
+import { Content, frontmatter } from '../../../prototype-docs/get-started.md';
+---
+<DocPage
+  title={frontmatter.title}
+  slug=""
+  name="intentional-get-started - install intentional, declare a change, release it"
+  synopsis={['brew install wyrd-company/tools/intentional', 'intentional init', 'intentional add [--release-unit ID:BUMP]... [--message TEXT]', 'intentional status | plan | apply | tag | verify']}
+  description={frontmatter.description}
+  seeAlso={[{ label: 'intentional-verify(1)', href: '/2/docs/verify/' }, { label: 'session (the walk-through)', href: '/2/' }]}
+>
+  <Content />
+</DocPage>

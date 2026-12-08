@@ -1,0 +1,111 @@
+---
+import Layout from './Layout.astro';
+import { docsNav, builtDocs } from '../../../prototype-docs/nav';
+interface Props { title: string; name: string; synopsis: string[]; slug: string; description: string; seeAlso: { label: string; href: string }[] }
+const { title, name, synopsis, slug, description, seeAlso } = Astro.props;
+const href = (s: string) => (s === '' ? '/2/docs/' : `/2/docs/${s}/`);
+---
+<Layout title={`${title} | intentional(1)`} description={description} current="docs">
+  <div class="doc-shell">
+    <aside class="side" aria-label="Documentation">
+      <nav class="desk-nav" aria-label="Documentation pages">
+          {docsNav.map((g) => (
+            <div>
+              <p class="sec">{g.section.toUpperCase()}</p>
+              <ul>
+                {g.items.map((i) => builtDocs.includes(i.slug) ? (
+                  <li><a href={href(i.slug)} aria-current={i.slug === slug ? 'page' : undefined}>{i.title}</a></li>
+                ) : (
+                  <li><span class="soon" title="not written yet">{i.title}</span></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+      </nav>
+      <details class="mobile-toc">
+        <summary>contents</summary>
+        <div class="toc-inner">
+          {docsNav.map((g) => (
+            <div>
+              <p class="sec">{g.section.toUpperCase()}</p>
+              <ul>
+                {g.items.map((i) => builtDocs.includes(i.slug) ? (
+                  <li><a href={href(i.slug)} aria-current={i.slug === slug ? 'page' : undefined}>{i.title}</a></li>
+                ) : (
+                  <li><span class="soon" title="not written yet">{i.title}</span></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </details>
+    </aside>
+    <main id="main" class="man">
+      <header class="man-head"><span>INTENTIONAL({slug === 'verify' ? '1' : '1'})</span><span class="dim">Intentional manual</span><span>INTENTIONAL({slug === 'verify' ? '1' : '1'})</span></header>
+      <h2 class="mh">NAME</h2>
+      <p class="ind">{name}</p>
+      <h2 class="mh">SYNOPSIS</h2>
+      <pre class="syn">{synopsis.join('\n')}</pre>
+      <h2 class="mh">DESCRIPTION</h2>
+      <div class="md"><slot /></div>
+      <h2 class="mh">SEE ALSO</h2>
+      <p class="ind">{seeAlso.map((s, i) => <>{i > 0 && ', '}<a href={s.href}>{s.label}</a></>)}</p>
+      <footer class="man-foot"><span>Wyrd</span><span>intentional.foo</span></footer>
+    </main>
+  </div>
+</Layout>
+
+<style is:global>
+  .doc-shell { max-width: 1100px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 48px; }
+  .side { padding-top: 28px; }
+  .side .sec { font-size: 11px; letter-spacing: .1em; color: var(--dim); margin: 20px 0 6px; }
+  .side ul { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+  .side li { padding: 2px 0; }
+  .side a { color: var(--ink); text-decoration: none; }
+  .side a:hover { color: var(--amber); }
+  .side a[aria-current] { color: var(--amber); }
+  .side a[aria-current]::before { content: '> '; }
+  .side .soon { color: #968d78; cursor: default; }
+  .mobile-toc summary { display: none; }
+  @media (min-width: 801px) {
+    .side { position: sticky; top: 48px; align-self: start; max-height: calc(100vh - 48px); overflow: auto; }
+    .mobile-toc { display: none; }
+  }
+  @media (max-width: 800px) {
+    .desk-nav { display: none; }
+    .doc-shell { display: block; }
+    .side { padding-top: 14px; }
+    .mobile-toc summary { display: block; cursor: pointer; border: 1px solid var(--rule); border-radius: 6px; padding: 8px 12px; font-size: 13px; color: var(--amber); }
+    .mobile-toc summary::before { content: '[+] '; }
+    .mobile-toc[open] summary::before { content: '[-] '; }
+    .mobile-toc:not([open]) .toc-inner { display: none; }
+    .toc-inner { padding: 4px 12px 8px; border: 1px solid var(--rule); border-top: 0; border-radius: 0 0 6px 6px; }
+  }
+  .man { padding: 28px 0 0; max-width: 78ch; }
+  .man-head, .man-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--dim); }
+  .man-head { border-bottom: 1px solid var(--rule); padding-bottom: 10px; margin-bottom: 8px; }
+  .man-head span:first-child, .man-head span:last-child { color: var(--ink); }
+  .man-foot { border-top: 1px solid var(--rule); padding-top: 10px; margin-top: 40px; }
+  .mh { font-size: 14px; letter-spacing: .06em; color: var(--ink); font-weight: 700; margin: 30px 0 8px; }
+  .ind { margin: 0 0 0 28px; }
+  .syn { margin: 0 0 0 28px; color: var(--amber); font: inherit; white-space: pre-wrap; word-break: break-word; }
+  .md { margin-left: 28px; }
+  .md h1 { display: none; }
+  .md h2 { font-size: 14px; letter-spacing: .04em; margin: 28px 0 8px -28px; color: var(--ink); font-weight: 700; }
+  .md h2::before { content: ''; }
+  .md p { margin: 0 0 14px; }
+  .md ul { list-style: disc; padding-left: 20px; margin: 0 0 14px; }
+  .md li { margin: 4px 0; }
+  .md li::marker { color: var(--dim); }
+  .md code { color: var(--amber); font: inherit; font-size: .95em; }
+  .md pre { background: var(--bg2); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; margin: 0 0 16px; }
+  .md pre, .md pre span { background: var(--bg2) !important; color: var(--ink) !important; }
+  .md pre code { color: var(--ink); font-size: inherit; }
+  .md pre.language-console code::first-line, .md pre[data-lang] code::first-line { color: var(--ink); }
+  .md table { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 13.5px; display: block; overflow-x: auto; }
+  .md th { text-align: left; color: var(--dim); font-weight: 500; border-bottom: 1px solid var(--dim); padding: 6px 14px 6px 0; }
+  .md td { padding: 8px 14px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .md td:first-child { white-space: nowrap; }
+  .md a { color: var(--amber); }
+  @media (max-width: 800px) { .ind, .syn, .md { margin-left: 0; } .md h2 { margin-left: 0; } }
+</style>

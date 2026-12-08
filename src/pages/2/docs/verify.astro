@@ -1,0 +1,14 @@
+---
+import DocPage from '../_components/DocPage.astro';
+import { Content, frontmatter } from '../../../prototype-docs/verify.md';
+---
+<DocPage
+  title={frontmatter.title}
+  slug="verify"
+  name="intentional-verify - check what was released, and from what, using Git alone"
+  synopsis={['intentional verify TAG', 'intentional verify TAG --json']}
+  description={frontmatter.description}
+  seeAlso={[{ label: 'intentional-get-started(1)', href: '/2/docs/' }, { label: 'session (the walk-through)', href: '/2/' }]}
+>
+  <Content />
+</DocPage>

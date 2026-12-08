@@ -1,0 +1,221 @@
+---
+import Layout from './_components/Layout.astro';
+import Install from './_components/Install.astro';
+const ecosystems = ['npm', 'Cargo', 'Pub', 'PEP 621 Python', 'MSBuild', 'Go modules', 'Dev Container Features', 'Dev Container Templates', 'any JSON, TOML or YAML version field'];
+---
+<Layout title="intentional: a release session" description="Declare what a change means, compute versions, tag the release, verify it from Git alone. One walk through a release in the terminal." current="session">
+  <main id="main">
+    <section class="hero">
+      <p class="dim kicker">INTENTIONAL(1) &nbsp; release and versioning</p>
+      <h1>You say what changed.<br /><span class="amber">It does the versions.</span><br />Git keeps the record.</h1>
+      <p class="lede">A single native binary that needs only Git. One release from first command to last, below. Everything it does is on the page; everything it leaves to you is marked.</p>
+      <div class="install-wrap"><Install /></div>
+      <p class="dim small">Prebuilt for Linux (x64, arm64), macOS (arm64) and Windows (x64). Elsewhere, build from source with Cargo.</p>
+    </section>
+
+    <section class="session" aria-labelledby="session-h">
+      <h2 id="session-h" class="sr-only">A release, step by step</h2>
+      <p class="dim small intro"># Sample repository: one library, <b>sample-library</b>, at 1.2.3. Output is abridged and illustrative; yours will differ in detail.</p>
+
+      <article class="step" aria-labelledby="s1">
+        <div class="body">
+          <h3 id="s1"><span class="n">01</span> add</h3>
+          <div class="term">
+            <div class="term-head"><span>~/sample-library</span><span>bash</span></div>
+<pre><span class="p">$</span> intentional add \
+    --release-unit sample-library:minor \
+    --message "Add a user-visible capability."
+<span class="ok">wrote</span> .intentional/intents/quiet-otter-sings.md</pre>
+          </div>
+        </div>
+        <aside class="note" aria-label="Notes on add">
+          <p class="did"><b>intentional</b> writes one small Markdown file naming the release unit, how big the change is, and the changelog line. Run <code>add</code> bare and it prompts instead.</p>
+          <p class="you"><b>you</b> commit the file with the change it describes. The meaning is decided now, by you, not rebuilt from commit messages later.</p>
+        </aside>
+      </article>
+
+      <article class="step" aria-labelledby="s2">
+        <div class="body">
+          <h3 id="s2"><span class="n">02</span> status</h3>
+          <div class="term">
+            <div class="term-head"><span>~/sample-library</span><span>bash</span></div>
+<pre><span class="p">$</span> intentional status
+<span class="c">pending intents</span>
+  quiet-otter-sings   sample-library  minor
+<span class="c">release units</span>
+  sample-library      1.2.3 <span class="hl">-&gt;</span> 1.3.0   (minor)
+<span class="c">drift</span>
+  none</pre>
+          </div>
+          <figure class="demo">
+            <img src="/brand/demo.gif" alt="Terminal recording: intentional add declares a change, then intentional status shows the pending release." width="1280" height="800" loading="lazy" />
+            <figcaption class="dim small">add, then status, recorded. Run <code>intentional check</code> in CI to fail on a release problem before it ships.</figcaption>
+          </figure>
+        </div>
+        <aside class="note" aria-label="Notes on status">
+          <p class="did"><b>intentional</b> reads current versions from your tags, applies the pending intents, and shows the next version. It also reports drift between manifests and tags.</p>
+          <p class="you"><b>you</b> read it. Nothing has changed on disk yet.</p>
+        </aside>
+      </article>
+
+      <article class="step" aria-labelledby="s3">
+        <div class="body">
+          <h3 id="s3"><span class="n">03</span> apply</h3>
+          <div class="term">
+            <div class="term-head"><span>~/sample-library</span><span>bash</span></div>
+<pre><span class="p">$</span> intentional plan &gt; release-plan.json
+<span class="p">$</span> intentional apply --dry-run
+<span class="c">would write</span> Cargo.toml          version = "1.3.0"
+<span class="c">would write</span> CHANGELOG.md
+<span class="c">would remove</span> .intentional/intents/quiet-otter-sings.md
+<span class="p">$</span> intentional apply
+<span class="ok">wrote</span> Cargo.toml  CHANGELOG.md
+<span class="ok">removed</span> .intentional/intents/quiet-otter-sings.md</pre>
+          </div>
+        </div>
+        <aside class="note" aria-label="Notes on apply">
+          <p class="did"><b>intentional</b> writes the next version into every manifest, touching only the version field, adds the changelog section and consumes the intents. One planned operation; <code>--dry-run</code> shows it first.</p>
+          <p class="you"><b>you</b> review the diff like any other.</p>
+        </aside>
+      </article>
+
+      <article class="step" aria-labelledby="s4">
+        <div class="body">
+          <h3 id="s4"><span class="n">04</span> git commit</h3>
+          <div class="term">
+            <div class="term-head"><span>~/sample-library</span><span>bash</span></div>
+<pre><span class="p">$</span> git add -A &amp;&amp; git commit -m "chore: apply release"
+<span class="c">[main 9f3c2a1] chore: apply release</span></pre>
+          </div>
+        </div>
+        <aside class="note" aria-label="Notes on commit">
+          <p class="did"><b>intentional</b> does nothing here. It never commits and never pushes.</p>
+          <p class="you"><b>you</b> commit, through whatever review and CI you already have.</p>
+        </aside>
+      </article>
+
+      <article class="step" aria-labelledby="s5">
+        <div class="body">
+          <h3 id="s5"><span class="n">05</span> tag</h3>
+          <div class="term">
+            <div class="term-head"><span>~/sample-library</span><span>bash</span></div>
+<pre><span class="p">$</span> intentional tag --plan release-plan.json
+<span class="ok">tagged</span> sample-library@1.3.0
+<span class="p">$</span> git push origin main --follow-tags</pre>
+          </div>
+        </div>
+        <aside class="note" aria-label="Notes on tag">
+          <p class="did"><b>intentional</b> creates annotated tags in a deterministic order. Each tag record binds the version, the commit, the Intentional version and the plan digest.</p>
+          <p class="you"><b>you</b> push, build and publish. Those stay with your process.</p>
+        </aside>
+      </article>
+
+      <article class="step" aria-labelledby="s6">
+        <div class="body">
+          <h3 id="s6"><span class="n">06</span> verify</h3>
+          <div class="term">
+            <div class="term-head"><span>a fresh clone, no network needed</span><span>bash</span></div>
+<pre><span class="p">$</span> intentional verify sample-library@1.3.0
+<span class="ok">ok</span>  tag is annotated, tag record valid
+<span class="ok">ok</span>  plan digest matches the recomputed plan
+<span class="ok">ok</span>  release commit holds what the plan writes
+<span class="p">$</span> echo $?
+0</pre>
+          </div>
+          <div class="term" style="margin-top:12px">
+            <div class="term-head"><span>and when it does not hold</span><span>bash</span></div>
+<pre><span class="p">$</span> intentional verify sample-library@1.3.0
+<span class="bad">fail</span> plan-digest-mismatch
+<span class="p">$</span> echo $?
+1</pre>
+          </div>
+        </div>
+        <aside class="note" aria-label="Notes on verify">
+          <p class="did"><b>intentional</b> reads Git history only and reports each failure under a stable code, so a script can match on it. Exit <code>0</code> or <code>1</code>.</p>
+          <p class="you"><b>you</b> (or anyone with a clone) can check what was released and from what. <a href="/2/docs/verify/">man verify</a></p>
+        </aside>
+      </article>
+    </section>
+
+    <section class="cols" aria-labelledby="notdo">
+      <div>
+        <h2 id="notdo">NOT DOING</h2>
+        <p class="dim">The commands above are the whole job. Intentional leaves these to you:</p>
+        <ul class="plain">
+          <li>commits and pushes</li>
+          <li>builds, signing and publishing to registries</li>
+          <li>pull requests and other hosting-platform calls</li>
+          <li>generating or running your CI workflows</li>
+        </ul>
+        <p class="dim small">It needs no hosting platform, credentials or API. Manifests stay as you wrote them.</p>
+      </div>
+      <div>
+        <h2>ECOSYSTEMS</h2>
+        <p class="dim">One set of rules for each of these, in one repository:</p>
+        <ul class="plain">
+          {ecosystems.map((e) => <li>{e}</li>)}
+        </ul>
+      </div>
+      <div>
+        <h2>AGENTS</h2>
+        <p class="dim">The workflow guide ships inside the binary, so it always matches the installed version.</p>
+        <div class="term"><pre><span class="p">$</span> intentional skill &gt; SKILL.md</pre></div>
+        <p class="dim small">Prints a ready-to-install <code>SKILL.md</code> for your coding agent.</p>
+      </div>
+    </section>
+
+    <section class="self" aria-labelledby="self-h">
+      <h2 id="self-h">HOW INTENTIONAL RELEASES ITSELF</h2>
+      <p>The tags above are where Intentional stops. For its own repositories, Wyrd carries them on: a release process called Intentional Release picks up each version tag and follows it through build, staging and publication, with one build and the same smoke tests for every place it is published.</p>
+      <p>That is how intentional's own releases are made. It is not offered to other repositories, and there is no signup, price or date. The CLI does not need it: it works with whatever release process you have.</p>
+      <p class="dim small">It reads the repository's Release Model, <code>.intentional/release-model.json</code>, which <code>intentional model</code> writes.</p>
+    </section>
+
+    <section class="final" aria-labelledby="end-h">
+      <h2 id="end-h">GET IT</h2>
+      <Install />
+      <p class="links"><a href="/2/docs/">read the docs</a> &nbsp;/&nbsp; <a href="https://github.com/wyrd-company/intentional">read the source</a></p>
+    </section>
+  </main>
+</Layout>
+
+<style is:global>
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  main { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  .amber { color: var(--amber); }
+  .small { font-size: 13px; }
+  .hero { padding: 72px 0 56px; max-width: 760px; }
+  .kicker { font-size: 12px; letter-spacing: .08em; margin: 0 0 20px; }
+  .hero h1 { font-size: clamp(28px, 6vw, 52px); line-height: 1.12; letter-spacing: -.02em; margin: 0 0 24px; font-weight: 700; }
+  .lede { font-size: 16px; max-width: 58ch; color: var(--ink); margin: 0 0 28px; }
+  .install-wrap { max-width: 560px; margin-bottom: 14px; }
+  .session { border-top: 1px solid var(--rule); padding-top: 28px; }
+  .intro { margin: 0 0 32px; }
+  .intro b { color: var(--ink); font-weight: 500; }
+  .step { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 36px; padding: 28px 0; border-top: 1px dashed var(--rule); }
+  .step:first-of-type { border-top: 0; }
+  .step h3 { margin: 0 0 12px; font-size: 18px; font-weight: 700; display: flex; gap: 14px; align-items: baseline; }
+  .step h3 .n { color: var(--amber); font-weight: 400; font-size: 13px; }
+  .note { font-size: 13.5px; line-height: 1.6; border-left: 1px solid var(--rule); padding-left: 20px; align-self: start; margin-top: 38px; }
+  .note p { margin: 0 0 14px; }
+  .note b { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 3px; }
+  .note .did b { background: var(--amber); color: #120f08; }
+  .note .you b { border: 1px solid var(--dim); color: var(--ink); }
+  .note code, .self code, .small code { color: var(--amber); font: inherit; }
+  .demo { margin: 14px 0 0; }
+  .demo img { width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; display: block; margin-bottom: 8px; }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; border-top: 1px solid var(--rule); margin-top: 24px; padding-top: 40px; }
+  main h2 { font-size: 13px; letter-spacing: .1em; color: var(--amber); margin: 0 0 14px; font-weight: 700; }
+  .plain { list-style: none; padding: 0; margin: 0 0 12px; }
+  .plain li::before { content: '- '; color: var(--dim); }
+  .self { border-top: 1px solid var(--rule); margin-top: 48px; padding-top: 40px; max-width: 70ch; }
+  .self p { margin: 0 0 14px; }
+  .final { border-top: 1px solid var(--rule); margin-top: 48px; padding-top: 40px; max-width: 560px; }
+  .links { margin-top: 20px; }
+  @media (max-width: 900px) {
+    .step { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .note { margin-top: 0; }
+    .cols { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .hero { padding-top: 44px; }
+  }
+</style>
