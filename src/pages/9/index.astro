@@ -1,0 +1,270 @@
+---
+import Layout from './_components/Layout.astro';
+import InstallTabs from './_components/InstallTabs.astro';
+import EcoPicker from './_components/EcoPicker';
+import { installs } from './_components/install';
+
+const units = [
+  {
+    kind: 'One manifest.',
+    cfg: `release-units:
+  sample-cli:
+    projections:
+      - adapter: toml
+        file: crates/cli/Cargo.toml
+        pointer: /package/version
+    tags:
+      primary:
+        template: "{id}@{version}"`,
+    tag: 'sample-cli@2.0.3',
+    text: 'A Rust crate. One version, written into Cargo.toml.',
+  },
+  {
+    kind: 'Several.',
+    cfg: `  sample-library:
+    projections:
+      - adapter: npm
+        file: packages/library/package.json
+      - adapter: yaml
+        file: packages/library/pubspec.yaml
+        pointer: /version
+    tags:
+      primary:
+        template: "{id}@{version}"`,
+    tag: 'sample-library@1.5.0',
+    text: 'One library on npm and Pub. Both files get the same number from the same decision.',
+  },
+  {
+    kind: 'None.',
+    cfg: `  sample-module:
+    # No projections: the tag is the version.
+    tags:
+      primary:
+        template: "v{version}"`,
+    tag: 'v1.5.0',
+    text: 'A Go module. There is no file to write; the tag carries the version.',
+  },
+];
+
+const session = [
+  { verb: 'add', cmd: 'intentional add --release-unit sample-library:minor --message "Add a user-visible capability."', note: 'Say what the change means, when you make it. Writes a small Markdown intent under .intentional/intents/ to commit with the change.' },
+  { verb: 'status', cmd: 'intentional status', note: 'Pending intents, the current versions read from tags, the next versions they lead to, and any drift. Nothing is written.' },
+  { verb: 'apply', cmd: 'intentional apply', note: 'Writes every manifest and changelog in one planned operation, and consumes the intents. Preview it with a dry run.' },
+  { verb: 'commit', cmd: 'git commit -am "chore: apply release"', note: 'Yours. Intentional never commits.', yours: true },
+  { verb: 'tag', cmd: 'intentional tag', note: 'Annotated tags that bind each version, its commit and the plan digest. They are the record of what was released.' },
+  { verb: 'push', cmd: 'git push --follow-tags', note: 'Yours too, and so are building and publishing, with the CI you already have.', yours: true },
+];
+const later = [
+  { cmd: 'intentional check', note: 'In CI: fails on a release problem before it ships.' },
+  { cmd: 'intentional verify sample-library@1.5.0', note: 'Anyone, later: checks the release offline, from Git history alone.' },
+  { cmd: 'intentional skill', note: 'Prints a SKILL.md for your coding agent that matches the installed version.' },
+];
+---
+<Layout title="intentional: versions, decided when the change is made" product="cli" description="intentional computes the next version of everything your repository releases, writes it into your manifests and changelogs, and records the release as Git tags.">
+  <div class="a9-cli">
+    <header class="a9-wrap a9-hero">
+      <img src="/brand/logo.svg" alt="intentional" class="a9-logo" width="160" height="224" />
+      <h1>Versions, decided when the change is made.</h1>
+      <p class="a9-def"><code>intentional</code> is a command line tool that computes the next version of everything your repository releases, writes it into your manifests and changelogs, and records the release as Git tags.</p>
+      <InstallTabs />
+      <p class="a9-herolinks"><a href="/5/docs/">Read the docs</a><a href="https://github.com/wyrd-company/intentional">Source on GitHub</a><span>Needs only Git.</span></p>
+      <figure class="a9-demo">
+        <img src="/brand/demo.gif" alt="Terminal recording: intentional add declares a change, then intentional status shows the next version." width="1280" height="800" />
+      </figure>
+    </header>
+
+    <section class="a9-wrap" aria-labelledby="a9-eco-h">
+      <div class="a9-statement">
+        <h2 id="a9-eco-h"><span>Eight ecosystems.</span> <span>One decision.</span></h2>
+        <div>
+          <p>Declare a change once, as a minor. <code>apply</code> writes the next version into every manifest that carries it.</p>
+          <p>Pick a file. The version line is the only thing that moves; comments, order and spacing stay as you wrote them.</p>
+        </div>
+      </div>
+      <EcoPicker client:load />
+    </section>
+
+    <section class="a9-wrap" aria-labelledby="a9-units-h">
+      <div class="a9-statement">
+        <h2 id="a9-units-h"><span>A release unit is</span> <span>whatever ships as one.</span></h2>
+        <p>Each has one version, one changelog and one primary tag, and can write that version into one manifest, several, or none. You describe them once, in a committed file. <code>tag</code> turns each into its tag.</p>
+      </div>
+      <div class="a9-artifact a9-units">
+        <div class="a9-units-head">
+          <code>.intentional/config.yml</code>
+          <code class="a9-units-head-r">$ intentional tag</code>
+        </div>
+        {units.map((u) => (
+          <div class="a9-unit">
+            <pre class="a9-unit-cfg"><code>{u.cfg}</code></pre>
+            <div class="a9-unit-out">
+              <p class="a9-unit-kind">{u.kind}</p>
+              <p class="a9-unit-tag"><span class="a9-sr">Creates the tag </span><code>{u.tag}</code></p>
+              <p class="a9-unit-text">{u.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="a9-run-h">
+      <div class="a9-wrap">
+        <div class="a9-statement">
+          <h2 id="a9-run-h"><span>Four commands.</span> <span>The commits stay yours.</span></h2>
+          <p>Intentional versions and tags. It never commits, pushes, publishes or calls a hosting platform, so it fits whatever release process you already have.</p>
+        </div>
+      </div>
+      <div class="a9-run a9-dark">
+        <ol class="a9-wrap a9-run-list">
+          {session.map((s) => (
+            <li class:list={['a9-run-row', { 'is-yours': s.yours }]}>
+              <span class="a9-run-verb" aria-hidden="true">{s.verb}</span>
+              <div class="a9-run-body">
+                <code class="a9-run-cmd"><span aria-hidden="true">$ </span>{s.cmd}</code>
+                <p>{s.note}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div class="a9-wrap a9-run-later">
+          <h3>And around it</h3>
+          <ul>
+            {later.map((l) => (
+              <li><code><span aria-hidden="true">$ </span>{l.cmd}</code><p>{l.note}</p></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="a9-wrap" id="install" aria-labelledby="a9-inst-h">
+      <div class="a9-statement">
+        <h2 id="a9-inst-h"><span>Install it where</span> <span>you get your tools.</span></h2>
+        <p>One native executable. Prebuilt for Linux (x64, arm64), macOS (arm64) and Windows (x64); anywhere else, Cargo builds it from source.</p>
+      </div>
+      <ul class="a9-artifact a9-inst-list">
+        {installs.map((t) => (
+          <li>
+            <span class="a9-inst-k">{t.label}<span>{t.hint}</span></span>
+            <code>{t.cmd}</code>
+            <button type="button" class="a9-copy" data-a9-copy={t.cmd} aria-label={`Copy the ${t.label} command`}>Copy</button>
+          </li>
+        ))}
+      </ul>
+      <p class="a9-next">Then run <code>intentional init</code>. It finds your manifests and proposes release units, with the evidence for each, for you to confirm. <a href="/5/docs/">Get started in the docs</a>.</p>
+    </section>
+
+    <section class="a9-wrap a9-onward" aria-labelledby="a9-onward-h">
+      <h2 id="a9-onward-h" class="a9-sr">Intentional Release</h2>
+      <a href="/9/release/" class="a9-onward-link">
+        <span>Take each version further: Intentional Release</span>
+        <span class="a9-badge">Early preview</span>
+      </a>
+      <p>It carries each tag through build, staging, approval and publication, to everywhere your users get it.</p>
+    </section>
+  </div>
+</Layout>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-a9-copy]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.a9Copy ?? ''); b.textContent = 'Copied'; }
+      catch { b.textContent = 'Select and copy'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+    });
+  });
+</script>
+<style is:global>
+  .alt9 .a9-cli code { font-size:.92em; }
+  .alt9 .a9-herolinks { display:flex; flex-wrap:wrap; gap:8px 28px; margin:20px 0 0; font-weight:600; }
+  .alt9 .a9-herolinks span { font-weight:400; }
+  .alt9 .a9-demo { margin:clamp(40px,6vw,80px) 0 0; border:3px solid #000; }
+  .alt9 .a9-demo img { display:block; width:100%; height:auto; }
+
+  /* Ecosystem names as type */
+  .alt9 .a9-eco { margin-top:clamp(32px,4.5vw,64px); }
+  .alt9 .a9-eco-names { display:flex; flex-wrap:wrap; gap:0 clamp(4px,.6vw,10px); margin:0 0 clamp(20px,2.5vw,32px) calc(-1 * clamp(6px,.6vw,12px)); }
+  .alt9 .a9-eco-names button { font:700 clamp(30px,4.6vw,68px)/1.06 'Instrument Sans',sans-serif; letter-spacing:-.045em; background:none; color:#000; border:0; padding:.02em clamp(6px,.6vw,12px) .08em; cursor:pointer; }
+  .alt9 .a9-eco-names button:hover { text-decoration:underline; text-decoration-thickness:.06em; text-underline-offset:.12em; }
+  .alt9 .a9-eco-names button[aria-selected=true] { background:#000; color:#fff; text-decoration:none; }
+  .alt9 .a9-eco .a9-artifact { margin-top:0; }
+
+  .alt9 .a9-file-head, .alt9 .a9-units-head { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:14px clamp(14px,2vw,28px); border-bottom:3px solid #000; font-size:clamp(13px,1.2vw,17px); font-weight:500; }
+  .alt9 .a9-file-cmd, .alt9 .a9-units-head-r { font-weight:700; }
+  .alt9 .a9-code { margin:0; padding:clamp(16px,2.4vw,36px) 0; font-size:clamp(12.5px,2.05vw,30px); line-height:1.6; overflow-x:auto; min-height:calc(8 * 1.6em + 2 * clamp(16px,2.4vw,36px)); }
+  .alt9 .a9-ln { display:flex; align-items:baseline; padding:0 clamp(14px,2vw,28px) 0 0; transition:background-color .35s, color .35s; white-space:pre; }
+  .alt9 .a9-ln code { font-size:1em; flex:1; }
+  .alt9 .a9-no { width:clamp(34px,4vw,64px); flex-shrink:0; text-align:right; padding-right:clamp(10px,1.4vw,22px); color:#6b6b6b; font-size:.7em; }
+  .alt9 .a9-ln.is-on { background:#000; color:#fff; }
+  .alt9 .a9-ln.is-on .a9-no { color:#bdbdbd; }
+  .alt9 .a9-v { display:inline-block; }
+  .alt9 .a9-ln.is-on .a9-v { animation:a9-flip .45s cubic-bezier(.2,.8,.2,1); }
+  @keyframes a9-flip { from { transform:translateY(-.6em); opacity:0; } to { transform:none; opacity:1; } }
+  .alt9 .a9-was { font-size:.72em; font-family:'Instrument Sans',sans-serif; font-weight:700; padding-left:24px; white-space:nowrap; }
+  .alt9 .a9-gotag { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; margin:0 clamp(14px,2vw,28px) clamp(16px,2vw,28px); padding:12px 16px; border:3px solid #000; font-size:clamp(15px,2vw,28px); transition:background-color .35s, color .35s; }
+  .alt9 .a9-gotag.is-on { background:#000; color:#fff; }
+  .alt9 .a9-gotag-v { font-weight:700; }
+  .alt9 .a9-file-note { margin:0; border-top:3px solid #000; padding:clamp(16px,2vw,24px) clamp(14px,2vw,28px); font-size:clamp(17px,1.6vw,22px); line-height:1.4; }
+  @media (max-width:700px) { .alt9 .a9-code { min-height:0; } }
+  @media (prefers-reduced-motion:reduce) { .alt9 .a9-ln, .alt9 .a9-gotag { transition:none; } .alt9 .a9-ln.is-on .a9-v { animation:none; } }
+
+  /* Release units: configuration left, the tag it becomes right */
+  .alt9 .a9-units pre { margin:0; }
+  .alt9 .a9-units-top { padding:clamp(16px,2vw,28px) clamp(14px,2vw,28px) 0; font-size:clamp(12.5px,1.5vw,21px); line-height:1.6; }
+  .alt9 .a9-unit { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); }
+  .alt9 .a9-unit + .a9-unit .a9-unit-out { border-top:3px solid #000; }
+  .alt9 .a9-unit:first-of-type .a9-unit-cfg { padding-top:clamp(16px,2vw,28px); }
+  .alt9 .a9-unit-cfg { padding:clamp(8px,1vw,14px) clamp(14px,2vw,28px) clamp(16px,2vw,28px); font-size:clamp(12.5px,1.5vw,21px); line-height:1.6; overflow-x:auto; }
+  .alt9 .a9-unit-out { border-left:3px solid #000; padding:clamp(18px,2.4vw,36px) clamp(16px,2.4vw,40px); display:flex; flex-direction:column; justify-content:center; }
+  .alt9 .a9-unit-kind { margin:0; font-size:clamp(22px,2.2vw,32px); font-weight:700; letter-spacing:-.03em; line-height:1.1; }
+  .alt9 .a9-unit-tag { margin:.25em 0 0; font-size:clamp(24px,3vw,44px); font-weight:700; letter-spacing:-.04em; line-height:1.05; white-space:nowrap; }
+  .alt9 .a9-unit-tag code { font-size:1em; }
+  .alt9 .a9-unit-text { margin:.7em 0 0; font-size:clamp(17px,1.5vw,21px); line-height:1.4; max-width:26em; }
+  .alt9 .a9-unit:last-child .a9-unit-cfg { padding-bottom:clamp(20px,2.4vw,36px); }
+  @media (max-width:860px) {
+    .alt9 .a9-unit { grid-template-columns:minmax(0,1fr); }
+    .alt9 .a9-unit-out { border-left:0; border-top:3px solid #000; }
+    .alt9 .a9-unit + .a9-unit .a9-unit-cfg { border-top:3px solid #000; padding-top:16px; }
+  }
+
+  /* The session: a black slab, command verbs as the column you read down */
+  .alt9 .a9-run { margin-top:clamp(32px,4.5vw,64px); padding:clamp(40px,6vw,96px) 0; }
+  .alt9 .a9-run-list { list-style:none; margin-top:0; margin-bottom:0; }
+  .alt9 .a9-run-row { display:grid; grid-template-columns:minmax(0,.62fr) minmax(0,1fr); gap:clamp(8px,3vw,48px); align-items:baseline; padding:clamp(14px,1.8vw,26px) 0; }
+  .alt9 .a9-run-verb { font-size:clamp(46px,8vw,128px); font-weight:700; letter-spacing:-.055em; line-height:.9; }
+  .alt9 .a9-run-row.is-yours .a9-run-verb { color:#000; -webkit-text-stroke:2px #fff; }
+  .alt9 .a9-run-cmd { display:block; font-size:clamp(15px,1.7vw,24px); line-height:1.45; font-weight:700; overflow-wrap:anywhere; }
+  .alt9 .a9-run-row.is-yours .a9-run-cmd { font-weight:400; }
+  .alt9 .a9-run-body p { margin:.5em 0 0; font-size:clamp(17px,1.5vw,21px); line-height:1.4; color:#cfcfcf; max-width:34em; }
+  .alt9 .a9-run-row.is-yours .a9-run-body p { color:#fff; font-weight:600; }
+  .alt9 .a9-run-later { margin-top:clamp(40px,5vw,72px); display:grid; grid-template-columns:minmax(0,.62fr) minmax(0,1fr); gap:clamp(8px,3vw,48px); }
+  .alt9 .a9-run-later h3 { margin:0; font-size:clamp(26px,3vw,44px); letter-spacing:-.035em; line-height:1; font-weight:700; }
+  .alt9 .a9-run-later ul { list-style:none; margin:0; padding:0; border-top:3px solid #fff; }
+  .alt9 .a9-run-later li { padding:18px 0; border-bottom:3px solid #fff; }
+  .alt9 .a9-run-later code { font-size:clamp(15px,1.5vw,21px); font-weight:700; overflow-wrap:anywhere; }
+  .alt9 .a9-run-later p { margin:.35em 0 0; color:#cfcfcf; font-size:17px; }
+  @media (max-width:700px) {
+    .alt9 .a9-run-row, .alt9 .a9-run-later { grid-template-columns:minmax(0,1fr); }
+    .alt9 .a9-run-row { padding:18px 0 22px; }
+    .alt9 .a9-run-later h3 { margin-bottom:16px; }
+  }
+
+  /* Install: all four, at once */
+  .alt9 .a9-inst-list { list-style:none; padding:0; }
+  .alt9 .a9-inst-list li { display:grid; grid-template-columns:minmax(150px,.34fr) minmax(0,1fr) auto; gap:clamp(12px,2vw,32px); align-items:center; padding:clamp(16px,2vw,28px) clamp(14px,2vw,28px); }
+  .alt9 .a9-inst-list li + li { border-top:3px solid #000; }
+  .alt9 .a9-inst-k { font-size:clamp(22px,2.4vw,34px); font-weight:700; letter-spacing:-.03em; line-height:1.05; }
+  .alt9 .a9-inst-k span { display:block; font-size:15px; font-weight:500; letter-spacing:0; margin-top:6px; }
+  .alt9 .a9-inst-list code { font-size:clamp(14px,1.75vw,25px); overflow-wrap:break-word; }
+  .alt9 .a9-inst-list li:first-child { background:#000; color:#fff; }
+  .alt9 .a9-inst-list li:first-child .a9-copy { background:#fff; color:#000; }
+  .alt9 .a9-inst-list li:first-child .a9-copy:focus-visible { outline-color:#fff; }
+  @media (max-width:700px) { .alt9 .a9-inst-list li { grid-template-columns:minmax(0,1fr) auto; } .alt9 .a9-inst-list code { grid-column:1 / -1; grid-row:2; } }
+  .alt9 .a9-next { font-size:clamp(20px,2vw,28px); line-height:1.3; letter-spacing:-.015em; max-width:34em; margin:clamp(24px,3vw,40px) 0 0; }
+  .alt9 .a9-next a { font-weight:600; }
+
+  .alt9 .a9-onward { margin-top:clamp(96px,12vw,180px); padding-bottom:clamp(64px,8vw,120px); }
+  .alt9 .a9-onward-link { display:inline; font-size:clamp(34px,5.4vw,84px); font-weight:700; letter-spacing:-.045em; line-height:1; text-decoration:underline; text-decoration-thickness:.07em; text-underline-offset:.12em; }
+  .alt9 .a9-onward-link .a9-badge { font-size:clamp(13px,1.1vw,16px); margin-left:.6em; vertical-align:.6em; text-decoration:none; display:inline-block; }
+  .alt9 .a9-onward-link:hover { text-decoration-thickness:.12em; }
+  .alt9 .a9-onward p { font-size:clamp(20px,2vw,28px); max-width:28em; margin:.8em 0 0; line-height:1.3; letter-spacing:-.015em; }
+</style>

@@ -1,0 +1,55 @@
+---
+// The early preview form. It submits nowhere: the script below stops the
+// submission and shows the thank-you in place, at the same scale.
+interface Props { id: string; dark?: boolean }
+const { id, dark = false } = Astro.props;
+---
+<div class:list={['a9-ep', { 'a9-ep-dark': dark }]} data-a9-ep>
+  <form data-a9-ep-form novalidate>
+    <label for={`${id}-email`}>Email address</label>
+    <div class="a9-ep-row">
+      <input id={`${id}-email`} name="email" type="email" required autocomplete="email" placeholder="you@example.com" aria-describedby={`${id}-err`} />
+      <button type="submit">Join the early preview</button>
+    </div>
+    <p class="a9-ep-err" id={`${id}-err`} data-a9-ep-err aria-live="polite"></p>
+  </form>
+  <p class="a9-ep-thanks" data-a9-ep-thanks role="status" tabindex="-1" hidden>Thank you. You are on the list, and we will write to you about the early preview.</p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-a9-ep]').forEach((box) => {
+    const form = box.querySelector<HTMLFormElement>('[data-a9-ep-form]')!;
+    const input = form.querySelector<HTMLInputElement>('input')!;
+    const err = box.querySelector<HTMLElement>('[data-a9-ep-err]')!;
+    const thanks = box.querySelector<HTMLElement>('[data-a9-ep-thanks]')!;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!input.checkValidity()) {
+        err.textContent = 'Enter an email address, such as you@example.com.';
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        return;
+      }
+      form.hidden = true;
+      thanks.hidden = false;
+      thanks.focus();
+    });
+    input.addEventListener('input', () => { err.textContent = ''; input.removeAttribute('aria-invalid'); });
+  });
+</script>
+<style is:global>
+  .alt9 .a9-ep { --fg:#000; --bg:#fff; color:var(--fg); }
+  .alt9 .a9-ep-dark { --fg:#fff; --bg:#000; }
+  .alt9 .a9-ep form[hidden], .alt9 .a9-ep [hidden] { display:none; }
+  .alt9 .a9-ep label { display:block; font-size:15px; font-weight:600; margin-bottom:10px; }
+  .alt9 .a9-ep-row { display:flex; }
+  .alt9 .a9-ep input { flex:1; min-width:0; font:500 clamp(20px,2.4vw,34px)/1.2 'Instrument Sans',sans-serif; letter-spacing:-.01em; border:3px solid var(--fg); border-radius:0; padding:clamp(14px,1.6vw,22px) clamp(14px,1.6vw,24px); background:var(--bg); color:var(--fg); }
+  .alt9 .a9-ep input::placeholder { color:var(--fg); opacity:.55; }
+  .alt9 .a9-ep input:focus-visible { outline:3px solid var(--fg); outline-offset:3px; }
+  .alt9 .a9-ep button { font:700 clamp(18px,1.8vw,26px)/1.2 'Instrument Sans',sans-serif; background:var(--fg); color:var(--bg); border:3px solid var(--fg); border-radius:0; padding:0 clamp(18px,2.4vw,36px); cursor:pointer; margin-left:-3px; white-space:nowrap; }
+  .alt9 .a9-ep button:hover { text-decoration:underline; }
+  .alt9 .a9-ep button:focus-visible { outline:3px solid var(--fg); outline-offset:3px; }
+  .alt9 .a9-ep-err { margin:10px 0 0; font-weight:600; min-height:1.5em; }
+  .alt9 .a9-ep-thanks { font-size:clamp(28px,4vw,60px); font-weight:700; letter-spacing:-.035em; line-height:1.02; margin:0; max-width:18ch; }
+  .alt9 .a9-ep-thanks:focus { outline:none; }
+  @media (max-width:640px) { .alt9 .a9-ep-row { flex-direction:column; } .alt9 .a9-ep button { margin:-3px 0 0; padding:16px; } }
+</style>

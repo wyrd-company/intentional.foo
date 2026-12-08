@@ -1,0 +1,164 @@
+---
+import Layout from '../_components/Layout.astro';
+import PreviewForm from '../_components/PreviewForm.astro';
+import RouteMap from '../_components/RouteMap';
+import ReleaseRun from '../_components/ReleaseRun';
+
+// Top of the staircase first: each level adds to the one below it.
+const ladder = [
+  ['Gated.', 'Production waits for a person you trust to approve the staged build, with one press in GitHub.'],
+  ['Proven.', 'A record of who released what, from which commit and workflow, and what was checked.'],
+  ['Tracked.', 'Every step followed from tag to publication, held and retried when it fails.'],
+  ['Versioned.', 'Versions, changelogs and verifiable tags from intentional.'],
+];
+const questions = [
+  'Where do people get what you release?',
+  'How is each file built, and which of your own workflows run as release hooks?',
+  'What could a bad release reach, and what level do you choose?',
+];
+---
+<Layout title="Intentional Release: one tag, everywhere your users get it" product="release" description="Intentional Release takes a tagged version through build, staging, approval and publication, to everywhere your users get it. Early preview.">
+  <div class="a9-rel">
+    <header class="a9-wrap a9-hero">
+      <img src="/brand/logo.svg" alt="intentional" class="a9-logo" width="160" height="224" />
+      <p class="a9-product">Intentional Release <span class="a9-badge">Early preview</span></p>
+      <h1>One tag. Everywhere your users get it.</h1>
+      <p class="a9-def">Intentional Release takes each tagged version through build, staging, approval and publication, with as much accountability as you choose.</p>
+      <div class="a9-hero-form">
+        <PreviewForm id="a9-ep-hero" />
+      </div>
+      <p class="a9-herolinks"><a href="/5/docs/release/">Read how to adopt a repository</a><a href="/9/">It builds on the intentional CLI</a></p>
+    </header>
+
+    <section class="a9-wrap" aria-labelledby="a9-route-h">
+      <div class="a9-statement">
+        <h2 id="a9-route-h"><span>Built once.</span> <span>Shipped everywhere.</span></h2>
+        <p>Your workflows build the release once. The service stages and tests that build, then sends the same build to every place it ships, starting each next step for you. Choose a destination to see its route.</p>
+      </div>
+      <RouteMap client:load />
+    </section>
+
+    <section class="a9-wrap" aria-labelledby="a9-ladder-h">
+      <div class="a9-statement">
+        <h2 id="a9-ladder-h">You choose how much each release carries.</h2>
+        <p>Four levels, each adding to the one below. The adoption interview suggests one; you pick any level for each repository, and Release provides it.</p>
+      </div>
+      <ol class="a9-stairs" aria-label="The accountability ladder, highest level first">
+        {ladder.map(([n, t], i) => (
+          <li style={`--s:${ladder.length - 1 - i}`}><b>{n}</b> {i === ladder.length - 1 ? t : <><span class="a9-adds">Adds:</span> {t}</>}</li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="a9-wrap" aria-labelledby="a9-gh-h">
+      <div class="a9-statement">
+        <h2 id="a9-gh-h">Approval and recovery, in GitHub.</h2>
+        <div>
+          <p>Progress, approval and recovery show on the commit, where you already work. Approvers have nothing new to learn.</p>
+          <p>A failed step or a slow registry holds the release where you can see it. Re-run that step; the release goes on without starting over. Try it.</p>
+        </div>
+      </div>
+      <ReleaseRun client:load />
+      <p class="a9-aside">Approval gates work for private repositories on any GitHub plan, and can use GitHub's own environment reviewers where your plan has them. Release commits and tags are made by Intentional Release, or by your own GitHub App with its key kept where you keep it.</p>
+    </section>
+
+    <section class="a9-wrap" aria-labelledby="a9-adopt-h">
+      <div class="a9-statement">
+        <h2 id="a9-adopt-h"><span>Adopt it</span> <span>from an interview.</span></h2>
+        <p>The interview writes a short chain of small workflows, one for each step, and lists the setup your answers call for. Commit them and install the GitHub App. Your own workflows still build, sign and upload.</p>
+      </div>
+      <div class="a9-artifact a9-interview">
+        <code class="a9-interview-cmd"><span aria-hidden="true">$ </span>toha apply gh:wyrd-company/intentional-release#templates/release-chain .</code>
+        <ol>
+          {questions.map((q) => <li>{q}</li>)}
+        </ol>
+      </div>
+    </section>
+
+    <section class="a9-join a9-dark" aria-labelledby="a9-join-h">
+      <div class="a9-wrap a9-join-in">
+        <h2 id="a9-join-h">Join the early preview.</h2>
+        <p class="a9-join-p">Intentional Release is in early preview. Leave your email and we will write to you about it.</p>
+        <PreviewForm id="a9-ep-end" dark />
+        <a class="a9-back" href="/9/">It builds on <code>intentional</code>, the CLI that versions and tags. Install that first.</a>
+      </div>
+    </section>
+  </div>
+</Layout>
+<style is:global>
+  .alt9 .a9-product { margin:clamp(24px,3vw,40px) 0 0; font-size:clamp(22px,2.4vw,34px); font-weight:700; letter-spacing:-.025em; display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
+  .alt9 .a9-product .a9-badge { font-size:clamp(12px,1vw,15px); }
+  .alt9 .a9-rel h1 { margin-top:clamp(12px,2vw,24px); max-width:12ch; }
+  .alt9 .a9-hero-form { margin-top:clamp(36px,5vw,64px); max-width:1100px; }
+  .alt9 .a9-herolinks { display:flex; flex-wrap:wrap; gap:8px 28px; margin:12px 0 0; font-weight:600; }
+
+  /* The tag, huge; the destinations as type; the route drawn between */
+  .alt9 .a9-route { margin-top:clamp(32px,4.5vw,64px); }
+  .alt9 .a9-bigtag { margin:0; font-size:clamp(36px,10.6vw,166px); font-weight:700; letter-spacing:-.06em; line-height:1; overflow-wrap:anywhere; padding:.12em 0 .16em; border-top:3px solid #000; border-bottom:3px solid #000; }
+  .alt9 .a9-bigtag code { font-size:1em; }
+  .alt9 .a9-route-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .alt9 .a9-dests { display:flex; flex-direction:column; align-items:flex-start; padding:clamp(20px,2.4vw,36px) 0; order:2; border-left:3px solid #000; padding-left:clamp(16px,2.6vw,40px); }
+  .alt9 .a9-dests button { font:700 clamp(32px,4.4vw,66px)/1.04 'Instrument Sans',sans-serif; letter-spacing:-.045em; background:none; border:0; color:#000; padding:.04em .14em .1em; margin-left:-.14em; cursor:pointer; text-align:left; }
+  .alt9 .a9-dests button:hover { text-decoration:underline; text-decoration-thickness:.06em; text-underline-offset:.12em; }
+  .alt9 .a9-dests button[aria-selected=true] { background:#000; color:#fff; text-decoration:none; }
+  .alt9 .a9-route-panel { order:1; padding:clamp(20px,2.4vw,36px) clamp(16px,2.6vw,40px) clamp(20px,2.4vw,36px) 0; }
+  .alt9 .a9-stations { list-style:none; margin:0; padding:0; position:relative; }
+  .alt9 .a9-st { position:relative; padding:0 0 clamp(14px,1.6vw,22px) clamp(36px,3.4vw,52px); font-size:clamp(18px,1.75vw,25px); line-height:1.3; animation:a9-in .35s both; animation-delay:calc(var(--i) * 110ms); }
+  .alt9 .a9-st::before { content:''; position:absolute; left:0; top:.2em; width:.8em; height:.8em; background:#fff; border:3px solid #000; z-index:1; }
+  .alt9 .a9-st::after { content:''; position:absolute; left:calc(.4em - 1.5px); top:.5em; bottom:-.5em; width:5px; background:#000; transform-origin:top; animation:a9-draw .3s both; animation-delay:calc(var(--i) * 110ms + 80ms); }
+  .alt9 .a9-st:last-child::after { display:none; }
+  .alt9 .a9-st-tag code { font-weight:700; font-size:.95em; }
+  .alt9 .a9-st-tag::before { background:#000; }
+  .alt9 .a9-st-end { font-size:clamp(28px,3vw,44px); font-weight:700; letter-spacing:-.04em; line-height:1.05; padding-bottom:0; }
+  .alt9 .a9-st-end::before { background:#000; top:.22em; width:.62em; height:.62em; }
+  @keyframes a9-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+  @keyframes a9-draw { from { transform:scaleY(0); } to { transform:scaleY(1); } }
+  @media (prefers-reduced-motion:reduce) { .alt9 .a9-st, .alt9 .a9-st::after { animation:none; } }
+  @media (max-width:860px) {
+    .alt9 .a9-route-grid { grid-template-columns:minmax(0,1fr); }
+    .alt9 .a9-dests { order:1; border-left:0; padding-left:0; padding-bottom:20px; border-bottom:3px solid #000; }
+    .alt9 .a9-route-panel { order:2; padding-right:0; }
+  }
+
+  /* The ladder as a staircase of statements */
+  .alt9 .a9-stairs { list-style:none; margin:clamp(32px,4.5vw,64px) 0 0; padding:0; }
+  .alt9 .a9-stairs li { margin-left:calc(var(--s) * 11%); border-top:3px solid #000; border-left:3px solid #000; padding:clamp(14px,1.6vw,24px) 0 clamp(18px,2.2vw,32px) clamp(16px,2vw,28px); font-size:clamp(22px,2.9vw,42px); line-height:1.14; letter-spacing:-.03em; }
+  .alt9 .a9-stairs li b { font-weight:700; }
+  .alt9 .a9-stairs .a9-adds { font-weight:600; }
+  .alt9 .a9-stairs li:last-child { border-bottom:3px solid #000; }
+  @media (max-width:700px) { .alt9 .a9-stairs li { margin-left:calc(var(--s) * 18px); } }
+
+  /* GitHub check run */
+  .alt9 .a9-checks-head { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:16px clamp(14px,2vw,28px); border-bottom:3px solid #000; font-size:clamp(16px,1.5vw,21px); }
+  .alt9 .a9-checks-head code { font-size:.88em; }
+  .alt9 .a9-checks-list { list-style:none; margin:0; padding:clamp(8px,1vw,14px) 0; }
+  .alt9 .a9-checks-list li { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:clamp(12px,1.6vw,24px); align-items:center; padding:clamp(8px,.9vw,12px) clamp(14px,2vw,28px); font-size:clamp(18px,2vw,30px); letter-spacing:-.02em; line-height:1.2; transition:background-color .25s, color .25s; }
+  .alt9 .a9-ck-mark { width:.7em; height:.7em; border:3px solid currentColor; display:block; }
+  .alt9 .a9-ck-state { font-family:'JetBrains Mono',monospace; font-size:.58em; letter-spacing:0; font-weight:700; text-transform:uppercase; }
+  .alt9 .a9-checks-list .is-done .a9-ck-mark { background:currentColor; }
+  .alt9 .a9-checks-list .is-queued { color:#6b6b6b; }
+  .alt9 .a9-checks-list .is-running .a9-ck-mark { animation:a9-blink .7s steps(2) infinite; }
+  .alt9 .a9-checks-list .is-running .a9-ck-label { font-weight:700; }
+  .alt9 .a9-checks-list .is-waiting, .alt9 .a9-checks-list .is-failed { background:#000; color:#fff; font-weight:700; }
+  .alt9 .a9-checks-list .is-failed .a9-ck-mark { border-style:dashed; }
+  @keyframes a9-blink { 50% { background:currentColor; } }
+  @media (prefers-reduced-motion:reduce) { .alt9 .a9-checks-list .is-running .a9-ck-mark { animation:none; background:linear-gradient(currentColor,currentColor) left/50% 100% no-repeat; } }
+  .alt9 .a9-checks-foot { display:flex; justify-content:space-between; align-items:center; gap:16px 24px; flex-wrap:wrap; border-top:3px solid #000; padding:clamp(14px,1.8vw,24px) clamp(14px,2vw,28px); }
+  .alt9 .a9-checks-foot p { margin:0; font-size:clamp(18px,1.6vw,23px); line-height:1.3; flex:1 1 20em; }
+  .alt9 .a9-checks-foot button { font:700 clamp(17px,1.5vw,21px) 'Instrument Sans',sans-serif; background:#000; color:#fff; border:3px solid #000; padding:12px 26px; cursor:pointer; min-width:12em; }
+  .alt9 .a9-checks-foot button[aria-disabled=true] { background:#fff; color:#000; cursor:progress; }
+  .alt9 .a9-aside { font-size:clamp(17px,1.5vw,21px); line-height:1.4; max-width:44em; margin:clamp(18px,2vw,28px) 0 0; }
+
+  /* Interview */
+  .alt9 .a9-interview-cmd { display:block; padding:clamp(14px,1.6vw,22px) clamp(14px,2vw,28px); border-bottom:3px solid #000; font-size:clamp(13px,1.45vw,21px); font-weight:700; overflow-wrap:anywhere; }
+  .alt9 .a9-interview ol { list-style:none; margin:0; padding:0; }
+  .alt9 .a9-interview li { padding:clamp(16px,2vw,28px) clamp(14px,2vw,28px); font-size:clamp(24px,3.2vw,48px); font-weight:700; letter-spacing:-.035em; line-height:1.08; }
+  .alt9 .a9-interview li + li { border-top:3px solid #000; }
+  .alt9 .a9-interview li::before { content:'? '; font-family:'JetBrains Mono',monospace; font-weight:700; }
+
+  /* Final slab: the form, at full scale, white on black */
+  .alt9 .a9-join { margin-top:clamp(96px,13vw,200px); padding:clamp(56px,8vw,128px) 0 clamp(48px,6vw,96px); }
+  .alt9 .a9-join h2 { font-size:clamp(44px,8.4vw,132px); line-height:.94; letter-spacing:-.05em; font-weight:700; margin:0; }
+  .alt9 .a9-join-p { font-size:clamp(20px,2vw,28px); line-height:1.3; margin:clamp(16px,2vw,28px) 0 clamp(28px,3.5vw,48px); max-width:30em; }
+  .alt9 .a9-back { display:inline-block; margin-top:clamp(40px,5vw,72px); font-size:clamp(20px,2vw,28px); font-weight:600; letter-spacing:-.015em; line-height:1.3; }
+</style>

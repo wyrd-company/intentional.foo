@@ -1,0 +1,80 @@
+---
+import '../../../styles/tailwind.css';
+import AlternativeSwitcher from '../../../components/AlternativeSwitcher.astro';
+interface Props { title: string; product: 'cli' | 'release'; description?: string }
+const { title, product, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="alt9">
+    <a class="a9-skip" href="#main">Skip to content</a>
+    <nav class="a9-switch" aria-label="Products">
+      <a href="/9/" aria-current={product === 'cli' ? 'page' : undefined}>intentional</a>
+      <a href="/9/release/" aria-current={product === 'release' ? 'page' : undefined}>Release</a>
+    </nav>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="a9-foot">
+      <span>Made by <a href="https://wyrd.company">Wyrd</a></span>
+      <span class="a9-foot-links">
+        <a href={product === 'cli' ? '/5/docs/' : '/5/docs/release/'}>Docs</a>
+        <a href="https://github.com/wyrd-company/intentional">Source</a>
+      </span>
+    </footer>
+    <AlternativeSwitcher />
+  </body>
+</html>
+<style is:global>
+  .alt9 { margin:0; background:#fff; color:#000; font-family:'Instrument Sans',system-ui,sans-serif; font-size:18px; line-height:1.5; -webkit-font-smoothing:antialiased; position:relative; }
+  .alt9 *, .alt9 *::before, .alt9 *::after { box-sizing:border-box; }
+  .alt9 a { color:inherit; text-underline-offset:.18em; text-decoration-thickness:.06em; }
+  .alt9 a:focus-visible, .alt9 button:focus-visible, .alt9 input:focus-visible { outline:3px solid currentColor; outline-offset:3px; }
+  .alt9 .a9-dark { background:#000; color:#fff; }
+  .alt9 .a9-dark a:focus-visible, .alt9 .a9-dark button:focus-visible, .alt9 .a9-dark input:focus-visible { outline-color:#fff; }
+  .alt9 .a9-mono, .alt9 code, .alt9 pre { font-family:'JetBrains Mono',ui-monospace,monospace; }
+  .alt9 .a9-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .alt9 .a9-skip { position:absolute; left:-9999px; top:0; background:#000; color:#fff; padding:8px 14px; z-index:10; }
+  .alt9 .a9-skip:focus { left:12px; top:12px; }
+
+  /* Product switch: two words, top right, the only chrome. */
+  .alt9 .a9-switch { position:absolute; top:clamp(24px,5vw,72px); right:clamp(20px,4vw,48px); display:flex; border:2px solid #000; z-index:2; }
+  .alt9 .a9-switch a { font-weight:600; font-size:15px; padding:6px 14px; text-decoration:none; line-height:1.2; }
+  .alt9 .a9-switch a + a { border-left:2px solid #000; }
+  .alt9 .a9-switch a[aria-current=page] { background:#000; color:#fff; }
+  .alt9 .a9-switch a:not([aria-current]):hover { text-decoration:underline; }
+
+  .alt9 .a9-foot { display:flex; justify-content:space-between; gap:16px; padding:22px clamp(20px,4vw,48px); border-top:2px solid #000; font-size:15px; font-weight:600; }
+  .alt9 .a9-foot-links { display:flex; gap:24px; }
+
+  /* Shared page frame */
+  .alt9 .a9-wrap { max-width:1440px; margin:0 auto; padding-left:clamp(20px,4vw,48px); padding-right:clamp(20px,4vw,48px); }
+  .alt9 .a9-hero { padding-top:clamp(28px,6vw,80px); }
+  .alt9 .a9-logo { width:clamp(72px,11vw,150px); height:auto; display:block; }
+  .alt9 h1 { font-size:clamp(46px,9.6vw,148px); line-height:.92; letter-spacing:-.05em; font-weight:700; margin:clamp(28px,5vw,64px) 0 0; max-width:11.5ch; }
+  .alt9 .a9-def { font-size:clamp(21px,2.4vw,34px); line-height:1.22; letter-spacing:-.018em; max-width:27em; margin:clamp(22px,3.5vw,44px) 0 0; }
+
+  /* Statement: hero-scale heading, with its explanation set beside it, not under it in small print. */
+  .alt9 .a9-statement { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:clamp(20px,4vw,64px); align-items:end; margin-top:clamp(96px,13vw,200px); }
+  .alt9 .a9-statement h2 { font-size:clamp(40px,7.2vw,112px); line-height:.94; letter-spacing:-.048em; font-weight:700; margin:0; }
+  .alt9 .a9-statement p { font-size:clamp(19px,1.75vw,25px); line-height:1.35; letter-spacing:-.01em; margin:0; max-width:24em; padding-bottom:.35em; }
+  .alt9 .a9-statement p + p { margin-top:.8em; }
+  .alt9 .a9-statement code { font-size:.9em; }
+  .alt9 .a9-statement h2 > span { display:inline-block; }
+  @media (max-width:860px) { .alt9 .a9-statement { grid-template-columns:minmax(0,1fr); align-items:start; } }
+
+  /* Artifact: the thing itself, framed hard, at full width. */
+  .alt9 .a9-artifact { margin-top:clamp(32px,4.5vw,64px); border:3px solid #000; }
+
+  .alt9 .a9-badge { display:inline-block; font-size:.5em; font-weight:700; letter-spacing:.02em; text-transform:uppercase; border:2px solid currentColor; padding:.12em .5em; line-height:1.2; vertical-align:middle; }
+</style>
