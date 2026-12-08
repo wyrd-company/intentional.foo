@@ -1,23 +1,50 @@
-# The concept of the product or idea this site presents. Fill it in before
-# designing. init.sh names this file after the site.
-#
-# If the product already has a concept elsewhere, such as its product
-# repository, design from that one and delete this file.
 $schema: https://refinery.systems/ontology/concept
-# What it is and what it is for, in a sentence or two.
-description: ""
-# What it is, through its parts: noun phrases, keyed by a lower-kebab-case slug.
+description: "Intentional is a release and versioning command line tool, `intentional`, for repositories that release in one or many package ecosystems: you declare what each change means, and it computes the next versions, writes them into your manifests and changelogs, and records each release as verifiable annotated Git tags. An optional release process, Intentional Release, takes a tagged version on through build, staging and publication; for now it serves only its makers' own repositories."
 properties:
-  example-part: ""
-# What it does: verb phrases, keyed by slug. The site's copy draws on these.
+  command-line-tool: "A single native executable, `intentional`, that needs only Git and no hosting platform, its credentials or its API."
+  change-intents: "Small Markdown files, one for each change, that name the release units it affects, how significant it is (major, minor or patch), and the changelog text for it."
+  release-units: "The things that version and release together, each with one version, one changelog and one primary tag, which may project that version into one manifest, several, or none."
+  ecosystem-support: "Version projection for npm, Cargo, Pub, PEP 621 Python, MSBuild, Go modules, Dev Container Features and Templates, and any JSON, TOML or YAML version field, without reformatting anything else in the file."
+  tag-records: "Annotated Git tags that bind each release's version, commit, Intentional version and plan digest, and are the authority for what was released."
+  release-model: "A committed, schema-identified document, `.intentional/release-model.json`, that describes a repository's release units, projections, tags and dependencies for release process templates to read."
+  agent-guide: "A complete workflow guide for coding agents, embedded in each installed version and printed as a ready-to-install `SKILL.md`."
+  install-channels: "Installation through Homebrew, crates.io, npm or npx, GitHub Release archives with checksums and attestations, or a GitHub Action that runs one Intentional command in a workflow."
+  intentional-release: "An optional release service and a template of small release workflows that follow each release from its version tag to every place it is published, currently serving only its makers' own repositories."
+  accountability-ladder: "The levels of release accountability a repository owner chooses from in Intentional Release, each adding to the one below: Versioned, Tracked, Proven and Gated; the template offers Tracked today."
 features:
-  example-feature: ""
-# What it is worth to the people it is for.
+  declare-changes: "Records the intended version effect and changelog text of a change as an intent file, from flags or from prompts."
+  preview-releases: "Shows pending intents, current versions read from tags, the next versions they lead to, and any drift between manifests and tags."
+  check-in-ci: "Validates configuration, intents, tag records and committed manifest versions, so continuous integration can fail on a release problem before it ships."
+  apply-releases: "Writes the next versions into every manifest and the changelog, and consumes the intents, in one planned operation that can be previewed with a dry run."
+  tag-releases: "Creates the annotated tags that establish a release, in a deterministic order, including tags that wait until publication has happened."
+  verify-releases: "Checks a past release from any of its tags, offline from Git history alone, and reports each failure with a stable code."
+  stamp-build-versions: "Writes an ephemeral prerelease or build version into a build without committing it."
+  release-on-channels: "Releases prereleases such as release candidates on named channels, keeping the intents pending until the final release."
+  graduate-to-1-0-0: "Moves a release unit from 0.x to 1.0.0 only through an explicit graduation intent, never by accident."
+  coordinate-related-units: "Keeps dependent and grouped release units in step, with fixed and linked release groups and dependency propagation."
+  initialize-a-repository: "Discovers the manifests in an existing repository, proposes release units with the evidence for each, and sets them up once you resolve the choices, including repositories already released."
+  adopt-from-changesets: "Takes over a repository that uses Changesets, converting its pending changes and comparing the results until the handoff is safe."
+  publish-everywhere-from-one-tag: "With Intentional Release, takes one tagged version through one build, staging and smoke tests to each place the repository publishes, such as GitHub Releases, crates.io, npm, a Homebrew tap or a GitHub Action's major version tag."
+  hold-and-retry-a-release: "With Intentional Release, holds a release at a failed step or a slow registry, where it can be seen and retried without starting over."
+  adopt-from-an-interview: "With Intentional Release, writes a repository's release workflows from the answers to an interview, and lists the setup those answers call for."
 benefits:
-  - ""
-# Questions still open, keyed Q01, Q02 and so on.
+  - "What changed and why it matters is decided when the change is made, by the person who made it, not reconstructed at release time."
+  - "One tool versions a repository that releases in several ecosystems at once, instead of one tool for each."
+  - "Anyone can check what was released, and from what, using Git alone."
+  - "Manifests stay as you wrote them, with only their version fields changed."
+  - "It fits whatever release process you already have, because it only versions and tags, and leaves commits, pushes, builds and publication to you."
+  - "Coding agents can run releases correctly, from a guide that always matches the installed version."
+  - "With Intentional Release, the waiting, checking and handing off between release steps is done for you, rather than written into every repository."
 open-questions:
-  Q01: ""
-# What it deliberately leaves out.
+  Q01: "When does Intentional Release open to repositories outside its makers' own, and on what terms? The decision is to open it once it is proven in that use and its running cost is known."
+  Q02: "Until Intentional Release is open to others, how far should the site describe it: as a preview of what is coming, as how Intentional's own releases are made, or only as a template people can read?"
+  Q03: "The Proven and Gated levels of the accountability ladder, including approval before production, are designed but not yet offered by the release chain template. When do they ship?"
+  Q04: "The CLI's user documentation is published today under wyrd.foo/docs/intentional. Does this site become its home, and what happens to the existing addresses?"
+  Q05: "The Release Model's schema identity is `https://intentional.foo/schemas/release-model/1`. Should the site serve that schema, and any later ones, at their identities?"
 exclusions:
-  - ""
+  - "Commits, pushes, publication to registries, pull requests and other hosting-platform operations, which the CLI leaves to the release process around it."
+  - "Generating or running CI workflows; the CLI writes the Release Model, and a release process template reads it."
+  - "Building, signing and uploading software, which a repository's own workflows do, with or without Intentional Release."
+  - "Intentional Release as a service open to other organizations, until its own use gives a baseline of its cost and usage."
+  - "Fixes for earlier compatibility lines; only the current line is maintained."
+  - "Alpine and other musl-only Linux distributions for the prebuilt binaries, which can build from source instead."
