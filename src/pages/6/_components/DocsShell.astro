@@ -1,0 +1,74 @@
+---
+import Layout from './Layout.astro';
+import { docsNav, builtDocs } from '../../../prototype-docs/nav';
+interface Props { title: string; description: string; headings: { depth: number; slug: string; text: string }[]; current: string }
+const { title, description, headings, current } = Astro.props;
+const href = (slug: string) => (slug === '' ? '/6/docs/' : `/6/docs/${slug}/`);
+const toc = headings.filter((h) => h.depth === 2);
+---
+<Layout title={`${title} · intentional`} description={description} section="docs">
+  <div class="a6-wrap a6-docs">
+    <nav class="a6-dn" aria-label="Documentation">
+      {docsNav.map((s, i) => (
+        <div>
+          <p class="a6-dn-h">§{i + 1} {s.section}</p>
+          <ul>
+            {s.items.map((it) => builtDocs.includes(it.slug) ? (
+              <li><a href={href(it.slug)} aria-current={it.slug === current ? 'page' : undefined}>{it.title}</a></li>
+            ) : (
+              <li><span class="a6-soon">{it.title}<small> · not yet written</small></span></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+    <main id="main" class="a6-doc">
+      <p class="a6-eyebrow">Specification · intentional CLI</p>
+      <h1>{title}</h1>
+      <p class="a6-lede">{description}</p>
+      <div class="a6-prose6"><slot /></div>
+    </main>
+    <aside class="a6-rail" aria-label="On this page">
+      <p class="a6-dn-h">On this page</p>
+      <ol>
+        {toc.map((h, i) => <li><a href={`#${h.slug}`}><span class="a6-mono">{i + 1}</span>{h.text}</a></li>)}
+      </ol>
+    </aside>
+  </div>
+</Layout>
+
+<style is:global>
+  .alt6 .a6-docs { display: grid; grid-template-columns: 220px minmax(0, 1fr) 190px; gap: 48px; padding-top: 40px; align-items: start; }
+  .alt6 .a6-dn, .alt6 .a6-rail { position: sticky; top: 80px; font-size: 14.5px; }
+  .alt6 .a6-dn-h { font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 6px; }
+  .alt6 .a6-dn > div { margin-bottom: 22px; }
+  .alt6 .a6-dn ul, .alt6 .a6-rail ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--rule); }
+  .alt6 .a6-dn li a, .alt6 .a6-dn .a6-soon, .alt6 .a6-rail li a { display: block; padding: 4px 0 4px 14px; margin-left: -1px; border-left: 2px solid transparent; text-decoration: none; }
+  .alt6 .a6-dn li a { color: var(--ink); }
+  .alt6 .a6-dn li a:hover, .alt6 .a6-rail li a:hover { border-left-color: var(--ink-2); }
+  .alt6 .a6-dn li a[aria-current] { border-left-color: var(--ink); font-weight: 700; }
+  .alt6 .a6-dn .a6-soon { color: #6b7388; cursor: default; }
+  .alt6 .a6-dn .a6-soon small { font-size: 11.5px; }
+  .alt6 .a6-rail li a { color: var(--ink-2); display: flex; gap: 10px; }
+  .alt6 .a6-rail li a .a6-mono { color: var(--seal); font-size: 12.5px; padding-top: 2px; }
+  .alt6 .a6-doc h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.05; letter-spacing: -.03em; margin: 8px 0 12px; font-weight: 800; }
+  .alt6 .a6-doc .a6-lede { font-size: 19px; color: var(--ink-2); margin: 0 0 32px; padding-bottom: 28px; border-bottom: 1px solid var(--ink); max-width: 56ch; }
+  .alt6 .a6-prose6 { counter-reset: sec; max-width: 70ch; }
+  .alt6 .a6-prose6 h2 { counter-increment: sec; counter-reset: sub; font-size: 25px; letter-spacing: -.02em; line-height: 1.2; margin: 48px 0 12px; scroll-margin-top: 80px; display: flex; gap: 14px; align-items: baseline; }
+  .alt6 .a6-prose6 h2::before { content: counter(sec) '.'; font-family: 'IBM Plex Mono', monospace; font-size: 16px; color: var(--seal); min-width: 26px; }
+  .alt6 .a6-prose6 p, .alt6 .a6-prose6 li { margin: 0 0 14px; }
+  .alt6 .a6-prose6 ul { padding-left: 22px; }
+  .alt6 .a6-prose6 code { font-size: .88em; background: rgb(13 26 51 / .07); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+  .alt6 .a6-prose6 pre { background: var(--ink); color: #e8ecf5; padding: 16px 18px; overflow-x: auto; font-size: 14px; line-height: 1.6; margin: 0 0 20px; border-radius: 2px; }
+  .alt6 .a6-prose6 pre code { background: none; padding: 0; overflow-wrap: normal; }
+  .alt6 .a6-prose6 table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 0 0 20px; display: block; overflow-x: auto; }
+  .alt6 .a6-prose6 th { text-align: left; font-family: 'IBM Plex Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; border-bottom: 2px solid var(--ink); padding: 8px 12px 8px 0; }
+  .alt6 .a6-prose6 td { border-bottom: 1px solid var(--rule); padding: 9px 12px 9px 0; vertical-align: top; }
+  .alt6 .a6-prose6 td:first-child { white-space: nowrap; }
+  @media (max-width: 1060px) { .alt6 .a6-docs { grid-template-columns: 200px minmax(0, 1fr); } .alt6 .a6-rail { display: none; } }
+  @media (max-width: 760px) {
+    .alt6 .a6-docs { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 24px; }
+    .alt6 .a6-dn { position: static; border: 1px solid var(--rule); padding: 14px 16px 0; background: rgb(255 255 255 / .5); display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+    .alt6 .a6-dn > div:nth-child(3) { grid-column: 1 / -1; }
+  }
+</style>

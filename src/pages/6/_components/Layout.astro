@@ -1,0 +1,79 @@
+---
+import '../../../styles/tailwind.css';
+import AlternativeSwitcher from '../../../components/AlternativeSwitcher.astro';
+interface Props { title: string; description?: string; section?: 'home' | 'docs' }
+const { title, description = 'Anyone can check what you released, from Git alone.', section = 'home' } = Astro.props;
+const link = (href: string, label: string, key: string) => (
+  { href, label, current: section === key }
+);
+const items = [link('/6/', 'Overview', 'home'), link('/6/docs/', 'Docs', 'docs')];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body class="alt6">
+    <a class="a6-skip" href="#main">Skip to content</a>
+    <header class="a6-bar">
+      <div class="a6-wrap a6-bar-in">
+        <a href="/6/" class="a6-brand" aria-label="intentional, home">
+          <img src="/brand/logo.svg" alt="" width="22" height="22" />
+          <span>intentional</span>
+        </a>
+        <nav aria-label="Primary" class="a6-bar-nav">
+          {items.map((i) => <a href={i.href} aria-current={i.current ? 'page' : undefined}>{i.label}</a>)}
+          <a href="https://github.com/wyrd-company/intentional" class="a6-ext">Source</a>
+        </nav>
+      </div>
+    </header>
+    <slot />
+    <footer class="a6-foot">
+      <div class="a6-wrap a6-foot-in">
+        <p>Made by <a href="https://wyrd.company">Wyrd</a>. Intentional Release is how Wyrd runs its own releases; it is not offered to other organizations.</p>
+        <p class="a6-mono">intentional release record · contract-2</p>
+      </div>
+    </footer>
+    <AlternativeSwitcher />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --paper: #f5f3ec; --paper-2: #ecE9df; --ink: #0d1a33; --ink-2: #3b4760; --rule: #c9c6b9;
+    --accent: #1b3a8a; --seal: #9b2c2c; --ok: #1d6b45;
+  }
+  .alt6 { margin: 0; background-color: var(--paper); color: var(--ink);
+    font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 17px; line-height: 1.6;
+    background-image: linear-gradient(to right, rgb(13 26 51 / .045) 1px, transparent 1px), linear-gradient(to bottom, rgb(13 26 51 / .045) 1px, transparent 1px);
+    background-size: 32px 32px; -webkit-font-smoothing: antialiased; }
+  .alt6 .a6-mono, .alt6 code, .alt6 pre { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+  .alt6 a { color: var(--accent); text-underline-offset: 3px; }
+  .alt6 a:focus-visible, .alt6 button:focus-visible { outline: 3px solid #e0a100; outline-offset: 2px; border-radius: 2px; }
+  .alt6 .a6-wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  .alt6 .a6-skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: #fff; padding: 8px 12px; z-index: 50; }
+  .alt6 .a6-skip:focus { left: 8px; top: 8px; }
+  .alt6 .a6-bar { border-bottom: 1px solid var(--ink); background: var(--paper); position: sticky; top: 0; z-index: 20; }
+  .alt6 .a6-bar-in { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .alt6 .a6-brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 700; letter-spacing: -.01em; font-size: 18px; }
+  .alt6 .a6-bar-nav { display: flex; gap: 22px; font-size: 15px; font-weight: 500; }
+  .alt6 .a6-bar-nav a { color: var(--ink-2); text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
+  .alt6 .a6-bar-nav a:hover { color: var(--ink); }
+  .alt6 .a6-bar-nav a[aria-current] { color: var(--ink); border-bottom-color: var(--ink); }
+  .alt6 .a6-foot { border-top: 1px solid var(--ink); margin-top: 96px; padding: 28px 0 88px; font-size: 14px; color: var(--ink-2); }
+  .alt6 .a6-foot-in { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .alt6 .a6-foot p { margin: 0; max-width: 60ch; }
+  .alt6 .a6-eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+  @media (max-width: 560px) { .alt6 { font-size: 16px; } .alt6 .a6-bar-nav { gap: 14px; } .alt6 .a6-bar-nav .a6-ext { display: none; } }
+</style>
+<style is:global>
+  .alt6 { overflow-x: clip; }
+  .alt6 .a6-exhibit > *, .alt6 .a6-docs > *, .alt6 .a6-two > *, .alt6 .a6-stairs > *, .alt6 .a6-hero > *, .alt6 .a6-dn > * { min-width: 0; }
+</style>

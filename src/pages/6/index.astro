@@ -1,0 +1,240 @@
+---
+import Layout from './_components/Layout.astro';
+import Seal from './_components/Seal.astro';
+const installs = [
+  ['Homebrew', 'brew install wyrd-company/tools/intentional'],
+  ['Cargo', 'cargo install intentional-cli --locked'],
+  ['npm', 'npm install --global @wyrd-company/intentional'],
+  ['npx', 'npx --yes @wyrd-company/intentional --version'],
+];
+const fields = [
+  ['contract', 'contract-2', 'Which interpretation rules the record was written under.'],
+  ['generator', 'intentional 0.4.2', 'The exact version of the tool that produced it.'],
+  ['plan-digest', 'sha256:9d1f…c07e', 'Fingerprint of the release plan. Recomputable.'],
+  ['tag-id', 'sample-library', 'The release unit this tag establishes.'],
+  ['version', '1.2.3', 'The semantic version released.'],
+  ['baseline', 'false', 'Whether this tag only marks existing history.'],
+];
+const checks = [
+  ['01', 'The tag is annotated and its record is valid.', 'A lightweight tag carries no record: tag-not-annotated.'],
+  ['02', 'The plan recomputes to the recorded digest.', 'Run again from the planning commit: plan-digest-mismatch if not.'],
+  ['03', 'The release commit holds what the plan writes.', 'Versions and changelogs present, consumed intents gone: materialized-tree-mismatch.'],
+  ['04', 'Every tag the plan names exists.', 'Same commit, same plan digest, same tagger: identity-tag-missing.'],
+];
+const ladder = [
+  { n: 'I', name: 'Versioned', who: 'The CLI', state: 'Available now', note: 'Intents declared at change time, versions written into manifests, annotated tags with tag records, and verify. Needs only Git.', cls: 'a6-on' },
+  { n: 'II', name: 'Tracked', who: 'Wyrd’s release template', state: 'In use for Wyrd’s own repositories', note: 'A tagged version is followed through build, staging and publication, and each step can be seen and retried. Not offered to other organizations yet.', cls: 'a6-own' },
+  { n: 'III', name: 'Proven', who: 'Designed', state: 'Designed, not offered', note: 'A higher level of evidence for what was published. Not part of the template today.', cls: 'a6-design' },
+  { n: 'IV', name: 'Gated', who: 'Designed', state: 'Designed, not offered', note: 'Includes approval before production. Not part of the template today.', cls: 'a6-design' },
+];
+---
+<Layout title="intentional: check what was released, from Git alone" section="home">
+  <main id="main">
+    <section class="a6-hero a6-wrap">
+      <div class="hero-copy">
+        <p class="a6-eyebrow">Release records for repositories in any ecosystem</p>
+        <h1>Anyone can check what you released, from Git alone.</h1>
+        <p class="a6-sub">
+          <code>intentional</code> records every release as an annotated Git tag that binds the version, the commit, the tool version and a digest of the plan. Later, <code>intentional verify</code> recomputes it. No network. No hosting-platform account. No trust in a service.
+        </p>
+        <div class="a6-cta">
+          <a class="a6-btn" href="/6/docs/">Get started</a>
+          <a class="a6-btn a6-ghost" href="/6/docs/verify/">Verify a release</a>
+        </div>
+        <p class="a6-note">Free CLI, available now. <a href="https://github.com/wyrd-company/intentional">Read the source.</a></p>
+      </div>
+      <div class="a6-hero-seal"><Seal size={150} /></div>
+    </section>
+
+    <section class="a6-wrap a6-sec" aria-labelledby="record-h">
+      <p class="a6-eyebrow">Exhibit A</p>
+      <h2 id="record-h">The record is in the tag.</h2>
+      <p class="a6-lead">Every tag Intentional creates is annotated, and its message is a fixed protocol: a header, then plain <code>key: value</code> fields. Nothing in it asks you to trust a service: it is checked by recomputing.</p>
+
+      <div class="a6-exhibit">
+        <figure class="a6-cert" aria-label="An annotated tag record">
+          <figcaption class="a6-cert-head">
+            <span class="a6-mono">annotated tag</span>
+            <strong class="a6-mono">sample-library@1.2.3</strong>
+          </figcaption>
+          <dl class="a6-cert-meta a6-mono">
+            <div><dt>tagger</dt><dd>Intentional &lt;intentional@wyrd.company&gt;</dd></div>
+            <div><dt>tagged at</dt><dd>the committer time of the commit</dd></div>
+            <div><dt>target</dt><dd>7c41e9a0b3…5d2f</dd></div>
+          </dl>
+          <p class="a6-cert-title a6-mono">intentional release record</p>
+          <dl class="a6-cert-fields">
+            {fields.map(([k, v, d]) => (
+              <div><dt class="a6-mono">{k}</dt><dd><span class="a6-mono a6-val">{v}</span><span class="a6-desc">{d}</span></dd></div>
+            ))}
+          </dl>
+          <div class="a6-cert-seal"><Seal size={84} label="TAG RECORD" /></div>
+        </figure>
+
+        <div class="a6-term" role="group" aria-label="Verify output, illustrative">
+          <div class="a6-term-bar a6-mono"><span>$ intentional verify sample-library@1.2.3</span></div>
+<pre class="a6-mono"><span class="a6-d">checking sample-library@1.2.3</span>
+<span class="a6-ok">pass</span>  tag is annotated, record valid, tagger fixed
+<span class="a6-ok">pass</span>  plan recomputes to sha256:9d1f…c07e
+<span class="a6-ok">pass</span>  release commit holds the applied plan
+<span class="a6-ok">pass</span>  all tags named by the plan exist
+<span class="a6-d">exit 0</span></pre>
+          <div class="a6-term-bar a6-mono"><span>$ intentional verify sample-library@1.2.2</span></div>
+<pre class="a6-mono"><span class="a6-d">checking sample-library@1.2.2</span>
+<span class="a6-bad">fail</span>  plan-digest-mismatch
+<span class="a6-bad">fail</span>  identity-tag-missing
+<span class="a6-d">exit 1</span></pre>
+          <p class="a6-term-note">Output is illustrative. The codes are the CLI’s stable diagnostic codes, safe to match in scripts and CI.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="a6-wrap a6-sec" aria-labelledby="checks-h">
+      <p class="a6-eyebrow">What verify establishes</p>
+      <h2 id="checks-h">Four checks, all from history.</h2>
+      <ol class="a6-checks">
+        {checks.map(([n, t, d]) => (
+          <li><span class="a6-mono a6-n">{n}</span><div><h3>{t}</h3><p>{d}</p></div></li>
+        ))}
+      </ol>
+      <p class="a6-lead a6-small">Tags from before Intentional, lightweight or without a record, are treated as history: they supply a version and are not checked. A tag produced by another Intentional version may recompute differently; that is reported as the advisory <code>producing-version-differs</code> and does not fail the check.</p>
+    </section>
+
+    <section class="a6-wrap a6-sec" aria-labelledby="ladder-h">
+      <p class="a6-eyebrow">The accountability ladder</p>
+      <h2 id="ladder-h">Four levels. Two exist today, and only one is offered to anyone.</h2>
+      <p class="a6-lead">Each level adds to the one below. The CLI gives you the first on any repository. The second is how Wyrd runs its own releases with Intentional Release. The third and fourth are designed and not offered.</p>
+      <ol class="a6-stairs">
+        {ladder.map((l, i) => (
+          <li class={`a6-step ${l.cls}`} style={`--h:${i + 1}`}>
+            <div class="a6-step-in">
+              <p class="a6-mono a6-step-n">{l.n}</p>
+              <h3>{l.name}</h3>
+              <p class="a6-who">{l.who}</p>
+              <p class="a6-state">{l.state}</p>
+              <p class="a6-step-note">{l.note}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="a6-honest">Intentional Release is not open to other organizations. There is no sign-up, no price and no date on this page, because none has been decided.</p>
+    </section>
+
+    <section class="a6-wrap a6-sec" aria-labelledby="limits-h">
+      <div class="a6-two">
+        <div>
+          <p class="a6-eyebrow">What it will not do</p>
+          <h2 id="limits-h">A record, not a runner.</h2>
+          <p>Intentional versions and tags. Commits, pushes, builds, signing and publication stay with you and your own CI. Because it only writes into your repository, everything it did is in your repository, in the open.</p>
+          <p>Manifests keep your formatting; only the version field changes. It works across npm, Cargo, Pub, PEP 621 Python, MSBuild, Go modules, Dev Container Features and Templates, and any JSON, TOML or YAML version field.</p>
+        </div>
+        <div>
+          <p class="a6-eyebrow">For agents too</p>
+          <h2>An agent can check its own work.</h2>
+          <p>A coding agent that runs a release can finish with <code>intentional verify</code> and read the result as a code, not a paragraph. <code>intentional skill</code> prints a ready-to-install <code>SKILL.md</code> that matches the installed version.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="a6-wrap a6-sec a6-install" aria-labelledby="install-h">
+      <p class="a6-eyebrow">Install</p>
+      <h2 id="install-h">Put your first record in a tag.</h2>
+      <ul class="a6-cmds">
+        {installs.map(([k, c]) => <li><span class="a6-mono a6-k">{k}</span><code class="a6-mono">{c}</code></li>)}
+      </ul>
+      <div class="a6-cta">
+        <a class="a6-btn" href="/6/docs/">Read Get started</a>
+        <a class="a6-btn a6-ghost" href="https://github.com/wyrd-company/intentional">Source on GitHub</a>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style is:global>
+  .alt6 h1, .alt6 h2, .alt6 h3 { margin: 0; letter-spacing: -.025em; }
+  .alt6 .a6-hero { display: grid; grid-template-columns: 1fr 190px; gap: 40px; padding-top: 72px; padding-bottom: 24px; align-items: start; }
+  .alt6 .a6-hero h1 { font-size: clamp(38px, 6.4vw, 78px); line-height: 1.02; font-weight: 800; margin: 14px 0 22px; max-width: 14ch; }
+  .alt6 .a6-sub { font-size: 20px; max-width: 58ch; color: var(--ink-2); margin: 0 0 28px; }
+  .alt6 code { font-size: .9em; }
+  .alt6 .a6-sub code, .alt6 .a6-lead code, .alt6 .a6-sec p code { background: rgb(13 26 51 / .07); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+  .alt6 .a6-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .alt6 .a6-btn { display: inline-block; background: var(--ink); color: #fff !important; text-decoration: none; padding: 12px 22px; font-weight: 600; border: 2px solid var(--ink); }
+  .alt6 .a6-btn:hover { background: var(--accent); border-color: var(--accent); }
+  .alt6 .a6-btn.a6-ghost { background: transparent; color: var(--ink) !important; }
+  .alt6 .a6-btn.a6-ghost:hover { background: var(--ink); color: #fff !important; }
+  .alt6 .a6-note { font-size: 14.5px; color: var(--ink-2); margin: 16px 0 0; }
+  .alt6 .a6-hero-seal { transform: rotate(-8deg); margin-top: 20px; }
+  .alt6 .a6-sec { padding-top: 80px; }
+  .alt6 .a6-sec h2 { font-size: clamp(28px, 4vw, 44px); line-height: 1.08; font-weight: 800; margin: 8px 0 16px; max-width: 24ch; }
+  .alt6 .a6-lead { font-size: 18.5px; max-width: 64ch; color: var(--ink-2); margin: 0 0 32px; }
+  .alt6 .a6-lead.a6-small { font-size: 16px; margin-top: 24px; }
+  .alt6 .a6-exhibit { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: start; }
+  .alt6 .a6-cert { margin: 0; position: relative; background: #fffdf6; border: 1px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 4px; padding: 22px 24px 24px; box-shadow: 8px 8px 0 rgb(13 26 51 / .12); }
+  .alt6 .a6-cert-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid var(--ink); padding-bottom: 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+  .alt6 .a6-cert-head strong { text-transform: none; letter-spacing: 0; font-size: 15px; overflow-wrap: anywhere; }
+  .alt6 .a6-cert-meta { margin: 12px 0 0; font-size: 12.5px; }
+  .alt6 .a6-cert-meta div { display: flex; gap: 12px; padding: 2px 0; }
+  .alt6 .a6-cert-meta dt { width: 76px; flex: none; color: var(--ink-2); }
+  .alt6 .a6-cert-meta dd { margin: 0; overflow-wrap: anywhere; }
+  .alt6 .a6-cert-title { margin: 20px 0 6px; font-size: 14px; font-weight: 600; color: var(--seal); border-top: 1px dashed var(--rule); padding-top: 14px; }
+  .alt6 .a6-cert-fields { margin: 0; }
+  .alt6 .a6-cert-fields > div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid #e6e2d3; }
+  .alt6 .a6-cert-fields dt { font-size: 13px; color: var(--ink-2); padding-top: 1px; }
+  .alt6 .a6-cert-fields dd { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+  .alt6 .a6-cert-fields .a6-val { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+  .alt6 .a6-cert-fields .a6-desc { font-size: 13.5px; color: var(--ink-2); line-height: 1.4; }
+  .alt6 .a6-cert-seal { position: absolute; right: 16px; bottom: 14px; opacity: .85; transform: rotate(10deg); background: #fffdf6; border-radius: 50%; }
+  .alt6 .a6-cert-fields > div:last-child { padding-right: 90px; }
+  .alt6 .a6-term { background: var(--ink); color: #dfe5f2; font-size: 13.5px; }
+  .alt6 .a6-term-bar { padding: 10px 16px; background: #16294d; color: #fff; font-size: 13px; overflow-x: auto; white-space: nowrap; }
+  .alt6 .a6-term pre { margin: 0; padding: 14px 16px 18px; line-height: 1.75; overflow-x: auto; }
+  .alt6 .a6-term .a6-ok { color: #7fd6a6; } .alt6 .a6-term .a6-bad { color: #ff9a8f; } .alt6 .a6-term .a6-d { color: #98a4bf; }
+  .alt6 .a6-term-note { margin: 0; padding: 12px 16px 16px; font-size: 13.5px; color: #b8c2da; border-top: 1px solid #2a3d66; }
+  .alt6 .a6-checks { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--ink); }
+  .alt6 .a6-checks li { display: flex; gap: 16px; padding: 22px 24px 22px 0; border-bottom: 1px solid var(--rule); }
+  .alt6 .a6-checks .a6-n { color: var(--seal); font-size: 14px; padding-top: 4px; }
+  .alt6 .a6-checks h3 { font-size: 19px; line-height: 1.3; margin-bottom: 4px; }
+  .alt6 .a6-checks p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
+  .alt6 .a6-stairs { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; gap: 0; }
+  .alt6 .a6-step { min-height: calc(190px + var(--h) * 62px); border: 1px solid var(--ink); border-left-width: 0; display: flex; align-items: flex-start; background: #fffdf6; }
+  .alt6 .a6-step:first-child { border-left-width: 1px; }
+  .alt6 .a6-step.a6-on { background: var(--ink); color: #f1f3f9; }
+  .alt6 .a6-step.a6-own { background: #dfe6f7; }
+  .alt6 .a6-step.a6-design { background: transparent; border-style: dashed; color: var(--ink-2); }
+  .alt6 .a6-step-in { padding: 18px 18px 22px; }
+  .alt6 .a6-step h3 { font-size: 26px; font-weight: 800; }
+  .alt6 .a6-step-n { margin: 0; font-size: 13px; opacity: .75; }
+  .alt6 .a6-who { margin: 2px 0 12px; font-size: 14.5px; opacity: .9; }
+  .alt6 .a6-state { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; border: 1px solid currentColor; padding: 3px 7px; margin: 0 0 12px; }
+  .alt6 .a6-step-note { margin: 0; font-size: 14.5px; line-height: 1.5; }
+  .alt6 .a6-honest { margin: 24px 0 0; padding: 14px 18px; border-left: 4px solid var(--seal); background: rgb(155 44 44 / .07); max-width: 72ch; font-size: 16px; }
+  .alt6 .a6-two { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+  .alt6 .a6-two h2 { font-size: 30px; }
+  .alt6 .a6-two p { color: var(--ink-2); }
+  .alt6 .a6-install { padding-bottom: 8px; }
+  .alt6 .a6-cmds { list-style: none; margin: 0 0 28px; padding: 0; border-top: 1px solid var(--ink); max-width: 760px; }
+  .alt6 .a6-cmds li { display: grid; grid-template-columns: 100px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .alt6 .a6-cmds .a6-k { font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+  .alt6 .a6-cmds code { font-size: 15px; background: none; padding: 0; overflow-wrap: anywhere; }
+  .alt6 .a6-cmds li:first-child code { font-weight: 600; }
+  @media (max-width: 900px) {
+    .alt6 .a6-exhibit, .alt6 .a6-two { grid-template-columns: 1fr; }
+    .alt6 .a6-stairs { grid-template-columns: 1fr; gap: 12px; }
+    .alt6 .a6-step { min-height: 0; border-left-width: 1px; margin-left: calc((var(--h) - 1) * 10px); }
+    .alt6 .a6-checks { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .alt6 .a6-hero { grid-template-columns: 1fr; padding-top: 40px; }
+    .alt6 .a6-hero-seal { order: -1; margin: 0; } .alt6 .a6-hero-seal svg { width: 96px; height: 96px; }
+    .alt6 .a6-sec { padding-top: 56px; }
+    .alt6 .a6-cert-fields > div { grid-template-columns: 1fr; gap: 2px; }
+    .alt6 .a6-cert-fields > div:last-child { padding-right: 0; padding-bottom: 80px; }
+    .alt6 .a6-cmds li { grid-template-columns: 1fr; gap: 2px; }
+    .alt6 .a6-wrap { padding: 0 18px; }
+  }
+</style>
+<style is:global>
+  .alt6 h1, .alt6 h2, .alt6 h3 { color: var(--ink); }
+  .alt6 .a6-step h3 { color: inherit; }
+  .alt6 .a6-term pre { color: #dfe5f2; background: transparent; }
+</style>

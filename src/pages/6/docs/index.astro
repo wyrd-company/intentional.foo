@@ -1,0 +1,7 @@
+---
+import DocsShell from '../_components/DocsShell.astro';
+import { Content, frontmatter, getHeadings } from '../../../prototype-docs/get-started.md';
+---
+<DocsShell title={frontmatter.title} description={frontmatter.description} headings={getHeadings()} current="">
+  <Content />
+</DocsShell>
