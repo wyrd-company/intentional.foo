@@ -88,6 +88,7 @@ export default function Audience() {
             <p className="a7-links">
               <a href="/7/docs/">Read the get-started guide</a>
               <a href="https://github.com/wyrd-company/intentional">Source on GitHub</a>
+              <a href="#release">Intentional Release: early preview</a>
             </p>
           </div>
           <div className="a7-stage">

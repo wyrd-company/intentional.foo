@@ -1,8 +1,9 @@
 ---
 import Layout from './Layout.astro';
 import CopyButton from './CopyButton';
-import { docsNav, builtDocs } from '../../../prototype-docs/nav.ts';
+import { docsNav, releaseNav, builtDocs } from '../../../prototype-docs/nav.ts';
 const { title, description, slug, markdown } = Astro.props;
+const groups = [...docsNav, ...releaseNav];
 const href = (s: string) => (s === '' ? '/7/docs/' : `/7/docs/${s}/`);
 ---
 <Layout title={`${title} · intentional docs`} description={description} current={slug === '' ? 'docs' : slug}>
@@ -10,7 +11,7 @@ const href = (s: string) => (s === '' ? '/7/docs/' : `/7/docs/${s}/`);
     <details class="a7-side" open>
       <summary>Documentation</summary>
       <nav aria-label="Documentation">
-        {docsNav.map((group) => (
+        {groups.map((group) => (
           <>
             <h2>{group.section}</h2>
             <ul>

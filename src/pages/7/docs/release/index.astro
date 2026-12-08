@@ -1,0 +1,15 @@
+---
+import DocsShell from '../../_components/DocsShell.astro';
+import EarlyPreview from '../../_components/EarlyPreview';
+import { Content, frontmatter } from '../../../../prototype-docs/release-adopt.md';
+import raw from '../../../../prototype-docs/release-adopt.md?raw';
+---
+<DocsShell title={frontmatter.title} description={frontmatter.description} slug="release" markdown={raw}>
+  <Content />
+  <section slot="after" class="a7-docs-join" aria-labelledby="docs-join">
+    <h2 id="docs-join">Join the early preview</h2>
+    <p>Intentional Release is in early preview. Leave your email to hear about it.</p>
+    <EarlyPreview client:load id="docs" />
+  </section>
+  <nav slot="after" class="a7-pager" aria-label="Pages"><a href="/7/docs/verify/">← Verify a release</a><span></span></nav>
+</DocsShell>

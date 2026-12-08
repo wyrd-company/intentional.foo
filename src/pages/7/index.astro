@@ -2,6 +2,7 @@
 import Layout from './_components/Layout.astro';
 import Audience from './_components/Audience';
 import Install from './_components/Install.astro';
+import EarlyPreview from './_components/EarlyPreview';
 const benefits = [
   ['Intent at change time', 'What changed and why it matters is decided by the person who made the change, not reconstructed at release time.'],
   ['One tool, every ecosystem', 'A repository that releases in several ecosystems gets one tool and one set of rules, instead of one tool for each.'],
@@ -75,18 +76,40 @@ open pull requests.</code></pre>
     </div>
   </section>
 
-  <section class="a7-wrap a7-section" aria-labelledby="use-title">
+  <section id="release" class="a7-wrap a7-section" aria-labelledby="use-title">
     <div class="a7-how">
-      <p class="a7-eyebrow">How we use it</p>
-      <h2 id="use-title" class="a7-h2">We release intentional with intentional.</h2>
-      <p>Wyrd, the company that makes it, runs its own releases this way. After the tag, an optional release process called Intentional Release carries each version through build, staging and publication. It reads the Release Model that the CLI commits to your repository.</p>
-      <p><strong style="color:var(--text)">Intentional Release is not open to other repositories yet.</strong> The CLI does not need it, and works without it. We are not taking sign-ups, and have no date to give.</p>
-      <ol class="a7-ladder" aria-label="Accountability ladder">
-        <li class="on"><b>Versioned</b><span>The CLI</span></li>
-        <li class="on"><b>Tracked</b><span>In our release template</span></li>
-        <li><b>Proven</b>Designed, not offered</li>
-        <li><b>Gated</b>Designed, not offered</li>
+      <p class="a7-eyebrow">Intentional Release <span class="a7-badge">Early preview</span></p>
+      <h2 id="use-title" class="a7-h2">Your agent prepares it. Release carries it. A person approves it.</h2>
+      <p>Intentional Release takes a version from tag to everywhere your users get it, with as much accountability as you choose. It builds on the CLI, follows each release from the moment it is tagged, and does the waiting, checking and handing off so you do not write that glue into every repository.</p>
+      <ol class="a7-roles" aria-label="Who does what">
+        <li><span class="a7-role">Your agent</span><b>Prepares the release</b>It declares the changes, runs <code>intentional</code> and tags the version, following the guide in <code>intentional skill</code>.</li>
+        <li><span class="a7-role">Intentional Release</span><b>Carries it</b>Your workflows build once. The service stages and tests that build, then sends the same build everywhere and waits until each package is available.</li>
+        <li><span class="a7-role">A person</span><b>Approves production</b>One press in GitHub, with the version, its changes and the staging results in front of them. They approve the very build that ships.</li>
       </ol>
+      <h3 class="a7-h3">Choose how far each repository climbs</h3>
+      <ol class="a7-ladder" aria-label="Accountability ladder">
+        <li class="on"><b>Versioned</b>Versions, changelogs and verifiable tags from <code>intentional</code>.</li>
+        <li class="on"><b>Tracked</b>Every step followed from tag to publication, held and retried when it fails.</li>
+        <li class="on"><b>Proven</b>A record of who released what, from which commit and workflow, and what was checked.</li>
+        <li class="on"><b>Gated</b>Production waits for a person you trust to approve the staged build.</li>
+      </ol>
+      <p class="a7-small">Each level adds to the one below. The owner picks one per repository.</p>
+      <ul class="a7-feat">
+        <li>Releases to GitHub Releases, crates.io, npm, Homebrew taps and a GitHub Action’s major version tag from one tag.</li>
+        <li>Tests each package from the very file that will be published, before anyone can install it.</li>
+        <li>A failed step shows where it failed and reruns, without starting the release over.</li>
+        <li>Approval gates work for private repositories on any GitHub plan.</li>
+        <li>Your choice of signer: Intentional Release, or your own GitHub App.</li>
+        <li>Adopt from an interview that lists the setup your answers call for.</li>
+      </ul>
+      <div class="a7-join">
+        <div>
+          <h3 class="a7-h3" id="join-title">Join the early preview</h3>
+          <p>Leave your email and we will write to you about Intentional Release.</p>
+        </div>
+        <EarlyPreview client:load id="landing" />
+      </div>
+      <p class="a7-links"><a href="/7/docs/release/">Read how to adopt a repository</a></p>
     </div>
   </section>
 
@@ -94,6 +117,6 @@ open pull requests.</code></pre>
     <p class="a7-eyebrow">Install</p>
     <h2 id="go-title" class="a7-h2">Install it, then tell your agent.</h2>
     <Install />
-    <p class="a7-links" style="justify-content:center;margin-top:28px"><a href="/7/docs/">Get started</a><a href="/7/docs/verify/">Verify a release</a><a href="https://github.com/wyrd-company/intentional">Source on GitHub</a></p>
+    <p class="a7-links" style="justify-content:center;margin-top:28px"><a href="/7/docs/">Get started</a><a href="/7/docs/verify/">Verify a release</a><a href="/7/docs/release/">Adopt Intentional Release</a><a href="https://github.com/wyrd-company/intentional">Source on GitHub</a></p>
   </section>
 </Layout>
