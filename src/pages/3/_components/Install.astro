@@ -1,0 +1,29 @@
+---
+interface Props { id?: string; heading?: string }
+const { id = 'install', heading = 'Install it' } = Astro.props;
+const cmd = 'brew install wyrd-company/tools/intentional';
+---
+<aside class="inst" aria-labelledby={`${id}-h`}>
+  <h2 id={`${id}-h`} class="inst-h">{heading}</h2>
+  <div class="inst-row">
+    <code>{cmd}</code>
+    <button type="button" data-copy={cmd}>Copy</button>
+  </div>
+  <details>
+    <summary>Other ways to install</summary>
+    <pre><code>cargo install intentional-cli --locked
+npm install --global @wyrd-company/intentional
+npx --yes @wyrd-company/intentional --version</code></pre>
+  </details>
+</aside>
+<style>
+  .inst { border-top: 3px double var(--ink); border-bottom: 1px solid var(--rule); padding: 1.25rem 0 1.1rem; margin: 2.5rem 0; }
+  .inst-h { font: italic 500 1.1rem var(--display); margin: 0 0 .75rem; color: var(--accent); }
+  .inst-row { display: flex; gap: .75rem; align-items: stretch; flex-wrap: wrap; }
+  .inst-row code { flex: 1 1 18rem; font: 400 .95rem var(--mono); background: var(--paper-2); padding: .7rem .9rem; overflow-x: auto; white-space: nowrap; }
+  .inst-row button { font: 500 .95rem var(--serif); background: var(--ink); color: var(--paper); border: 0; padding: 0 1.2rem; min-height: 2.75rem; cursor: pointer; }
+  .inst-row button:hover { background: var(--accent); }
+  details { margin-top: .8rem; font-size: 1rem; color: var(--ink-2); }
+  summary { cursor: pointer; }
+  pre { font: 400 .875rem/1.7 var(--mono); background: var(--paper-2); padding: .8rem .9rem; overflow-x: auto; margin: .6rem 0 0; }
+</style>

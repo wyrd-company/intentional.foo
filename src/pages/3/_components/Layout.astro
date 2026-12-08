@@ -1,0 +1,79 @@
+---
+import '../../../styles/tailwind.css';
+import AlternativeSwitcher from '../../../components/AlternativeSwitcher.astro';
+interface Props { title: string; description?: string; section?: 'essay' | 'handbook' }
+const { title, description = 'intentional: a release and versioning tool that asks what a change means when you make it.', section = 'essay' } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body class="e-body" data-section={section}>
+    <a class="e-skip" href="#main">Skip to content</a>
+    <header class="e-top">
+      <a class="e-brand" href="/3/" aria-label="intentional, home">
+        <img src="/brand/logo.svg" alt="" width="30" height="30" />
+        <span>intentional</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="/3/" aria-current={section === 'essay' ? 'page' : undefined}>Essay</a>
+        <a href="/3/docs/" aria-current={section === 'handbook' ? 'page' : undefined}>Handbook</a>
+        <a href="https://github.com/wyrd-company/intentional" rel="noopener">Source</a>
+      </nav>
+    </header>
+    <slot />
+    <footer class="e-foot">
+      <p>Made by <a href="https://wyrd.company" rel="noopener">Wyrd</a>. The source is on <a href="https://github.com/wyrd-company/intentional" rel="noopener">GitHub</a>.</p>
+    </footer>
+    <AlternativeSwitcher />
+    <script is:inline>
+      document.querySelectorAll('[data-copy]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          navigator.clipboard && navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function () {
+            var t = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = t; }, 1600);
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --paper: #f5eee0;
+    --paper-2: #ece3d0;
+    --ink: #1d1a16;
+    --ink-2: #4b443a;
+    --rule: #d6c9b0;
+    --accent: #a63d1b;
+    --serif: 'Newsreader', Georgia, serif;
+    --display: 'Fraunces', Georgia, serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  html { scroll-behavior: smooth; }
+  .e-body { background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 1.1875rem; line-height: 1.65; margin: 0; -webkit-font-smoothing: antialiased; }
+  .e-body a { color: inherit; }
+  .e-body :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+  .e-skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: var(--paper); padding: .5rem 1rem; z-index: 50; }
+  .e-skip:focus { left: 0; }
+  .e-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 72rem; margin: 0 auto; padding: 1.5rem 1.5rem; }
+  .e-brand { display: flex; align-items: center; gap: .6rem; text-decoration: none; font-family: var(--display); font-weight: 600; font-size: 1.25rem; letter-spacing: -.01em; }
+  .e-top nav { display: flex; gap: 1.5rem; font-size: 1rem; }
+  .e-top nav a { text-decoration: none; padding: .25rem 0; border-bottom: 1px solid transparent; }
+  .e-top nav a:hover, .e-top nav a[aria-current] { border-bottom-color: var(--accent); }
+  .e-foot { border-top: 1px solid var(--rule); max-width: 72rem; margin: 5rem auto 0; padding: 2rem 1.5rem 6rem; color: var(--ink-2); font-size: 1rem; }
+  .e-foot a { text-decoration-color: var(--accent); text-underline-offset: 3px; }
+  @media (max-width: 520px) { .e-top nav { gap: 1rem; font-size: .95rem; } .e-top nav a:last-child { display: none; } .e-body { font-size: 1.125rem; } }
+</style>
+<style is:global>
+  .e-body h1, .e-body h2, .e-body h3 { color: var(--ink); }
+  .e-body .es-body h2 span, .e-body .inst-h { color: var(--accent); }
+</style>
