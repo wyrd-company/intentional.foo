@@ -1,0 +1,150 @@
+---
+import Layout from './_components/Layout.astro';
+import EcosystemSwitcher from './_components/EcosystemSwitcher';
+import InstallTabs from './_components/InstallTabs';
+
+const a5units = [
+  {
+    kind: 'One manifest',
+    id: 'sample-cli',
+    ver: '2.0.3',
+    files: ['Cargo.toml'],
+    tag: 'sample-cli@2.0.3',
+    text: 'A Rust crate. One version, written to [package].',
+    c: '#fdeedd', a: '#b45309',
+  },
+  {
+    kind: 'Several manifests',
+    id: 'sample-library',
+    ver: '1.5.0',
+    files: ['package.json', 'pubspec.yaml'],
+    tag: 'sample-library@1.5.0',
+    text: 'One library published to npm and Pub. Both files get the same number from the same decision.',
+    c: '#e3f1fb', a: '#0b6aa8',
+  },
+  {
+    kind: 'No manifest',
+    id: 'sample-module',
+    ver: '1.5.0',
+    files: [],
+    tag: 'v1.5.0',
+    text: 'A Go module. The tag is the version, so there is no file to write.',
+    c: '#dff4f4', a: '#0e7490',
+  },
+];
+const a5steps = [
+  ['add', 'Say what the change means: patch, minor or major, plus the changelog line.'],
+  ['status', 'See each next version before anything is written.'],
+  ['apply', 'Write the versions and changelog entries.'],
+  ['tag', 'Record the release as annotated Git tags.'],
+];
+---
+<Layout title="intentional: one version, every manifest">
+  <section class="a5hero">
+    <div class="wrap">
+      <p class="eyebrow">Release and versioning for repositories with more than one ecosystem</p>
+      <h1>One version.<br /><span class="grad">Every manifest.</span></h1>
+      <p class="a5lede">
+        Your repository ships a crate, an npm package and a Dev Container Feature. <code>intentional</code> works out the next version once, from the changes you declared, and writes it into each manifest. Nothing else in those files moves.
+      </p>
+      <div class="cta">
+        <a class="btn" href="#install">Install the CLI</a>
+        <a class="btn btn-ghost" href="/5/docs/">Read the docs</a>
+      </div>
+      <p class="fine">Homebrew, Cargo, npm or npx. Needs only Git.</p>
+    </div>
+  </section>
+
+  <section class="wrap a5sw" aria-labelledby="sw-h">
+    <h2 id="sw-h" class="sec-h">Pick an ecosystem. See what <code>apply</code> does to it.</h2>
+    <p class="sec-p">Each tab shows a realistic manifest before and after a minor release. Only the version line changes; comments, ordering and spacing stay exactly as you wrote them.</p>
+    <EcosystemSwitcher client:load />
+    <p class="a5small">Also supported: any JSON, TOML or YAML version field you point a projection at.</p>
+  </section>
+
+  <section class="wrap a5units" aria-labelledby="units-h">
+    <h2 id="units-h" class="sec-h">Release units: what versions together</h2>
+    <p class="sec-p">A release unit is a thing you release as one: one version, one changelog and one primary tag. It can write that version into one manifest, several, or none. Repositories with a crate, a launcher and an Action simply have a few units.</p>
+    <div class="unit-grid">
+      {a5units.map((u) => (
+        <article class="unit" style={`--c:${u.c};--a:${u.a}`}>
+          <p class="unit-kind">{u.kind}</p>
+          <div class="unit-core">
+            <code>{u.id}</code>
+            <span class="unit-ver">{u.ver}</span>
+          </div>
+          <div class="unit-out" aria-label="Written to">
+            {u.files.length ? u.files.map((f) => <code class="chip">{f}</code>) : <code class="chip chip-none">no file changes</code>}
+            <code class="chip chip-tag">tag {u.tag}</code>
+          </div>
+          <p class="unit-text">{u.text}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap a5flow" aria-labelledby="flow-h">
+    <h2 id="flow-h" class="sec-h">Four commands, and the commits are yours</h2>
+    <ol class="a5steps">
+      {a5steps.map(([c, t], i) => (
+        <li>
+          <span class="n" aria-hidden="true">{i + 1}</span>
+          <code>intentional {c}</code>
+          <p>{t}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="sec-p">Between <code>apply</code> and <code>tag</code> you commit, and afterwards you push and publish, with whatever CI you already have. Intentional never commits, pushes or calls a hosting platform. Anyone can later run <code>intentional verify</code> to check a release from Git alone.</p>
+  </section>
+
+  <section class="wrap inst-sec" id="install" aria-labelledby="inst-h">
+    <div class="inst-copy">
+      <h2 id="inst-h" class="sec-h">Install it</h2>
+      <p class="sec-p">One native executable. Prebuilt for Linux (x64, arm64), macOS (arm64) and Windows (x64); on anything else, build it with Cargo.</p>
+      <p class="sec-p">Then run <code>intentional init</code> in your repository. It finds your manifests and proposes release units for you to confirm.</p>
+      <p><a class="btn btn-ghost" href="/5/docs/">Get started in the docs</a></p>
+    </div>
+    <InstallTabs client:load />
+  </section>
+</Layout>
+
+<style is:global>
+  .a5 .a5hero { padding: 72px 0 56px; background: radial-gradient(900px 340px at 85% -10%, #e4e1fb 0%, transparent 70%) no-repeat, radial-gradient(700px 300px at 0% 10%, #fdeedd 0%, transparent 70%) no-repeat; }
+  .a5 .eyebrow { margin: 0 0 18px; font-weight: 600; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; color: #3b3a55; }
+  .a5 .a5hero h1 { margin: 0; font-size: clamp(48px, 9vw, 104px); line-height: 0.98; letter-spacing: -0.04em; font-weight: 700; }
+  .a5 .grad { background: linear-gradient(90deg, #c53030, #b45309 22%, #0b6aa8 48%, #6d3fc0 74%, #2f6b2a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .a5 .a5lede { max-width: 640px; font-size: 21px; line-height: 1.55; margin: 28px 0 28px; color: #35344c; }
+  .a5 .a5lede code, .a5 .sec-p code, .a5 .sec-h code, .a5 .a5steps p code { background: #eceafc; color: #2b2780; padding: 1px 7px; border-radius: 6px; font-size: 0.85em; }
+  .a5 .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .a5 .fine { margin: 14px 0 0; color: var(--mute); font-size: 15px; }
+
+  .a5 .sec-h { font-size: clamp(26px, 4vw, 38px); line-height: 1.12; letter-spacing: -0.025em; margin: 0 0 14px; font-weight: 700; }
+  .a5 .sec-p { max-width: 66ch; color: #35344c; margin: 0 0 24px; }
+  .a5 .a5small { color: var(--mute); font-size: 15px; margin: 14px 4px 0; }
+  .a5 .a5sw { padding-top: 8px; }
+  .a5 .a5units, .a5 .a5flow, .a5 .inst-sec { padding-top: 88px; }
+
+  .a5 .unit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .a5 .unit-grid { grid-template-columns: 1fr; } }
+  .a5 .unit { background: var(--c); border-radius: 20px; padding: 22px; border: 1px solid rgb(28 27 46 / 0.08); display: flex; flex-direction: column; gap: 14px; }
+  .a5 .unit-kind { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #1c1b2e; }
+  .a5 .unit-core { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; background: #fff; border-radius: 12px; padding: 12px 14px; border-left: 6px solid var(--a); }
+  .a5 .unit-core code { font-weight: 700; font-size: 15px; }
+  .a5 .unit-ver { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .a5 .unit-out { display: flex; flex-wrap: wrap; gap: 8px; padding-left: 14px; border-left: 2px dashed var(--a); margin-left: 8px; }
+  .a5 .chip { background: #fff; border-radius: 8px; padding: 4px 10px; font-size: 13px; border: 1px solid rgb(28 27 46 / 0.12); }
+  .a5 .chip-none { background: transparent; border-style: dashed; color: #35344c; }
+  .a5 .chip-tag { background: #1c1b2e; color: #fff; border-color: #1c1b2e; }
+  .a5 .unit-text { margin: 0; font-size: 15.5px; color: #25243b; }
+
+  .a5 .a5steps { list-style: none; margin: 8px 0 28px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .a5 .a5steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .a5 .a5steps { grid-template-columns: 1fr; } }
+  .a5 .a5steps li { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 18px; position: relative; }
+  .a5 .a5steps .n { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; background: #1c1b2e; color: #fff; border-radius: 50%; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+  .a5 .a5steps li > code { display: block; font-weight: 700; font-size: 14px; }
+  .a5 .a5steps p { margin: 8px 0 0; font-size: 15px; color: #35344c; }
+
+  .a5 .inst-sec { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 48px; align-items: start; }
+  @media (max-width: 900px) { .a5 .inst-sec { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
+</style>

@@ -1,0 +1,10 @@
+---
+import Layout from '../_components/Layout.astro';
+import { Content, frontmatter } from '../../../prototype-docs/verify.md';
+---
+<Layout title={`${frontmatter.title} | intentional`} docs slug="verify">
+  <span class="doc-kicker">Docs</span>
+  <h1 class="doc-title">{frontmatter.title}</h1>
+  <p class="doc-lede">{frontmatter.description}</p>
+  <div class="md"><Content /></div>
+</Layout>

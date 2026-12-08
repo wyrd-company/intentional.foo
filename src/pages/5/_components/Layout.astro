@@ -1,0 +1,214 @@
+---
+import '../../../styles/tailwind.css';
+import AlternativeSwitcher from '../../../components/AlternativeSwitcher.astro';
+import { docsNav, builtDocs } from '../../../prototype-docs/nav';
+
+interface Props { title: string; docs?: boolean; slug?: string; }
+const { title, docs = false, slug = '' } = Astro.props;
+const ecosystemNav = ['npm', 'Cargo', 'Pub', 'Python', 'MSBuild', 'Go modules', 'Dev Containers', 'JSON, TOML, YAML'];
+const href = (s: string) => (s === '' ? '/5/docs/' : `/5/docs/${s}/`);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="a5">
+    <a href="#main" class="a5skip">Skip to content</a>
+    <header class="hdr">
+      <div class="wrap hdr-in">
+        <a href="/5/" class="brand" aria-label="intentional, home">
+          <img src="/brand/logo.svg" alt="" width="26" height="26" />
+          <span>intentional</span>
+        </a>
+        <nav aria-label="Main" class="hdr-nav">
+          <a href="/5/docs/" aria-current={docs ? 'page' : undefined}>Docs</a>
+          <a href="https://github.com/wyrd-company/intentional" class="hide-sm">Source</a>
+          <a href="/5/#install" class="btn btn-sm">Install</a>
+        </nav>
+      </div>
+    </header>
+
+    {docs ? (
+      <div class="wrap docs-grid">
+        <aside class="side" aria-label="Documentation">
+          <details class="side-details">
+            <summary>Documentation menu</summary>
+            <div class="side-body">
+              {docsNav.map((g) => (
+                <div class="side-group">
+                  <p class="side-h">{g.section}</p>
+                  <ul>
+                    {g.items.map((i) => (
+                      <li>
+                        {builtDocs.includes(i.slug) ? (
+                          <a href={href(i.slug)} aria-current={i.slug === slug ? 'page' : undefined}>{i.title}</a>
+                        ) : (
+                          <span class="soon">{i.title}</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+              <div class="side-group">
+                <p class="side-h">By ecosystem</p>
+                <ul>
+                  {ecosystemNav.map((e) => <li><span class="soon">{e}</span></li>)}
+                </ul>
+              </div>
+            </div>
+          </details>
+        </aside>
+        <main id="main" class="docs-main">
+          <slot />
+        </main>
+      </div>
+    ) : (
+      <main id="main"><slot /></main>
+    )}
+
+    <footer class="ftr">
+      <div class="wrap ftr-in">
+        <p>Made by <a href="https://wyrd.company">Wyrd</a>. Source on <a href="https://github.com/wyrd-company/intentional">GitHub</a>.</p>
+        {docs && <p class="ftr-small">Intentional Release, a release process for Wyrd's own repositories, is not open to others yet.</p>}
+      </div>
+    </footer>
+    <script is:inline>
+      (function () {
+        var d = document.querySelector('.side-details');
+        if (!d) return;
+        var mq = window.matchMedia('(min-width: 861px)');
+        function sync() { d.open = mq.matches; }
+        sync();
+        mq.addEventListener('change', sync);
+      })();
+    </script>
+    <AlternativeSwitcher />
+  </body>
+</html>
+
+<style is:global>
+  body.a5 {
+    --bg: #fbfaf6; --paper: #ffffff; --ink: #1c1b2e; --mute: #5a596d; --line: #e4e1d6;
+    --brand: #4338ca; --brand-ink: #ffffff;
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 17px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .a5 *:focus-visible { outline: 3px solid #4338ca; outline-offset: 2px; border-radius: 4px; }
+  .a5 code, .a5 pre { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .a5 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .a5 .a5skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 8px 12px; z-index: 50; }
+  .a5 .a5skip:focus { left: 8px; }
+  .a5 .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+  .a5 a { color: inherit; }
+
+  .a5 .hdr { position: sticky; top: 0; z-index: 20; background: rgb(251 250 246 / 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .a5 .hdr-in { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .a5 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; text-decoration: none; letter-spacing: -0.01em; }
+  .a5 .hdr-nav { display: flex; align-items: center; gap: 22px; font-weight: 500; font-size: 15px; }
+  .a5 .hdr-nav a { text-decoration: none; }
+  .a5 .hdr-nav a:not(.btn):hover, .a5 .hdr-nav a[aria-current] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+  .a5 .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--brand); color: var(--brand-ink) !important; font-weight: 600; padding: 12px 20px; border-radius: 999px; text-decoration: none; }
+  .a5 .btn:hover { background: #3730a3; }
+  .a5 .btn-sm { padding: 8px 16px; font-size: 15px; }
+  .a5 .btn-ghost { background: transparent; color: var(--ink) !important; border: 2px solid var(--ink); padding: 10px 20px; }
+  .a5 .btn-ghost:hover { background: var(--ink); color: #fff !important; }
+  @media (max-width: 560px) { .a5 .hide-sm { display: none; } .a5 .hdr-nav { gap: 16px; } }
+
+  .a5 .ftr { border-top: 1px solid var(--line); margin-top: 96px; padding: 36px 0 96px; color: var(--mute); font-size: 15px; }
+  .a5 .ftr p { margin: 0 0 6px; }
+  .a5 .ftr-small { font-size: 14px; }
+
+  /* Ecosystem switcher */
+  .a5 .a5eco { --tint: #fde9e7; --accent: #c53030; --ink: #6b1d1d; background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: 14px; box-shadow: 0 1px 0 #fff inset, 0 20px 50px -24px rgb(28 27 46 / 0.25); }
+  .a5 .eco-tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 4px 14px; }
+  .a5 .eco-tab { font: 500 15px/1 'Space Grotesk', sans-serif; color: #1c1b2e; background: #f3f1ea; border: 2px solid transparent; border-radius: 999px; padding: 10px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .a5 .eco-tab .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--a); }
+  .a5 .eco-tab:hover { background: var(--t); }
+  .a5 .eco-tab[aria-selected='true'] { background: var(--t); color: var(--i); border-color: var(--a); font-weight: 700; }
+  .a5 .eco-panel { background: var(--tint); border-radius: 16px; padding: 16px; color: var(--ink); }
+  .a5 .eco-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; margin-bottom: 12px; font-size: 14px; }
+  .a5 .eco-bar .file { font-weight: 700; word-break: break-all; }
+  .a5 .eco-bar .cmd { display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .a5 .eco-bar .cmd code { background: #1c1b2e; color: #fff; padding: 4px 10px; border-radius: 8px; }
+  .a5 .ver { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .a5 .ver s { opacity: 0.75; }
+  .a5 .panes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 760px) { .a5 .panes { grid-template-columns: 1fr; } }
+  .a5 .pane { background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid rgb(28 27 46 / 0.12); min-width: 0; }
+  .a5 .pane-head { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; color: var(--mute); padding: 8px 14px; border-bottom: 1px solid var(--line); }
+  .a5 .pane pre { margin: 0; padding: 8px 0; font-size: 13.5px; line-height: 1.7; overflow-x: auto; color: #1c1b2e; }
+  .a5 .ln { display: block; white-space: pre; padding: 0 14px 0 0; min-width: max-content; }
+  .a5 .ln .mk { display: inline-block; width: 28px; text-align: center; color: var(--mute); user-select: none; }
+  .a5 .ln.del { background: #fde2e2; color: #7f1d1d; }
+  .a5 .ln.add { background: #ddf4e2; color: #14532d; }
+  .a5 .ln.del .mk, .a5 .ln.add .mk { font-weight: 700; color: inherit; }
+  .a5 .eco-note { margin: 14px 2px 2px; font-size: 15px; }
+  .a5 .tagline { margin-top: 12px; background: #fff; border-radius: 12px; border: 1px solid rgb(28 27 46 / 0.12); padding: 10px 14px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13.5px; }
+  .a5 .tag-k { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; color: var(--mute); }
+  .a5 .tag-v { background: #ddf4e2; color: #14532d; padding: 2px 8px; border-radius: 6px; }
+
+  /* Install tabs */
+  .a5 .inst { background: #1c1b2e; color: #fff; border-radius: 20px; padding: 14px; }
+  .a5 .inst-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .a5 .inst-tab { font: 500 15px/1 'Space Grotesk', sans-serif; color: #d9d8ee; background: transparent; border: 2px solid transparent; border-radius: 999px; padding: 9px 14px; cursor: pointer; }
+  .a5 .inst-tab:hover { background: #2d2c47; }
+  .a5 .inst-tab[aria-selected='true'] { background: #fff; color: #1c1b2e; font-weight: 700; }
+  .a5 .inst *:focus-visible { outline-color: #a5b4fc; }
+  .a5 .inst-cmd { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #0f0e1d; border-radius: 12px; padding: 14px 16px; }
+  .a5 .inst-cmd code { font-size: 14.5px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .a5 .inst-panel p { margin: 12px 4px 2px; color: #d0cfe6; font-size: 15px; }
+  .a5 .copy-btn { flex: none; font: 600 14px/1 'Space Grotesk', sans-serif; background: #4f46e5; color: #fff; border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+  .a5 .copy-btn:hover { background: #6366f1; }
+
+  /* Docs */
+  .a5 .docs-grid { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 56px; padding-top: 40px; }
+  .a5 .side { position: sticky; top: 88px; align-self: start; max-height: calc(100vh - 110px); overflow: auto; font-size: 15px; }
+  .a5 .side summary { display: none; }
+  .a5 .side-details { margin: 0; }
+  .a5 .side-group { margin-bottom: 24px; }
+  .a5 .side-h { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; color: var(--mute); }
+  .a5 .side ul { list-style: none; margin: 0; padding: 0; }
+  .a5 .side li a, .a5 .side li .soon { display: block; padding: 5px 12px; border-left: 3px solid var(--line); }
+  .a5 .side li a { text-decoration: none; }
+  .a5 .side li a:hover { border-color: var(--brand); background: #eceafc; }
+  .a5 .side li a[aria-current] { border-color: var(--brand); background: #eceafc; font-weight: 700; color: #312e81; }
+  .a5 .side .soon { color: #6e6d80; }
+  @media (max-width: 860px) {
+    .a5 .docs-grid { grid-template-columns: 1fr; gap: 20px; padding-top: 20px; }
+    .a5 .side { position: static; max-height: none; overflow: visible; }
+    .a5 .side-details { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; }
+    .a5 .side summary { display: block; padding: 14px 16px; font-weight: 600; cursor: pointer; }
+    .a5 .side-body { padding: 4px 16px 0; }
+  }
+  .a5 .docs-main { min-width: 0; max-width: 760px; }
+  .a5 .doc-kicker { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #312e81; background: #e4e1fb; padding: 4px 12px; border-radius: 999px; }
+  .a5 .doc-title { font-size: clamp(34px, 5vw, 52px); line-height: 1.05; letter-spacing: -0.03em; margin: 14px 0 12px; font-weight: 700; }
+  .a5 .doc-lede { font-size: 20px; color: var(--mute); margin: 0 0 8px; }
+
+  .a5 .md h2 { font-size: 27px; line-height: 1.2; letter-spacing: -0.02em; margin: 2.2em 0 0.5em; padding-top: 0.2em; font-weight: 700; }
+  .a5 .md h2::before { content: ''; display: block; width: 36px; height: 5px; border-radius: 3px; background: linear-gradient(90deg, #c53030, #b45309, #0b6aa8, #6d3fc0, #2f6b2a); margin-bottom: 14px; }
+  .a5 .md p, .a5 .md li { max-width: 68ch; }
+  .a5 .md a { color: #3730a3; text-underline-offset: 3px; }
+  .a5 .md code:not(pre code) { background: #eceafc; color: #2b2780; padding: 1px 6px; border-radius: 6px; font-size: 0.88em; }
+  .a5 .md pre { border-radius: 14px; padding: 16px 18px; overflow-x: auto; font-size: 14px; line-height: 1.65; background: #1c1b2e !important; border-left: 5px solid #4f46e5; }
+  .a5 .md pre code { background: none; padding: 0; }
+  .a5 .md ul { padding-left: 1.2em; }
+  .a5 .md li { margin: 0.35em 0; }
+  .a5 .md li::marker { color: #4f46e5; }
+  .a5 .md table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 15px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; display: block; overflow-x: auto; }
+  .a5 .md th { text-align: left; background: #f3f1ea; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .a5 .md th, .a5 .md td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .a5 .md tr:last-child td { border-bottom: 0; }
+  .a5 .md td:first-child { white-space: nowrap; }
+  .a5 .md td:last-child { min-width: 220px; }
+</style>
