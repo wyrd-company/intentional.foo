@@ -1,0 +1,157 @@
+---
+import '../../../styles/tailwind.css';
+import AlternativeSwitcher from '../../../components/AlternativeSwitcher.astro';
+import Nav from './Nav.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Slug of the current docs page, or "home" for the overview. */
+  current: string;
+}
+const { title, description = 'intentional: release and versioning for repositories.', current } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · intentional</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  </head>
+  <body class="m1">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="brand" href="/1/" aria-label="intentional, documentation home">
+        <img src="/brand/logo.svg" alt="" width="22" height="22" />
+        <span>intentional</span>
+        <span class="tag">docs</span>
+      </a>
+      <nav class="toplinks" aria-label="Site">
+        <a href="https://github.com/wyrd-company/intentional">Source</a>
+      </nav>
+    </header>
+
+    <details class="mobnav">
+      <summary>Navigation</summary>
+      <div class="navwrap">
+        <Nav current={current} />
+      </div>
+    </details>
+
+    <div class="frame">
+      <aside class="side" aria-label="Documentation">
+        <Nav current={current} />
+      </aside>
+
+      <main id="main" class="main">
+        <slot />
+        <footer class="foot">
+          <p>
+            <a href="https://github.com/wyrd-company/intentional">Source on GitHub</a>
+            · Made by <a href="https://wyrd.company">Wyrd</a>
+          </p>
+        </footer>
+      </main>
+    </div>
+    <AlternativeSwitcher />
+  </body>
+</html>
+
+<style is:global>
+  .m1 {
+    --bg: #fff;
+    --bg2: #f7f7f6;
+    --line: #e5e5e3;
+    --ink: #1a1a19;
+    --mute: #5f5f5b;
+    --acc: #14695a;
+    --acc-bg: #e8f3f0;
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 450 15px/1.65 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .m1 *, .m1 *::before, .m1 *::after { box-sizing: border-box; }
+  .m1 a { color: var(--acc); text-underline-offset: 3px; }
+  .m1 a:focus-visible, .m1 summary:focus-visible, .m1 button:focus-visible {
+    outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 3px;
+  }
+  .m1 code, .m1 pre, .m1 .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .m1 .skip { position: absolute; left: -999px; }
+  .m1 .skip:focus { left: 8px; top: 8px; background: #fff; padding: 6px 10px; z-index: 50; }
+
+  .m1 .top {
+    position: sticky; top: 0; z-index: 20; height: 52px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; background: rgb(255 255 255 / 0.92); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .m1 .brand { display: flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; font-weight: 650; font-size: 15px; letter-spacing: -0.01em; }
+  .m1 .brand .tag { font: 500 11px 'JetBrains Mono', monospace; color: var(--mute); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; }
+  .m1 .toplinks a { color: var(--mute); text-decoration: none; font-size: 14px; }
+  .m1 .toplinks a:hover { color: var(--ink); text-decoration: underline; }
+
+  .m1 .frame { display: grid; grid-template-columns: 264px minmax(0, 1fr); max-width: 1240px; margin: 0 auto; }
+  .m1 .side { position: sticky; top: 52px; align-self: start; height: calc(100vh - 52px); overflow-y: auto; border-right: 1px solid var(--line); padding: 24px 12px 24px 20px; }
+  .m1 .mobnav { display: none; }
+  .m1 .navwrap a, .m1 .navwrap .soon, .m1 .navwrap .homelink { display: block; padding: 4px 10px; margin: 1px 0; border-radius: 5px; font-size: 14px; line-height: 1.5; }
+  .m1 .navwrap a { color: var(--ink); text-decoration: none; }
+  .m1 .navwrap a:hover { background: var(--bg2); }
+  .m1 .navwrap a.active { background: var(--acc-bg); color: var(--acc); font-weight: 600; }
+  .m1 .navwrap .soon { color: #77776f; cursor: default; }
+  .m1 .navwrap .homelink { font-weight: 600; margin-bottom: 8px; }
+  .m1 .navwrap ul { list-style: none; margin: 0; padding: 0; }
+  .m1 .navwrap .group { margin-top: 20px; }
+  .m1 .navwrap .gh { margin: 0 0 4px 10px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); }
+
+  .m1 .main { padding: 40px 48px 56px; min-width: 0; max-width: 860px; }
+  .m1 .foot { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--mute); }
+  .m1 .foot p { margin: 0; }
+
+  @media (max-width: 860px) {
+    .m1 .frame { display: block; }
+    .m1 .side { display: none; }
+    .m1 .mobnav { display: block; position: sticky; top: 52px; z-index: 15; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .m1 .mobnav summary { padding: 11px 20px; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
+    .m1 .mobnav summary::after { content: '+'; font-family: 'JetBrains Mono', monospace; color: var(--mute); }
+    .m1 .mobnav[open] summary::after { content: '–'; }
+    .m1 .mobnav .navwrap { padding: 0 12px 16px; max-height: 65vh; overflow-y: auto; }
+    .m1 .main { padding: 28px 20px 48px; }
+  }
+</style>
+
+<style is:global>
+  .m1 .eyebrow { font: 500 12px 'JetBrains Mono', monospace; color: var(--mute); margin: 0 0 10px; }
+  .m1 .lede { font-size: 17px; line-height: 1.6; color: #33332f; max-width: 62ch; }
+  .m1 h1.t { font-size: 32px; line-height: 1.2; letter-spacing: -0.025em; font-weight: 650; margin: 0 0 16px; }
+  .m1 .prose h1 { font-size: 32px; line-height: 1.2; letter-spacing: -0.025em; font-weight: 650; margin: 0 0 8px; }
+  .m1 .prose h2, .m1 h2.s { font-size: 21px; letter-spacing: -0.015em; font-weight: 650; margin: 44px 0 12px; padding-top: 28px; border-top: 1px solid var(--line); line-height: 1.3; }
+  .m1 .prose p, .m1 .prose li { max-width: 68ch; }
+  .m1 .prose p { margin: 0 0 14px; }
+  .m1 .prose ul { padding-left: 22px; list-style: disc; }
+  .m1 .pager > span { flex: 1; }
+  .m1 .prose li { margin: 4px 0; }
+  .m1 .prose :not(pre) > code, .m1 .inl { font-size: 0.875em; background: var(--bg2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+  .m1 pre { background: #17181a; color: #e8e8e4; border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; margin: 0 0 18px; }
+  .m1 pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+  .m1 .prose table, .m1 table.ref { width: 100%; border-collapse: collapse; font-size: 14px; margin: 0 0 18px; }
+  .m1 .prose th, .m1 table.ref th { text-align: left; font-weight: 600; font-size: 12.5px; color: var(--mute); border-bottom: 1px solid var(--ink); padding: 8px 12px 8px 0; }
+  .m1 .prose td, .m1 table.ref td { border-bottom: 1px solid var(--line); padding: 9px 12px 9px 0; vertical-align: top; }
+  .m1 .prose .tablewrap { overflow-x: auto; }
+  .m1 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; }
+  .m1 .pager a { display: block; border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; text-decoration: none; color: var(--ink); min-width: 0; flex: 1; }
+  .m1 .pager a:hover { border-color: var(--acc); }
+  .m1 .pager small { display: block; color: var(--mute); font-size: 12px; }
+  .m1 .pager a span { color: var(--acc); font-weight: 600; }
+  @media (max-width: 860px) {
+    .m1 h1.t, .m1 .prose h1 { font-size: 26px; }
+    .m1 .lede { font-size: 16px; }
+  }
+</style>

@@ -1,0 +1,94 @@
+---
+import Shell from './_components/Shell.astro';
+const eco = [
+  ['npm', 'package.json', 'The version field'],
+  ['Cargo', 'Cargo.toml', 'package.version, or workspace version'],
+  ['Pub', 'pubspec.yaml', 'The version field'],
+  ['Python (PEP 621)', 'pyproject.toml', 'project.version'],
+  ['MSBuild', 'Project and props files', 'The version property'],
+  ['Go modules', 'go.mod', 'Module version, carried by tags'],
+  ['Dev Container', 'Features and Templates', 'The version in the definition'],
+  ['Any JSON, TOML or YAML', 'A file and a key path you name', 'The version field'],
+];
+---
+<Shell title="Overview" description="intentional is a release and versioning command line tool. Declare what each change means; it computes versions and records releases as Git tags." current="home">
+  <div class="prose">
+    <p class="eyebrow">Overview</p>
+    <h1>intentional</h1>
+    <p class="lede">
+      <code>intentional</code> is a release and versioning command line tool. You declare what each change means in a small Markdown file; it computes the next version of every release unit, writes it into your manifests and changelogs, and records each release as an annotated Git tag that anyone can verify.
+    </p>
+    <p>
+      It is a single native executable that needs only Git. It does not commit, push, publish, or call a hosting platform. Those stay with you and your release process.
+    </p>
+
+    <h2 id="install">Install</h2>
+    <pre><code>brew install wyrd-company/tools/intentional</code></pre>
+    <p>Other channels:</p>
+    <pre><code>cargo install intentional-cli --locked
+npm install --global @wyrd-company/intentional
+npx --yes @wyrd-company/intentional --version</code></pre>
+    <p>Prebuilt binaries cover Linux (x64, arm64), macOS (arm64) and Windows (x64). <a href="/1/docs/">Get started</a> covers the first release.</p>
+
+    <h2 id="five-commands">The release in five commands</h2>
+    <p>Each command does one thing and writes only to the working tree or to Git's tag store. The commit is yours.</p>
+    <div class="steps">
+      <ol>
+        <li><span class="n">1</span><div><code class="c">intentional add</code><p>Record a change as an intent file under <code class="inl">.intentional/intents/</code>: the release units it affects, major, minor or patch, and the changelog text.</p></div></li>
+        <li><span class="n">2</span><div><code class="c">intentional status</code><p>Show pending intents, current versions read from tags, the next versions, and any drift between manifests and tags.</p></div></li>
+        <li><span class="n">3</span><div><code class="c">intentional apply</code><p>Write the next versions into every manifest and changelog and consume the intents, as one planned operation. You commit the result.</p></div></li>
+        <li><span class="n">4</span><div><code class="c">intentional tag</code><p>Create the annotated tags that establish the release, each carrying a tag record. Pushing them is up to you.</p></div></li>
+        <li><span class="n">5</span><div><code class="c">intentional verify</code><p>Check a past release from any of its tags, offline, from Git history alone. Each failure has a stable code.</p></div></li>
+      </ol>
+    </div>
+
+    <h2 id="ecosystems">Ecosystems</h2>
+    <p>A release unit has one version, one changelog and one primary tag. It can project that version into one manifest, several, or none. Only the version field changes; the rest of the file is not reformatted.</p>
+    <div class="tablewrap">
+      <table class="ref">
+        <thead><tr><th scope="col">Ecosystem</th><th scope="col">Manifest</th><th scope="col">What is written</th></tr></thead>
+        <tbody>
+          {eco.map(([a, b, c]) => (
+            <tr><th scope="row" style="font-weight:600;color:var(--ink);border-bottom:1px solid var(--line);font-size:14px;padding:9px 12px 9px 0">{a}</th><td class="mono" style="font-size:13px">{b}</td><td>{c}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="guides">Guides</h2>
+    <div class="cards">
+      <a href="/1/docs/"><span class="k">Start</span><strong>Get started</strong><span>Install, initialize, declare a change, apply and tag.</span></a>
+      <a href="/1/docs/verify/"><span class="k">Release</span><strong>Verify a release</strong><span>Check what was released, and from what, using Git alone.</span></a>
+      <div class="soonc"><span class="k">Release</span><strong>Declare changes</strong><span>Not written yet.</span></div>
+      <div class="soonc"><span class="k">Reference</span><strong>Configuration</strong><span>Not written yet.</span></div>
+    </div>
+
+    <h2 id="agents">For coding agents</h2>
+    <p>Each installed version embeds a complete workflow guide for coding agents. <code class="inl">intentional skill</code> prints it as a ready-to-install <code class="inl">SKILL.md</code>, so the guide always matches the version you run.</p>
+
+    <h2 id="release-processes">Release processes</h2>
+    <p>
+      <code class="inl">intentional</code> writes the Release Model, a committed document at <code class="inl">.intentional/release-model.json</code> that describes the repository's release units, projections, tags and dependencies. A release process template reads it; the CLI does not generate or run CI workflows.
+    </p>
+    <p class="note">
+      Wyrd keeps a release process template of its own, Intentional Release, that reads the Release Model for its own repositories. It is a template, not an offered service: it is not available to other organizations yet.
+    </p>
+  </div>
+</Shell>
+
+<style is:global>
+  .m1 .steps ol { list-style: none; margin: 0 0 18px; padding: 0; border: 1px solid var(--line); border-radius: 8px; }
+  .m1 .steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 14px 16px; margin: 0; max-width: none; }
+  .m1 .steps li + li { border-top: 1px solid var(--line); }
+  .m1 .steps .n { font: 500 12px 'JetBrains Mono', monospace; color: var(--mute); padding-top: 4px; }
+  .m1 .steps .c { font: 500 14px 'JetBrains Mono', monospace; color: var(--acc); background: none; border: 0; padding: 0; }
+  .m1 .steps p { margin: 2px 0 0; color: #3d3d39; font-size: 14.5px; }
+  .m1 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .m1 .cards a, .m1 .cards .soonc { display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; text-decoration: none; color: var(--ink); font-size: 14px; }
+  .m1 .cards a:hover { border-color: var(--acc); background: var(--acc-bg); }
+  .m1 .cards .soonc { background: var(--bg2); color: #6b6b66; }
+  .m1 .cards strong { font-size: 15.5px; font-weight: 600; }
+  .m1 .cards .k { font: 500 11px 'JetBrains Mono', monospace; color: var(--mute); text-transform: uppercase; letter-spacing: 0.05em; }
+  .m1 .note { border-left: 3px solid var(--line); padding: 2px 0 2px 14px; color: #3d3d39; }
+  @media (max-width: 640px) { .m1 .cards { grid-template-columns: 1fr; } }
+</style>

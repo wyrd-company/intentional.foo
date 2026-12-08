@@ -1,0 +1,33 @@
+---
+import { docsNav, builtDocs } from '../../../prototype-docs/nav';
+const { current } = Astro.props;
+const href = (slug: string) => (slug === '' ? '/1/docs/' : `/1/docs/${slug}/`);
+const isBuilt = (slug: string) => builtDocs.includes(slug);
+const isCurrent = (slug: string) => current === (slug === '' ? 'get-started' : slug);
+---
+<div class="navwrap">
+  <a class:list={['homelink', { active: current === 'home' }]} href="/1/" aria-current={current === 'home' ? 'page' : undefined}>Overview</a>
+  {docsNav.map((g) => (
+    <div class="group">
+      <p class="gh">{g.section}</p>
+      <ul>
+        {g.items.map((i) => (
+          <li>
+            {isBuilt(i.slug) ? (
+              <a class:list={{ active: isCurrent(i.slug) }} href={href(i.slug)} aria-current={isCurrent(i.slug) ? 'page' : undefined}>{i.title}</a>
+            ) : (
+              <span class="soon" title="Not written yet">{i.title}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+  <div class="group">
+    <p class="gh">Release processes</p>
+    <ul>
+      <li><span class="soon" title="Not written yet">The Release Model for templates</span></li>
+      <li><span class="soon" title="Not written yet">Wyrd's release template</span></li>
+    </ul>
+  </div>
+</div>

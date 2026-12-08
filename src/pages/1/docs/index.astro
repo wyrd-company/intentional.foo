@@ -1,0 +1,16 @@
+---
+import Shell from '../_components/Shell.astro';
+import { Content, frontmatter } from '../../../prototype-docs/get-started.md';
+---
+<Shell title={frontmatter.title} description={frontmatter.description} current="get-started">
+  <article class="prose">
+    <p class="eyebrow">Start · Get started</p>
+    <h1>{frontmatter.title}</h1>
+    <p class="lede">{frontmatter.description}</p>
+    <Content />
+  </article>
+  <nav class="pager" aria-label="Pages">
+    <a href="/1/"><small>Previous</small><span>Overview</span></a>
+    <a href="/1/docs/verify/" style="text-align:right"><small>Next</small><span>Verify a release</span></a>
+  </nav>
+</Shell>
