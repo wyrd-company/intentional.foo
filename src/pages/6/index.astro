@@ -22,10 +22,17 @@ const checks = [
   ['04', 'Every tag the plan names exists.', 'Same commit, same plan digest, same tagger: identity-tag-missing.'],
 ];
 const ladder = [
-  { n: 'I', name: 'Versioned', who: 'The CLI', state: 'Available now', note: 'Intents declared at change time, versions written into manifests, annotated tags with tag records, and verify. Needs only Git.', cls: 'a6-on' },
-  { n: 'II', name: 'Tracked', who: 'Wyrd’s release template', state: 'In use for Wyrd’s own repositories', note: 'A tagged version is followed through build, staging and publication, and each step can be seen and retried. Not offered to other organizations yet.', cls: 'a6-own' },
-  { n: 'III', name: 'Proven', who: 'Designed', state: 'Designed, not offered', note: 'A higher level of evidence for what was published. Not part of the template today.', cls: 'a6-design' },
-  { n: 'IV', name: 'Gated', who: 'Designed', state: 'Designed, not offered', note: 'Includes approval before production. Not part of the template today.', cls: 'a6-design' },
+  { n: 'I', name: 'Versioned', who: 'The CLI, and Release', state: 'Level 1', note: 'Versions, changelogs and verifiable tags from intents. Needs only Git.', cls: 'a6-on' },
+  { n: 'II', name: 'Tracked', who: 'Intentional Release', state: 'Level 2', note: 'Every step followed from tag to publication, held and retried when it fails. Adds to the proof: the release is seen in progress, not guessed at.', cls: 'a6-own' },
+  { n: 'III', name: 'Proven', who: 'Intentional Release', state: 'Level 3', note: 'A record of who released what, from which commit and workflow, and what was checked. Adds to the proof: the whole chain is on the record.', cls: 'a6-own' },
+  { n: 'IV', name: 'Gated', who: 'Intentional Release', state: 'Level 4', note: 'Production waits for a person you trust to approve the staged build, with one press in GitHub. Adds to the proof: a named approval.', cls: 'a6-own' },
+];
+const chain = [
+  ['Intent', 'Changes are declared as intents; versions and changelogs follow from them.'],
+  ['Tag record', 'The tag carries a record, checked with intentional verify from Git alone.'],
+  ['One staged build', 'Your workflows build once. Release stages that build and smoke-tests the very files that will ship.'],
+  ['Approval', 'At Gated, production waits for one press in GitHub from a person you trust.'],
+  ['Publication', 'The same build goes to every destination, and each package is confirmed available.'],
 ];
 ---
 <Layout title="intentional: check what was released, from Git alone" section="home">
@@ -40,8 +47,9 @@ const ladder = [
         <div class="a6-cta">
           <a class="a6-btn" href="/6/docs/">Get started</a>
           <a class="a6-btn a6-ghost" href="/6/docs/verify/">Verify a release</a>
+          <a class="a6-btn a6-ghost" href="#release">Join the early preview</a>
         </div>
-        <p class="a6-note">Free CLI, available now. <a href="https://github.com/wyrd-company/intentional">Read the source.</a></p>
+        <p class="a6-note">The CLI is available now. Intentional Release, which carries each tag through approval and publication, is in early preview. <a href="https://github.com/wyrd-company/intentional">Read the source.</a></p>
       </div>
       <div class="a6-hero-seal"><Seal size={150} /></div>
     </section>
@@ -100,10 +108,40 @@ const ladder = [
       <p class="a6-lead a6-small">Tags from before Intentional, lightweight or without a record, are treated as history: they supply a version and are not checked. A tag produced by another Intentional version may recompute differently; that is reported as the advisory <code>producing-version-differs</code> and does not fail the check.</p>
     </section>
 
+    <section class="a6-wrap a6-sec" id="release" aria-labelledby="release-h">
+      <p class="a6-eyebrow">Intentional Release · Early preview</p>
+      <h2 id="release-h">Proof runs the whole way, to every destination.</h2>
+      <p class="a6-lead">Intentional Release takes a tagged version from tag to everywhere your users get it. You adopt a chain of small release workflows for your repository and connect it to the Intentional Release service, which follows each release and knows at every moment what it is waiting on. Each link in the chain can be checked.</p>
+      <ol class="a6-chain">
+        {chain.map(([t, d], i) => (
+          <li><span class="a6-mono a6-n">{String(i + 1).padStart(2, '0')}</span><h3>{t}</h3><p>{d}</p></li>
+        ))}
+      </ol>
+      <p class="a6-lead a6-small">It publishes to GitHub Releases, crates.io, npm, Homebrew taps and a GitHub Action’s major version tag. Building, signing and uploading your software stay with your own workflows. You choose who makes the release commits and tags: Intentional Release, or your own GitHub App with its key kept where you keep it. <a href="/6/docs/release/">Read how to adopt a repository.</a></p>
+
+      <form class="a6-join" id="a6-join" aria-labelledby="join-h">
+        <h3 id="join-h">Join the early preview</h3>
+        <p>One email address. We will write about Intentional Release and nothing else.</p>
+        <div class="a6-join-row">
+          <label for="a6-email">Email address</label>
+          <input id="a6-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+          <button type="submit" class="a6-btn">Join the early preview</button>
+        </div>
+        <p class="a6-thanks" id="a6-thanks" role="status" hidden>Thank you. You are on the list for the early preview.</p>
+      </form>
+      <script is:inline>
+        document.getElementById('a6-join').addEventListener('submit', function (e) {
+          e.preventDefault();
+          document.getElementById('a6-thanks').hidden = false;
+          this.querySelector('.a6-join-row').hidden = true;
+        });
+      </script>
+    </section>
+
     <section class="a6-wrap a6-sec" aria-labelledby="ladder-h">
       <p class="a6-eyebrow">The accountability ladder</p>
-      <h2 id="ladder-h">Four levels. Two exist today, and only one is offered to anyone.</h2>
-      <p class="a6-lead">Each level adds to the one below. The CLI gives you the first on any repository. The second is how Wyrd runs its own releases with Intentional Release. The third and fourth are designed and not offered.</p>
+      <h2 id="ladder-h">Four levels. You choose how high each repository climbs.</h2>
+      <p class="a6-lead">Each level adds to the one below, and Intentional Release offers all four. The owner chooses a level per repository; the interview suggests one from what a bad release could reach, and you may pick above or below it.</p>
       <ol class="a6-stairs">
         {ladder.map((l, i) => (
           <li class={`a6-step ${l.cls}`} style={`--h:${i + 1}`}>
@@ -117,7 +155,6 @@ const ladder = [
           </li>
         ))}
       </ol>
-      <p class="a6-honest">Intentional Release is not open to other organizations. There is no sign-up, no price and no date on this page, because none has been decided.</p>
     </section>
 
     <section class="a6-wrap a6-sec" aria-labelledby="limits-h">
@@ -125,7 +162,7 @@ const ladder = [
         <div>
           <p class="a6-eyebrow">What it will not do</p>
           <h2 id="limits-h">A record, not a runner.</h2>
-          <p>Intentional versions and tags. Commits, pushes, builds, signing and publication stay with you and your own CI. Because it only writes into your repository, everything it did is in your repository, in the open.</p>
+          <p>The CLI versions and tags. Commits, pushes, builds, signing and publication stay with you and your own CI, or with Intentional Release when you adopt it. Because the CLI only writes into your repository, everything it did is in your repository, in the open.</p>
           <p>Manifests keep your formatting; only the version field changes. It works across npm, Cargo, Pub, PEP 621 Python, MSBuild, Go modules, Dev Container Features and Templates, and any JSON, TOML or YAML version field.</p>
         </div>
         <div>
@@ -207,6 +244,21 @@ const ladder = [
   .alt6 .a6-who { margin: 2px 0 12px; font-size: 14.5px; opacity: .9; }
   .alt6 .a6-state { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; border: 1px solid currentColor; padding: 3px 7px; margin: 0 0 12px; }
   .alt6 .a6-step-note { margin: 0; font-size: 14.5px; line-height: 1.5; }
+  .alt6 .a6-chain { list-style: none; padding: 0; margin: 0 0 8px; display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--ink); background: #fffdf6; }
+  .alt6 .a6-chain li { padding: 18px 16px 20px; border-left: 1px solid var(--rule); position: relative; }
+  .alt6 .a6-chain li:first-child { border-left: 0; }
+  .alt6 .a6-chain .a6-n { color: var(--seal); font-size: 13px; }
+  .alt6 .a6-chain h3 { font-size: 18px; margin: 4px 0 6px; }
+  .alt6 .a6-chain p { margin: 0; font-size: 14.5px; color: var(--ink-2); line-height: 1.5; }
+  .alt6 .a6-join { margin: 40px 0 0; max-width: 640px; padding: 22px 24px; background: #fffdf6; border: 1px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 4px; box-shadow: 8px 8px 0 rgb(13 26 51 / .12); }
+  .alt6 .a6-join h3 { font-size: 24px; font-weight: 800; }
+  .alt6 .a6-join p { margin: 6px 0 14px; color: var(--ink-2); }
+  .alt6 .a6-join-row { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; }
+  .alt6 .a6-join-row[hidden], .alt6 .a6-thanks[hidden] { display: none; }
+  .alt6 .a6-join label { grid-column: 1 / -1; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; }
+  .alt6 .a6-join input { font: inherit; padding: 11px 12px; border: 2px solid var(--ink); background: #fff; color: var(--ink); min-width: 0; }
+  .alt6 .a6-join button { font: inherit; font-weight: 600; cursor: pointer; }
+  .alt6 .a6-join .a6-thanks { margin: 0; padding: 12px 14px; border-left: 4px solid var(--ok); background: rgb(29 107 69 / .09); color: var(--ink); }
   .alt6 .a6-honest { margin: 24px 0 0; padding: 14px 18px; border-left: 4px solid var(--seal); background: rgb(155 44 44 / .07); max-width: 72ch; font-size: 16px; }
   .alt6 .a6-two { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
   .alt6 .a6-two h2 { font-size: 30px; }
@@ -222,6 +274,9 @@ const ladder = [
     .alt6 .a6-stairs { grid-template-columns: 1fr; gap: 12px; }
     .alt6 .a6-step { min-height: 0; border-left-width: 1px; margin-left: calc((var(--h) - 1) * 10px); }
     .alt6 .a6-checks { grid-template-columns: 1fr; }
+    .alt6 .a6-chain { grid-template-columns: 1fr; }
+    .alt6 .a6-chain li { border-left: 0; border-top: 1px solid var(--rule); }
+    .alt6 .a6-chain li:first-child { border-top: 0; }
   }
   @media (max-width: 640px) {
     .alt6 .a6-hero { grid-template-columns: 1fr; padding-top: 40px; }
@@ -230,6 +285,7 @@ const ladder = [
     .alt6 .a6-cert-fields > div { grid-template-columns: 1fr; gap: 2px; }
     .alt6 .a6-cert-fields > div:last-child { padding-right: 0; padding-bottom: 80px; }
     .alt6 .a6-cmds li { grid-template-columns: 1fr; gap: 2px; }
+    .alt6 .a6-join-row { grid-template-columns: 1fr; }
     .alt6 .a6-wrap { padding: 0 18px; }
   }
 </style>

@@ -1,15 +1,17 @@
 ---
 import Layout from './Layout.astro';
-import { docsNav, builtDocs } from '../../../prototype-docs/nav';
+import { docsNav, releaseNav, builtDocs } from '../../../prototype-docs/nav';
 interface Props { title: string; description: string; headings: { depth: number; slug: string; text: string }[]; current: string }
 const { title, description, headings, current } = Astro.props;
 const href = (slug: string) => (slug === '' ? '/6/docs/' : `/6/docs/${slug}/`);
+const isRelease = current === 'release';
+const groups = [...docsNav, ...releaseNav];
 const toc = headings.filter((h) => h.depth === 2);
 ---
 <Layout title={`${title} · intentional`} description={description} section="docs">
   <div class="a6-wrap a6-docs">
     <nav class="a6-dn" aria-label="Documentation">
-      {docsNav.map((s, i) => (
+      {groups.map((s, i) => (
         <div>
           <p class="a6-dn-h">§{i + 1} {s.section}</p>
           <ul>
@@ -23,7 +25,7 @@ const toc = headings.filter((h) => h.depth === 2);
       ))}
     </nav>
     <main id="main" class="a6-doc">
-      <p class="a6-eyebrow">Specification · intentional CLI</p>
+      <p class="a6-eyebrow">{isRelease ? 'Specification · Intentional Release · Early preview' : 'Specification · intentional CLI'}</p>
       <h1>{title}</h1>
       <p class="a6-lede">{description}</p>
       <div class="a6-prose6"><slot /></div>
@@ -57,7 +59,9 @@ const toc = headings.filter((h) => h.depth === 2);
   .alt6 .a6-prose6 h2 { counter-increment: sec; counter-reset: sub; font-size: 25px; letter-spacing: -.02em; line-height: 1.2; margin: 48px 0 12px; scroll-margin-top: 80px; display: flex; gap: 14px; align-items: baseline; }
   .alt6 .a6-prose6 h2::before { content: counter(sec) '.'; font-family: 'IBM Plex Mono', monospace; font-size: 16px; color: var(--seal); min-width: 26px; }
   .alt6 .a6-prose6 p, .alt6 .a6-prose6 li { margin: 0 0 14px; }
-  .alt6 .a6-prose6 ul { padding-left: 22px; }
+  .alt6 .a6-prose6 ul, .alt6 .a6-prose6 ol { padding-left: 22px; }
+  .alt6 .a6-prose6 ul { list-style: square; }
+  .alt6 .a6-prose6 ol { list-style: decimal; }
   .alt6 .a6-prose6 code { font-size: .88em; background: rgb(13 26 51 / .07); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
   .alt6 .a6-prose6 pre { background: var(--ink); color: #e8ecf5; padding: 16px 18px; overflow-x: auto; font-size: 14px; line-height: 1.6; margin: 0 0 20px; border-radius: 2px; }
   .alt6 .a6-prose6 pre code { background: none; padding: 0; overflow-wrap: normal; }
