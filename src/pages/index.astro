@@ -1,15 +1,38 @@
 ---
-
+// Placeholder home while the design alternatives are judged. The chosen
+// alternative replaces this page.
+import AlternativeSwitcher from '../components/AlternativeSwitcher.astro';
+const names = [
+  'Docs are the product page',
+  'The terminal session',
+  'The essay',
+  'Two layers, one diagram',
+  'Every ecosystem, one version',
+  'Proof from Git alone',
+  'Built for you and your agent',
+  'The one-pager',
+];
 ---
 
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>&lt;site name&gt;</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+		<title>intentional.foo design alternatives</title>
+		<style>
+			body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; color: #1b1c1f; }
+			li { margin: 0.4rem 0; }
+		</style>
 	</head>
 	<body>
-		<h1>&lt;site name&gt;</h1>
+		<h1>intentional.foo design alternatives</h1>
+		<p>Eight alternatives for the product page and docs. Each has a landing page and docs pages; the switcher at the bottom right moves between them.</p>
+		<ol>
+			{names.map((name, i) => (
+				<li><a href={`/${i + 1}/`}>{name}</a> · <a href={`/${i + 1}/docs/`}>docs</a></li>
+			))}
+		</ol>
+		<AlternativeSwitcher />
 	</body>
 </html>
