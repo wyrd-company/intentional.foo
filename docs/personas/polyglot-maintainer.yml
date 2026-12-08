@@ -1,0 +1,13 @@
+$schema: https://refinery.systems/ontology/persona
+description: "A maintainer of a repository that releases in more than one package ecosystem, such as a Rust crate with an npm launcher and a GitHub Action, who runs its releases from CI and increasingly hands release work to coding agents. Draft written for the design prototypes, from the concept; the operator has not confirmed it."
+goals:
+  - "Decide what a change means for the version when the change is made, not when releasing."
+  - "Version every ecosystem in the repository with one tool and one set of rules."
+  - "Keep their own release process, commits and publication, and add versioning to it rather than replace it."
+  - "Be able to show, later, exactly what was released and from which commit."
+  - "Let a coding agent run a release correctly without supervising each step."
+frustrations:
+  - "One release tool per ecosystem, each with its own conventions and config."
+  - "Tools that reformat manifests, or push, publish and call the hosting platform on their behalf."
+  - "Reconstructing changelogs and bumps from commit messages at release time."
+  - "Release state that lives in a hosted service instead of the repository."
