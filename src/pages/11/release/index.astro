@@ -1,0 +1,146 @@
+---
+import Layout from '../_components/Layout.astro';
+import PreviewForm from '../_components/PreviewForm.astro';
+import Ladder from '../_components/Ladder';
+---
+<Layout title="Intentional Release: one tag, everywhere your users get it" description="Intentional Release takes a tagged version to every registry and environment you release to, with as much accountability as you choose. Early preview." product="release">
+  <main>
+    <div class="x-wrap x-hero">
+      <div class="r-mark">
+        <img src="/brand/logo.svg" alt="Intentional Release" class="x-logo" width="160" height="224" />
+        <span class="x-badge r-badge">Early preview</span>
+      </div>
+      <h1>One tag. Everywhere your users get it.</h1>
+      <p class="x-def"><strong>Intentional Release</strong> follows each tagged version through one build, staging, approval and publication, to every registry, package index and environment your repository releases to.</p>
+      <PreviewForm id="hero" size="hero" />
+      <p class="r-builds">It builds on the <a href="/11/"><code>intentional</code> CLI</a>, which gives it the versions, changelogs and tags.</p>
+    </div>
+
+    <section class="r-run" aria-labelledby="run">
+      <div class="x-wrap">
+        <div class="r-intro">
+          <h2 id="run" class="x-say">Choose how much each release has to prove.</h2>
+          <p class="x-plain">There are four levels, and each adds to the one below. Pick one: the path from the tag to the five places it ships gains the steps that level adds, and the GitHub view shows what your approvers would see.</p>
+        </div>
+        <Ladder client:load />
+        <p class="r-after">You adopt it by answering an interview; it writes a short chain of release workflows for your repository and lists the setup your answers call for. Your own workflows still build, sign and upload your software. Release commits and tags are made by Intentional Release, or by your own GitHub App with its key kept where you keep it. Approval gates work for private repositories on any GitHub plan.</p>
+        <p class="r-docs"><a href="/5/docs/release/">How to adopt a repository</a></p>
+      </div>
+    </section>
+
+    <section class="x-inv r-band" aria-label="Early preview">
+      <div class="x-wrap">
+        <PreviewForm id="band" size="band" note="Intentional Release is in early preview. Leave your email and we will write to you about it." />
+      </div>
+    </section>
+
+    <section class="r-back" aria-labelledby="back">
+      <div class="x-wrap">
+        <h2 id="back" class="r-back-h"><a href="/11/">Start with the CLI: <code>intentional</code> <span aria-hidden="true">→</span></a></h2>
+        <p class="x-plain">Versions decided when the change is made, written into every manifest, recorded as Git tags. It works on its own, with any release process.</p>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style is:global>
+  .alt11 .r-mark { display:flex; align-items:flex-end; gap:20px; }
+  .alt11 .r-badge { font-size:clamp(13px,1.2vw,16px); }
+  .alt11 .r-builds { font-size:clamp(17px,1.4vw,20px); margin:24px 0 0; }
+  .alt11 .r-builds code { font-size:.9em; }
+
+  .alt11 .r-run { margin-top:clamp(80px,11vw,176px); }
+  .alt11 .r-intro { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:24px 48px; align-items:end; margin-bottom:clamp(28px,4vw,56px); }
+  .alt11 .r-intro .x-plain { margin:0; }
+  .alt11 .r-after { font-size:clamp(20px,2.2vw,30px); line-height:1.3; letter-spacing:-.015em; max-width:34em; margin:clamp(32px,5vw,64px) 0 0; }
+  .alt11 .r-docs { margin:24px 0 0; font-size:clamp(18px,1.8vw,22px); font-weight:600; }
+  .alt11 .r-band { margin-top:clamp(72px,10vw,160px); padding:clamp(48px,8vw,120px) 0; }
+  .alt11 .r-band-p { font-size:clamp(18px,1.8vw,22px); margin:24px 0 0; max-width:36em; }
+  .alt11 .r-back { padding:clamp(56px,8vw,120px) 0; }
+  .alt11 .r-back-h { font-size:clamp(28px,4vw,56px); line-height:1.05; letter-spacing:-.035em; font-weight:700; margin:0; }
+  .alt11 .r-back-h a { text-decoration:none; }
+  .alt11 .r-back-h a:hover code { text-decoration:underline; text-decoration-thickness:.07em; }
+  .alt11 .r-back-h code { font-size:.86em; letter-spacing:-.05em; }
+
+  /* The instrument. */
+  .alt11 .l-frame { border:3px solid #000; }
+  .alt11 .l-ctl { border:0; margin:0; padding:16px 0 0; min-width:0; position:sticky; top:0; z-index:5; background:#fff; border-bottom:3px solid #000; }
+  .alt11 .l-ctl legend { float:left; width:100%; padding:0 20px; margin-bottom:12px; font-size:14px; font-weight:600; text-transform:uppercase; letter-spacing:.02em; }
+  .alt11 .l-steps { clear:both; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:end; }
+  .alt11 .l-rung { position:relative; display:flex; align-items:flex-end; height:calc(clamp(52px,5.4vw,76px) + var(--i) * clamp(12px,2vw,28px)); padding:0 clamp(10px,1.4vw,20px) 12px; border-top:3px solid #000; border-right:3px solid #000; cursor:pointer; background:#fff; color:#000; }
+  .alt11 .l-rung:last-child { border-right:0; }
+  .alt11 .l-rung input { position:absolute; opacity:0; width:1px; height:1px; }
+  .alt11 .l-word { font-size:clamp(17px,3.4vw,52px); font-weight:700; letter-spacing:-.045em; line-height:1; }
+  .alt11 .l-rung.is-in { background:#000; color:#fff; border-right-color:#fff; }
+  .alt11 .l-rung.is-on { border-right-color:#000; }
+  .alt11 .l-rung.is-on::after { content:''; position:absolute; top:10px; right:12px; width:12px; height:12px; background:#fff; }
+  .alt11 .l-rung:not(.is-in):hover .l-word { text-decoration:underline; text-decoration-thickness:.06em; }
+  .alt11 .l-rung:has(input:focus-visible) { outline:3px solid currentColor; outline-offset:-9px; }
+  .alt11 .l-adds { margin:0; padding:16px 20px; font-size:clamp(18px,1.8vw,24px); line-height:1.3; letter-spacing:-.01em; border-bottom:3px solid #000; }
+  .alt11 .l-plus { font-weight:400; }
+
+  .alt11 .l-path { padding:clamp(20px,3vw,40px) clamp(16px,2vw,24px); border-bottom:3px solid #000; }
+  .alt11 .l-track { position:relative; display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) minmax(0,var(--gate)) minmax(0,1fr) minmax(0,1.9fr); align-items:center; transition:grid-template-columns .4s ease; }
+  .alt11 .l-track::before { content:''; position:absolute; left:0; right:0; top:50%; height:3px; margin-top:-1.5px; background:#000; }
+  .alt11 .l-node { position:relative; min-width:0; overflow:hidden; padding:6px clamp(10px,1.2vw,20px) 6px 0; transition:opacity .25s ease; }
+  .alt11 .l-node-in { background:#fff; border:3px solid #000; padding:12px 14px; display:flex; flex-direction:column; gap:4px; min-width:0; min-height:176px; }
+  .alt11 .l-node.is-gone { opacity:0; padding-right:0; }
+  .alt11 .l-gate .l-node-in { background:#000; color:#fff; min-width:120px; }
+  .alt11 .l-node b { font-size:clamp(17px,1.5vw,22px); letter-spacing:-.02em; line-height:1.1; }
+  .alt11 .l-k { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+  .alt11 .l-line { font-size:14px; line-height:1.35; }
+  .alt11 .l-tag code { font-size:clamp(15px,1.2vw,18px); font-weight:700; letter-spacing:-.03em; overflow-wrap:anywhere; }
+  .alt11 .l-dwrap { position:relative; min-width:0; border:3px solid #000; background:#fff; }
+  .alt11 .l-dhead { margin:0; background:#000; color:#fff; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; padding:6px 14px; line-height:1.3; }
+  .alt11 .l-dests { list-style:none; margin:0; padding:0; }
+  .alt11 .l-dests li { display:flex; flex-direction:column; padding:8px 14px; border-top:2px solid #000; }
+  .alt11 .l-dests li:first-child { border-top:0; }
+  .alt11 .l-dests b { font-size:clamp(16px,1.3vw,19px); letter-spacing:-.015em; line-height:1.25; }
+
+  .alt11 .l-rail { display:grid; grid-template-rows:0fr; transition:grid-template-rows .35s ease, margin .35s ease; margin-top:0; }
+  .alt11 .l-rail > div { overflow:hidden; min-height:0; }
+  .alt11 .l-rail.is-shown { grid-template-rows:1fr; margin-top:clamp(16px,2vw,24px); }
+  .alt11 .l-rail > div { background:#000; color:#fff; font-size:clamp(16px,1.4vw,19px); line-height:1.35; }
+  .alt11 .l-rail.is-shown > div { padding:12px 16px; }
+  .alt11 .l-rail-2 > div { background:#fff; color:#000; box-shadow:inset 0 0 0 3px #000; }
+  .alt11 .l-rk { display:inline-block; font-weight:700; text-transform:uppercase; letter-spacing:.03em; font-size:.8em; border:2px solid currentColor; padding:0 6px; margin-right:12px; }
+
+  .alt11 .l-gh { padding:clamp(20px,3vw,32px) clamp(16px,2vw,24px) clamp(24px,3vw,36px); }
+  .alt11 .l-gh-h { font-size:clamp(22px,2.4vw,34px); letter-spacing:-.03em; line-height:1.1; margin:0 0 16px; }
+  .alt11 .l-runs { list-style:none; margin:0; padding:0; border-top:3px solid #000; }
+  .alt11 .l-run { display:grid; grid-template-columns:18px minmax(0,14em) minmax(0,1fr) auto; align-items:center; gap:8px 16px; padding:12px 0; border-bottom:2px solid #000; min-height:62px; }
+  .alt11 .l-run b { font-size:18px; letter-spacing:-.01em; }
+  .alt11 .l-state { font-size:16px; }
+  .alt11 .l-mark { width:16px; height:16px; border:3px solid #000; }
+  .alt11 .l-run.is-done .l-mark { background:#000; }
+  .alt11 .l-run.is-fail .l-mark { background:#000; transform:rotate(45deg); }
+  .alt11 .l-run.is-fail .l-state { font-weight:700; }
+  .alt11 .l-run button { font:700 16px 'Instrument Sans',sans-serif; background:#000; color:#fff; border:2px solid #000; border-radius:0; padding:8px 16px; cursor:pointer; }
+  .alt11 .l-run button:hover { background:#fff; color:#000; }
+  .alt11 .l-quiet { font-size:clamp(18px,1.6vw,22px); max-width:40em; margin:0; border-top:3px solid #000; padding-top:16px; }
+  .alt11 .l-quiet code { font-size:.88em; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .alt11 .l-node, .alt11 .l-rail { transition:none; }
+  }
+  @media (max-width:1100px) {
+    .alt11 .r-intro { grid-template-columns:minmax(0,1fr); }
+    .alt11 .l-track { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto minmax(0,var(--gate)) auto auto; transition:grid-template-rows .4s ease; }
+    .alt11 .l-node-in { min-height:0; }
+    .alt11 .l-track::before { left:24px; right:auto; top:0; bottom:0; width:3px; height:auto; margin:0; }
+    .alt11 .l-node { padding:0 0 14px; }
+    .alt11 .l-node.is-gone { padding:0; }
+    .alt11 .l-gate .l-node-in { min-width:0; }
+  }
+  @media (max-width:700px) {
+    .alt11 .l-ctl { padding-top:10px; }
+    .alt11 .l-ctl legend { font-size:12px; padding:0 12px; margin-bottom:8px; }
+    .alt11 .l-rung { height:calc(44px + var(--i) * 10px); padding:0 6px 8px; }
+    .alt11 .l-word { font-size:14.5px; letter-spacing:-.025em; }
+    .alt11 .l-rung.is-on::after { top:6px; right:6px; width:8px; height:8px; }
+    .alt11 .l-adds { padding:12px 14px; }
+    .alt11 .l-run { grid-template-columns:18px minmax(0,1fr); }
+    .alt11 .l-run .l-state { grid-column:2; }
+    .alt11 .l-run button, .alt11 .l-run > span:last-child { grid-column:2; justify-self:start; }
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+interface Props { id: string; size?: 'hero' | 'band'; note?: string }
+const { id, size = 'band', note } = Astro.props;
+---
+<div class:list={['x-ep', `x-ep-${size}`]} data-ep>
+  <form data-ep-form novalidate>
+    <label for={`${id}-email`}>Join the early preview</label>
+    <div class="x-ep-row">
+      <input id={`${id}-email`} name="email" type="email" required autocomplete="email" placeholder="you@example.com" aria-describedby={`${id}-err`} />
+      <button type="submit">Join</button>
+    </div>
+    <p id={`${id}-err`} class="x-ep-err" data-ep-err hidden>Enter an email address, such as you@example.com.</p>
+    {note && <p class="x-ep-note">{note}</p>}
+  </form>
+  <p class="x-ep-thanks" data-ep-thanks role="status" tabindex="-1" hidden>Thank you. You are on the early preview list.</p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ep]').forEach((box) => {
+    const form = box.querySelector<HTMLFormElement>('[data-ep-form]')!;
+    const input = form.querySelector<HTMLInputElement>('input')!;
+    const err = box.querySelector<HTMLElement>('[data-ep-err]')!;
+    const thanks = box.querySelector<HTMLElement>('[data-ep-thanks]')!;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!input.checkValidity()) {
+        err.hidden = false;
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        return;
+      }
+      form.hidden = true;
+      thanks.hidden = false;
+      thanks.focus();
+    });
+    input.addEventListener('input', () => { err.hidden = true; input.removeAttribute('aria-invalid'); });
+  });
+</script>
+<style is:global>
+  .alt11 .x-ep label { display:block; font-weight:700; letter-spacing:-.02em; line-height:1; margin:0 0 14px; }
+  .alt11 .x-ep-row { display:flex; }
+  .alt11 .x-ep input { flex:1; min-width:0; font:inherit; border:2px solid currentColor; border-radius:0; background:transparent; color:inherit; padding:.45em .6em; }
+  .alt11 .x-ep input::placeholder { color:#6b6b6b; }
+  .alt11 .x-ep button { font:inherit; font-weight:700; border:2px solid currentColor; border-radius:0; margin-left:-2px; padding:.45em 1em; cursor:pointer; background:#000; color:#fff; }
+  .alt11 .x-inv .x-ep button { background:#fff; color:#000; }
+  .alt11 .x-inv .x-ep input::placeholder { color:#9a9a9a; }
+  .alt11 .x-ep-note { font-size:clamp(18px,1.8vw,22px); margin:24px 0 0; max-width:36em; }
+  .alt11 .x-ep-err { margin:10px 0 0; font-size:16px; font-weight:600; }
+  .alt11 .x-ep-thanks { margin:0; font-weight:700; letter-spacing:-.03em; line-height:1.05; outline:none; }
+  .alt11 .x-ep-hero { margin-top:clamp(40px,6vw,72px); max-width:760px; }
+  .alt11 .x-ep-hero label { font-size:15px; text-transform:uppercase; letter-spacing:.02em; }
+  .alt11 .x-ep-hero input, .alt11 .x-ep-hero button { font-size:clamp(18px,2vw,24px); }
+  .alt11 .x-ep-hero .x-ep-thanks { font-size:clamp(24px,3vw,36px); }
+  .alt11 .x-ep-band label { font-size:clamp(36px,6vw,88px); letter-spacing:-.045em; margin-bottom:clamp(20px,3vw,36px); }
+  .alt11 .x-ep-band input, .alt11 .x-ep-band button { font-size:clamp(20px,3vw,44px); border-width:3px; }
+  .alt11 .x-ep-band button { margin-left:-3px; }
+  .alt11 .x-ep-band .x-ep-thanks { font-size:clamp(36px,6vw,88px); letter-spacing:-.045em; }
+  @media (max-width:520px) { .alt11 .x-ep-band .x-ep-row { flex-direction:column; } .alt11 .x-ep-band button { margin:-3px 0 0; } }
+</style>

@@ -1,0 +1,194 @@
+---
+import Layout from './_components/Layout.astro';
+import Install from './_components/Install.astro';
+import Bump from './_components/Bump';
+---
+<Layout title="intentional: versions, decided when the change is made" description="intentional computes the next version of everything your repository releases, writes it into your manifests and changelogs, and records the release as Git tags." product="cli">
+  <main>
+    <div class="x-wrap x-hero">
+      <img src="/brand/logo.svg" alt="intentional" class="x-logo" width="160" height="224" />
+      <h1>Versions, decided when the change is made.</h1>
+      <p class="x-def"><code class="x-mono">intentional</code> is a command line tool that computes the next version of everything your repository releases, writes it into your manifests and changelogs, and records the release as Git tags.</p>
+      <section aria-labelledby="install" class="c-install">
+        <h2 id="install" class="c-label">Install the CLI</h2>
+        <Install id="hero" />
+      </section>
+      <figure class="c-demo">
+        <img src="/brand/demo.gif" alt="Terminal recording: intentional add declares a change, then intentional status shows the next version." width="1280" height="800" />
+      </figure>
+    </div>
+
+    <section class="c-run" aria-labelledby="run">
+      <div class="x-wrap">
+        <div class="c-intro">
+          <h2 id="run" class="x-say">One decision. Every manifest answers.</h2>
+          <p class="x-plain">Below is a repository with three release units across eight ecosystems. Say what a change means, and for which units. Everything under the control is what the four commands produce from that one decision.</p>
+        </div>
+        <Bump client:load />
+        <p class="c-after">It needs only Git: one native executable, no service, no credentials. Your CI runs <code>intentional check</code> to fail on a release problem before it ships, and your coding agent runs <code>intentional skill</code> for a workflow guide that matches the installed version.</p>
+      </div>
+    </section>
+
+    <section class="x-inv c-band" aria-labelledby="start">
+      <div class="x-wrap">
+        <h2 id="start" class="c-start">Install it, then run <code>intentional&nbsp;init</code>.</h2>
+        <p class="c-start-p">It finds the manifests in your repository and proposes release units, with the evidence for each, for you to confirm. Prebuilt for Linux, macOS and Windows; anywhere else, build it with Cargo.</p>
+        <Install id="band" label="Install method, again" />
+        <p class="c-links"><a href="/5/docs/">Get started in the docs</a><a href="https://github.com/wyrd-company/intentional">Source on GitHub</a></p>
+      </div>
+    </section>
+
+    <section class="c-next" aria-labelledby="next">
+      <div class="x-wrap">
+        <h2 id="next" class="c-next-h"><a href="/11/release/">Take each version further: <span class="c-next-u">Intentional Release</span> <span class="x-badge">Early preview</span> <span aria-hidden="true">→</span></a></h2>
+        <p class="x-plain">From one tag to every registry and environment you release to, with as much accountability as you choose.</p>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style is:global>
+  .alt11 .c-install { margin-top:clamp(48px,7vw,96px); }
+  .alt11 .c-label { font-size:15px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; margin:0 0 16px; }
+  .alt11 .c-demo { margin:clamp(40px,6vw,80px) 0 0; border:2px solid #000; }
+  .alt11 .c-demo img { display:block; width:100%; height:auto; }
+
+  .alt11 .c-run { margin-top:clamp(72px,10vw,160px); }
+  .alt11 .c-intro { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:24px 48px; align-items:end; margin-bottom:clamp(28px,4vw,56px); }
+  .alt11 .c-intro .x-plain { margin:0; }
+  .alt11 .c-after { font-size:clamp(20px,2.2vw,30px); line-height:1.3; letter-spacing:-.015em; max-width:34em; margin:clamp(32px,5vw,64px) 0 0; }
+  .alt11 .c-after code { font-size:.82em; }
+
+  .alt11 .c-band { margin-top:clamp(72px,10vw,160px); padding:clamp(48px,8vw,120px) 0; }
+  .alt11 .c-start { font-size:clamp(36px,6.4vw,96px); line-height:.98; letter-spacing:-.045em; font-weight:700; margin:0; max-width:14ch; }
+  .alt11 .c-start code { font-size:.82em; letter-spacing:-.06em; }
+  .alt11 .c-start-p { font-size:clamp(18px,1.8vw,24px); max-width:36em; margin:clamp(20px,3vw,32px) 0 clamp(32px,4vw,48px); }
+  .alt11 .c-links { display:flex; flex-wrap:wrap; gap:12px 40px; margin:clamp(28px,4vw,40px) 0 0; font-size:clamp(18px,1.8vw,22px); font-weight:600; }
+
+  .alt11 .c-next { padding:clamp(56px,8vw,120px) 0; }
+  .alt11 .c-next-h { font-size:clamp(28px,4vw,56px); line-height:1.05; letter-spacing:-.035em; font-weight:700; margin:0; max-width:24ch; }
+  .alt11 .c-next-h a { text-decoration:none; }
+  .alt11 .c-next-h a:hover .c-next-u { text-decoration:underline; text-decoration-thickness:.07em; }
+  .alt11 .c-next-h .x-badge { font-size:14px; transform:translateY(-.25em); }
+
+  /* The instrument. */
+  .alt11 .b-frame { border:3px solid #000; }
+  .alt11 .b-frame fieldset { border:0; margin:0; padding:0; min-width:0; }
+  .alt11 .b-frame legend { padding:0; font-size:14px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
+  .alt11 .b-ctl { position:sticky; top:0; z-index:5; background:#fff; display:grid; grid-template-columns:minmax(0,3fr) minmax(0,1fr); border-bottom:3px solid #000; }
+  .alt11 .b-levels { order:1; padding:14px 0 0; }
+  .alt11 .b-levels legend { margin-left:20px; float:left; width:100%; margin-bottom:12px; }
+  .alt11 .b-units { order:2; border-left:3px solid #000 !important; padding:14px 20px 16px !important; }
+  .alt11 .b-units legend { float:left; width:100%; margin-bottom:12px; }
+  .alt11 .b-opts { clear:both; display:grid; grid-template-columns:repeat(3,1fr); border-top:3px solid #000; }
+  .alt11 .b-opt { position:relative; display:flex; flex-direction:column; justify-content:flex-end; padding:10px 20px 14px; cursor:pointer; border-right:3px solid #000; }
+  .alt11 .b-opt:last-child { border-right:0; }
+  .alt11 .b-opt input, .alt11 .b-chip input { position:absolute; opacity:0; width:1px; height:1px; }
+  .alt11 .b-word { font-size:clamp(30px,4.6vw,72px); font-weight:700; letter-spacing:-.045em; line-height:1; }
+  .alt11 .b-to { font-family:'JetBrains Mono',monospace; font-size:clamp(12px,1.1vw,16px); margin-top:8px; }
+  .alt11 .b-from { text-decoration:line-through; }
+  .alt11 .b-opt:hover .b-word { text-decoration:underline; text-decoration-thickness:.06em; text-underline-offset:.12em; }
+  .alt11 .b-opt.is-on { background:#000; color:#fff; }
+  .alt11 .b-opt.is-on:hover .b-word { text-decoration:none; }
+  .alt11 .b-opt:has(input:focus-visible) { outline:3px solid currentColor; outline-offset:-9px; }
+  .alt11 .b-units-row { clear:both; display:flex; flex-direction:column; gap:6px; }
+  .alt11 .b-chip { position:relative; display:flex; align-items:center; gap:10px; cursor:pointer; font-size:15px; padding:2px 4px; }
+  .alt11 .b-chip code { font-weight:500; }
+  .alt11 .b-box { width:18px; height:18px; border:2px solid #000; flex-shrink:0; display:grid; place-items:center; }
+  .alt11 .b-chip.is-on .b-box { background:#000; }
+  .alt11 .b-chip.is-on .b-box::after { content:''; width:6px; height:10px; border:solid #fff; border-width:0 2px 2px 0; transform:translateY(-1px) rotate(45deg); }
+  .alt11 .b-chip:has(input:focus-visible) { outline:3px solid #000; outline-offset:1px; }
+  .alt11 .b-chip:hover code { text-decoration:underline; }
+
+  .alt11 .b-pair { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); border-bottom:3px solid #000; }
+  .alt11 .b-cell { padding:20px 24px 24px; min-width:0; }
+  .alt11 .b-cell + .b-cell { border-left:3px solid #000; }
+  .alt11 .b-h { margin:0 0 18px; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; font-size:16px; font-weight:500; }
+  .alt11 .b-h > code { font-size:clamp(18px,1.6vw,22px); font-weight:700; background:#000; color:#fff; padding:2px 10px; }
+  .alt11 .b-note { font-size:16px; margin:18px 0 0; max-width:36em; }
+  .alt11 .b-note code { font-size:.9em; }
+  .alt11 .b-intent { margin:0; font-size:clamp(17px,1.7vw,24px); line-height:1.45; overflow-x:auto; }
+  .alt11 .b-intent mark { background:#000; color:#fff; padding:0 .2em; }
+  .alt11 .b-status { width:100%; border-collapse:collapse; font-size:16px; }
+  .alt11 .b-status th, .alt11 .b-status td { text-align:left; padding:9px 12px 9px 0; border-bottom:2px solid #000; vertical-align:baseline; }
+  .alt11 .b-status thead th { font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.02em; padding-top:0; }
+  .alt11 .b-status tbody th code { font-weight:700; white-space:nowrap; }
+  .alt11 .b-status code { font-size:15px; }
+  .alt11 .b-status .b-hl { background:#000; color:#fff; padding:1px 6px; font-weight:700; }
+  .alt11 .b-status tr.is-off { color:#555; }
+
+  .alt11 .b-apply { padding:20px 0 0; }
+  .alt11 .b-apply .b-h { padding:0 24px; }
+  .alt11 .b-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:3px solid #000; }
+  .alt11 .b-m { display:flex; flex-direction:column; min-width:0; border-right:3px solid #000; border-bottom:3px solid #000; }
+  .alt11 .b-m:nth-child(4n) { border-right:0; }
+  .alt11 .b-m:nth-child(n+5) { border-bottom:0; }
+  .alt11 .b-m-head { padding:12px 16px 10px; border-bottom:2px solid #000; display:flex; flex-direction:column; gap:2px; }
+  .alt11 .b-m-eco { font-weight:700; font-size:20px; letter-spacing:-.02em; line-height:1.1; }
+  .alt11 .b-m-file { font-size:12px; overflow-wrap:anywhere; }
+  .alt11 .b-m-body { flex:1; margin:0; padding:14px 16px; font-size:12.5px; line-height:1.6; overflow-x:auto; }
+  .alt11 .b-ln { display:block; white-space:pre; }
+  .alt11 .b-ln-v { font-weight:700; }
+  .alt11 .b-ver { display:inline-block; }
+  .alt11 .b-ver.is-new { background:#000; color:#fff; padding:0 1px; }
+  .alt11 .b-m-go { display:flex; flex-direction:column; align-items:flex-start; gap:10px; font-family:'Instrument Sans',sans-serif; }
+  .alt11 .b-m-go p { margin:0; font-size:15px; line-height:1.4; }
+  .alt11 .b-go-tag { font-size:clamp(28px,2.6vw,40px); font-weight:700; letter-spacing:-.03em; line-height:1.1; }
+  .alt11 .b-go-tag.is-new { margin:0; padding:2px 10px; }
+  .alt11 .b-go-v2 { font-size:14px !important; }
+  .alt11 .b-m-foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; padding:8px 16px; border-top:2px solid #000; font-size:13px; }
+  .alt11 .b-m-foot b { font-family:'JetBrains Mono',monospace; }
+  .alt11 .b-m-foot s { font-family:'JetBrains Mono',monospace; }
+  .alt11 .b-m.is-off { color:#555; }
+  .alt11 .b-m.is-off .b-m-head, .alt11 .b-m.is-off .b-m-foot { border-color:#555; border-style:dashed; }
+
+  .alt11 .b-logcell { border-top:3px solid #000; }
+  .alt11 .b-logs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px 24px; }
+  .alt11 .b-log { margin:0; font-size:15px; line-height:1.5; border-left:3px solid #000; padding:2px 0 2px 14px; white-space:pre-wrap; }
+  .alt11 .b-log-unit { font-family:'Instrument Sans',sans-serif; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.02em; }
+  .alt11 .b-tagcell { border-top:3px solid #000; background:#000; color:#fff; padding-bottom:28px; }
+  .alt11 .b-tagcell .b-h > code { background:#fff; color:#000; }
+  .alt11 .b-tags { list-style:none; margin:8px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:4px clamp(24px,3vw,48px); }
+  .alt11 .b-tags code { font-size:clamp(26px,4vw,60px); font-weight:700; letter-spacing:-.045em; line-height:1.1; overflow-wrap:anywhere; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .alt11 .b-ver.is-new, .alt11 .b-tags li, .alt11 .b-log, .alt11 .b-hl { animation:b-flash .5s steps(2,end) 1; }
+    .alt11 .b-tagcell .b-tags li { animation-name:b-flash-inv; }
+    @keyframes b-flash { 0% { background:#fff; color:#000; } 100% { } }
+    @keyframes b-flash-inv { 0% { background:#fff; color:#000; } 100% { } }
+  }
+
+  @media (max-width:1100px) {
+    .alt11 .b-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .alt11 .b-m:nth-child(4n) { border-right:3px solid #000; }
+    .alt11 .b-m:nth-child(2n) { border-right:0; }
+    .alt11 .b-m:nth-child(n+5) { border-bottom:3px solid #000; }
+    .alt11 .b-m:nth-child(n+7) { border-bottom:0; }
+    .alt11 .b-pair { grid-template-columns:minmax(0,1fr); }
+    .alt11 .b-cell + .b-cell { border-left:0; border-top:3px solid #000; }
+    .alt11 .c-intro { grid-template-columns:minmax(0,1fr); }
+  }
+  @media (max-width:700px) {
+    .alt11 .b-ctl { grid-template-columns:minmax(0,1fr); top:-58px; }
+    .alt11 .b-units { order:0; border-left:0 !important; border-bottom:3px solid #000 !important; padding:10px 14px !important; height:58px; }
+    .alt11 .b-units legend { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+    .alt11 .b-units-row { flex-direction:row; flex-wrap:nowrap; justify-content:space-between; gap:4px 8px; overflow-x:auto; padding:4px 2px; }
+    .alt11 .b-chip { font-size:11.5px; gap:5px; white-space:nowrap; padding:2px 0; }
+    .alt11 .b-box { width:14px; height:14px; }
+    .alt11 .b-chip.is-on .b-box::after { width:4px; height:8px; }
+    .alt11 .b-levels { padding-top:10px; }
+    .alt11 .b-levels legend { margin-left:14px; margin-bottom:8px; font-size:13px; }
+    .alt11 .b-opt { padding:8px 10px 10px; }
+    .alt11 .b-word { font-size:28px; }
+    .alt11 .b-to { font-size:11px; margin-top:4px; }
+    .alt11 .b-cell { padding:16px; }
+    .alt11 .b-apply .b-h { padding:0 16px; }
+    .alt11 .b-grid { grid-template-columns:minmax(0,1fr); }
+    .alt11 .b-m, .alt11 .b-m:nth-child(n) { border-right:0; border-bottom:3px solid #000; }
+    .alt11 .b-m:last-child { border-bottom:0; }
+    .alt11 .b-status th, .alt11 .b-status td { padding-right:8px; font-size:14px; }
+    .alt11 .b-status td:last-child { font-size:13px; }
+    .alt11 .b-status code { font-size:13px; }
+    .alt11 .b-logs { grid-template-columns:minmax(0,1fr); }
+  }
+</style>
