@@ -59,3 +59,19 @@ Each alternative takes a different position on structure, on how the product pag
 - **CLI vs Release:** the landing doesn't mention Intentional Release. The docs contents page lists "Release processes" with the note "Intentional Release: not open yet" (Q02: omit from the product page).
 - **Round 2 Release:** The one-pager now carries two products in the same spare style: the CLI block (install tabs, demo, facts), then an equally spare Intentional Release block (one sentence, the ladder as four words, early preview form). The contents page lists Release's docs as their own group.
 - **Visual:** Swiss: black on white (or white on black), very large type (e.g. a neo-grotesk like Inter Display or "Instrument Sans"), strict grid, no decoration, the logo doing the work.
+
+# Round 3
+
+All three open with alternative 8's stark first screen and carry alternative 5's content, on two landing pages each (`/n/` CLI, `/n/release/` Release). They differ in how the page continues below the hero.
+
+## 9. Statement and artifact
+- **Below the hero:** the page keeps hero-scale type all the way down, alternating one large statement with one large, real artifact. The artifact is the thing itself at full width: the manifest file set big in mono, black on white, the version line the only thing that moves. The ecosystem picker is a row of ecosystem names set as large type (not small tabs); choosing one swaps the file. Release units appear as the actual configuration and resulting tags, not cards. On the Release page: the tag set huge, then the five destinations as a large typographic list where choosing one draws its route; the ladder as four statements that each say what the level adds, in the same scale.
+- **Rhythm:** big statement, big artifact, repeat. Generous but never empty; no small print floating alone.
+
+## 10. The page is the run
+- **Below the hero:** the scroll is a release in progress. On the CLI page the reader scrolls through `intentional add`, `status`, `apply` and `tag` as one continuous session: at `apply` a wall of all eight manifests updates its version lines together, the rest of each file unchanged; at `tag` the tags appear. Use CSS scroll-driven animation or a small IntersectionObserver script, and respect `prefers-reduced-motion` (show the end state). On the Release page the scroll carries one tag through build once, stage and test, approve, and publish to each destination, with a failed step held and retried to show recovery; the ladder is shown as which of those steps each level adds.
+- **Signal colour:** black and white plus one signal colour used only for what changed (the version lines, the current step).
+
+## 11. One control
+- **Below the hero:** each page is driven by a single, obvious control and shows the whole system answering it. CLI page: choose patch, minor or major (and optionally which release unit), and all eight manifests, shown together at once in a tight, stark grid, rewrite their version lines, the changelog entry appears, and the tags that `tag` would create are listed. Release page: choose a ladder level (Versioned, Tracked, Proven, Gated), and the release path drawn below gains or loses its steps (tracking, the provenance record, the approval gate) between the one tag and the five destinations.
+- **Rhythm:** the control and its result are the centre of the page; short plain text around them explains what you are seeing. Install and the form sit directly after, in the same stark language.
