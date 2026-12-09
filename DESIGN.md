@@ -24,4 +24,4 @@ The visual language of intentional.foo. It came out of six rounds of design alte
 - `src/components/site/`: the product pages' frame (`Layout.astro`, with the shared styles), the hero, the file picker and its manifests (`data.ts`), and the early preview form.
 - `src/components/docs/`: the docs frame, sidebar, section list and their early preview form.
 - `src/docs/`: the docs pages' Markdown and the docs navigation.
-- The class names still carry the `alt15`, `a15-` and `d15-` prefixes from the alternative they came from.
+- Class names: the product pages scope their styles under `.site` and prefix classes `s-`; the docs scope under `.docs` and prefix `d-`. Data attributes follow the same prefixes (`data-s-…`, `data-d-…`).

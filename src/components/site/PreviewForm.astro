@@ -6,25 +6,25 @@ interface Props { id: string }
 const { id } = Astro.props;
 const confirmed = new URL('/waitlist-confirmed/', Astro.site).href;
 ---
-<div class="a15-ep" data-a15-ep>
-  <form data-a15-ep-form action="https://api.staticforms.dev/submit" method="POST" novalidate>
+<div class="s-ep" data-s-ep>
+  <form data-s-ep-form action="https://api.staticforms.dev/submit" method="POST" novalidate>
     <input type="hidden" name="apiKey" value="sf_3ha45db65ai25lcglfme20fj" />
     <input type="hidden" name="redirectTo" value={confirmed} />
     <input type="hidden" name="subject" value="Intentional Release early preview" />
     <input type="text" name="honeypot" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" />
     <label for={`${id}-email`}>Email address</label>
-    <div class="a15-ep-row">
+    <div class="s-ep-row">
       <input id={`${id}-email`} name="email" type="email" required autocomplete="email" placeholder="you@example.com" aria-describedby={`${id}-err`} />
-      <button type="submit"><span class="a15-ep-dot" aria-hidden="true"></span>Join the early preview</button>
+      <button type="submit"><span class="s-ep-dot" aria-hidden="true"></span>Join the early preview</button>
     </div>
-    <p class="a15-ep-err" id={`${id}-err`} data-a15-ep-err aria-live="polite"></p>
+    <p class="s-ep-err" id={`${id}-err`} data-s-ep-err aria-live="polite"></p>
   </form>
 </div>
 <script>
-  document.querySelectorAll<HTMLElement>('[data-a15-ep]').forEach((box) => {
-    const form = box.querySelector<HTMLFormElement>('[data-a15-ep-form]')!;
+  document.querySelectorAll<HTMLElement>('[data-s-ep]').forEach((box) => {
+    const form = box.querySelector<HTMLFormElement>('[data-s-ep-form]')!;
     const input = form.querySelector<HTMLInputElement>('input[type=email]')!;
-    const err = box.querySelector<HTMLElement>('[data-a15-ep-err]')!;
+    const err = box.querySelector<HTMLElement>('[data-s-ep-err]')!;
     form.addEventListener('submit', (e) => {
       if (!input.checkValidity()) {
         e.preventDefault();
@@ -38,16 +38,16 @@ const confirmed = new URL('/waitlist-confirmed/', Astro.site).href;
   });
 </script>
 <style is:global>
-  .alt15 .a15-ep { max-width:1040px; }
-  .alt15 .a15-ep label { display:block; font-size:15px; font-weight:600; margin-bottom:10px; }
-  .alt15 .a15-ep-row { display:flex; flex-wrap:wrap; align-items:stretch; gap:0; }
-  .alt15 .a15-ep input { flex:1 1 16em; min-width:0; font:500 clamp(20px,2.3vw,34px)/1.2 'Instrument Sans',sans-serif; letter-spacing:-.01em; border:0; border-radius:0; padding:clamp(14px,1.5vw,22px) clamp(16px,1.6vw,24px); background:#000; color:#fff; caret-color:#fff; }
-  .alt15 .a15-ep input::placeholder { color:#b8b8b8; opacity:1; }
-  .alt15 .a15-ep input:focus-visible { outline:3px solid #000; outline-offset:4px; }
-  .alt15 .a15-ep button { display:inline-flex; align-items:center; gap:14px; font:700 clamp(19px,1.9vw,28px)/1.2 'Instrument Sans',sans-serif; letter-spacing:-.02em; background:#fff; color:#000; border:0; border-radius:0; padding:12px clamp(4px,1.4vw,24px) 12px clamp(16px,1.8vw,28px); cursor:pointer; text-decoration:underline; text-decoration-thickness:.08em; text-underline-offset:.2em; white-space:nowrap; }
-  .alt15 .a15-ep button:hover { text-decoration-thickness:.16em; }
-  .alt15 .a15-ep-dot { width:var(--nd); height:var(--nd); border-radius:50%; box-shadow:inset 0 0 0 calc(var(--sw) * .6) #000; flex-shrink:0; transition:background-color .2s; }
-  .alt15 .a15-ep button:hover .a15-ep-dot, .alt15 .a15-ep button:focus-visible .a15-ep-dot { background:#000; }
-  .alt15 .a15-ep-err { margin:10px 0 0; font-weight:600; min-height:1.5em; }
-  @media (max-width:640px) { .alt15 .a15-ep button { padding:16px 0 4px; } }
+  .site .s-ep { max-width:1040px; }
+  .site .s-ep label { display:block; font-size:15px; font-weight:600; margin-bottom:10px; }
+  .site .s-ep-row { display:flex; flex-wrap:wrap; align-items:stretch; gap:0; }
+  .site .s-ep input { flex:1 1 16em; min-width:0; font:500 clamp(20px,2.3vw,34px)/1.2 'Instrument Sans',sans-serif; letter-spacing:-.01em; border:0; border-radius:0; padding:clamp(14px,1.5vw,22px) clamp(16px,1.6vw,24px); background:#000; color:#fff; caret-color:#fff; }
+  .site .s-ep input::placeholder { color:#b8b8b8; opacity:1; }
+  .site .s-ep input:focus-visible { outline:3px solid #000; outline-offset:4px; }
+  .site .s-ep button { display:inline-flex; align-items:center; gap:14px; font:700 clamp(19px,1.9vw,28px)/1.2 'Instrument Sans',sans-serif; letter-spacing:-.02em; background:#fff; color:#000; border:0; border-radius:0; padding:12px clamp(4px,1.4vw,24px) 12px clamp(16px,1.8vw,28px); cursor:pointer; text-decoration:underline; text-decoration-thickness:.08em; text-underline-offset:.2em; white-space:nowrap; }
+  .site .s-ep button:hover { text-decoration-thickness:.16em; }
+  .site .s-ep-dot { width:var(--nd); height:var(--nd); border-radius:50%; box-shadow:inset 0 0 0 calc(var(--sw) * .6) #000; flex-shrink:0; transition:background-color .2s; }
+  .site .s-ep button:hover .s-ep-dot, .site .s-ep button:focus-visible .s-ep-dot { background:#000; }
+  .site .s-ep-err { margin:10px 0 0; font-weight:600; min-height:1.5em; }
+  @media (max-width:640px) { .site .s-ep button { padding:16px 0 4px; } }
 </style>

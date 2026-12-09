@@ -33,144 +33,144 @@ const questions = [
 ---
 <Layout title="Intentional Release: stop writing release glue for every repository" product="release" description="Intentional Release follows each tagged version until the build that staging tested is available everywhere your users get it, with the approval and record you choose. It holds, visibly, when a step fails. Early preview.">
   <Hero>
-    <p class="a15-product">Intentional Release <span class="a15-label">Early preview</span></p>
-    <h1><span class="a15-node" data-reach aria-hidden="true"></span>Stop writing release glue for every repository.</h1>
-    <p class="a15-lede">Every repository rewrites the same waiting, checking, approving and retrying between release steps. Intentional Release does that work, from the tag to everywhere your users get it.</p>
-    <div class="a15-hero-form"><PreviewForm id="a15-ep-hero" /></div>
-    <p class="a15-herolinks"><a href="/docs/release/">Read how to adopt a repository</a><a href="/">Start today with the intentional CLI</a></p>
+    <p class="s-product">Intentional Release <span class="s-label">Early preview</span></p>
+    <h1><span class="s-node" data-reach aria-hidden="true"></span>Stop writing release glue for every repository.</h1>
+    <p class="s-lede">Every repository rewrites the same waiting, checking, approving and retrying between release steps. Intentional Release does that work, from the tag to everywhere your users get it.</p>
+    <div class="s-hero-form"><PreviewForm id="s-ep-hero" /></div>
+    <p class="s-herolinks"><a href="/docs/release/">Read how to adopt a repository</a><a href="/">Start today with the intentional CLI</a></p>
   </Hero>
 
-  <section class="a15-sec" aria-labelledby="a15-run-h">
-    <h2 id="a15-run-h"><span class="a15-node" data-reach aria-hidden="true"></span>See every step. Recover without starting over.</h2>
-    <p class="a15-body">This repository chose the Gated level, so production waits for a person. Approve it to send the build on.</p>
+  <section class="s-sec" aria-labelledby="s-run-h">
+    <h2 id="s-run-h"><span class="s-node" data-reach aria-hidden="true"></span>See every step. Recover without starting over.</h2>
+    <p class="s-body">This repository chose the Gated level, so production waits for a person. Approve it to send the build on.</p>
 
-    <div class="a15-route" data-a15-route data-approved="yes">
-      <p class="a15-sr" aria-live="polite" data-a15-live></p>
+    <div class="s-route" data-s-route data-approved="yes">
+      <p class="s-sr" aria-live="polite" data-s-live></p>
 
-      <div class="a15-r a15-r-tag">
-        <span class="a15-rn a15-node" aria-hidden="true"></span>
-        <h3><span class="a15-sr">The tag </span><code>{TAG}</code></h3>
+      <div class="s-r s-r-tag">
+        <span class="s-rn s-node" aria-hidden="true"></span>
+        <h3><span class="s-sr">The tag </span><code>{TAG}</code></h3>
         <p>Created by <code>intentional tag</code>. From here the service does the waiting and handing off between steps, and records each one against this tag.</p>
       </div>
 
-      <div class="a15-r" data-row="build" data-st="done">
-        <span class="a15-rn a15-node" aria-hidden="true"></span>
+      <div class="s-r" data-row="build" data-st="done">
+        <span class="s-rn s-node" aria-hidden="true"></span>
         <h3>Your workflows build it, once.</h3>
         <p>Building, signing and uploading stay yours. Every later step uses this build.</p>
       </div>
 
-      <div class="a15-r" data-row="stage" data-st="done">
-        <span class="a15-rn a15-node" aria-hidden="true"></span>
+      <div class="s-r" data-row="stage" data-st="done">
+        <span class="s-rn s-node" aria-hidden="true"></span>
         <h3>Staging tests the build your users will get.</h3>
         <p>Each package is tested before anyone can install it. A build that fails here goes no further.</p>
       </div>
 
-      <div class="a15-r a15-r-gate" data-row="approve" data-st="done">
-        <span class="a15-diag" aria-hidden="true"></span>
-        {LANES.map((k) => <span class="a15-lane is-stub" style={`--k:${k}`} aria-hidden="true"></span>)}
-        <span class="a15-rn a15-node" aria-hidden="true"></span>
+      <div class="s-r s-r-gate" data-row="approve" data-st="done">
+        <span class="s-diag" aria-hidden="true"></span>
+        {LANES.map((k) => <span class="s-lane is-stub" style={`--k:${k}`} aria-hidden="true"></span>)}
+        <span class="s-rn s-node" aria-hidden="true"></span>
         <h3>Someone you trust vouches for it.</h3>
         <p>They approve this staged build with one press in GitHub. That is the build that ships.</p>
-        <p class="a15-r-state" data-state>Approved</p>
-        <div class="a15-act" data-a15-act hidden>
-          <button type="button" class="a15-btn is-call" data-a15-approve>Approve production</button>
+        <p class="s-r-state" data-state>Approved</p>
+        <div class="s-act" data-s-act hidden>
+          <button type="button" class="s-btn is-call" data-s-approve>Approve production</button>
         </div>
       </div>
 
       {dests.map((d, i) => (
-        <div class="a15-r a15-r-dest" data-row={d.id} data-st="done" style={`--k:${i}`}>
-          {LANES.map((k) => <span class="a15-lane" style={`--k:${k}`} aria-hidden="true"></span>)}
-          <span class="a15-rn a15-node" aria-hidden="true"></span>
+        <div class="s-r s-r-dest" data-row={d.id} data-st="done" style={`--k:${i}`}>
+          {LANES.map((k) => <span class="s-lane" style={`--k:${k}`} aria-hidden="true"></span>)}
+          <span class="s-rn s-node" aria-hidden="true"></span>
           <h3>{d.name}</h3>
           <p>{d.text}</p>
-          <p class="a15-r-state" data-state data-done={d.done}>{d.done}</p>
-          {d.fails && <p class="a15-static">A failed step does not leave you working out what already shipped. The release holds here, in view. Re-run this step alone; the destinations that succeeded are not redone.</p>}
+          <p class="s-r-state" data-state data-done={d.done}>{d.done}</p>
+          {d.fails && <p class="s-static">A failed step does not leave you working out what already shipped. The release holds here, in view. Re-run this step alone; the destinations that succeeded are not redone.</p>}
           {d.fails && (
-            <div class="a15-act" data-a15-retrybox hidden>
-              <p class="a15-act-say">crates.io failed. The release holds here until you re-run it.</p>
-              <button type="button" class="a15-btn" data-a15-retry>Re-run this step</button>
+            <div class="s-act" data-s-retrybox hidden>
+              <p class="s-act-say">crates.io failed. The release holds here until you re-run it.</p>
+              <button type="button" class="s-btn" data-s-retry>Re-run this step</button>
             </div>
           )}
         </div>
       ))}
 
-      <div class="a15-r a15-r-done" data-row="done" data-st="done">
-        {LANES.map((k) => <span class="a15-lane is-stub" style={`--k:${k}`} aria-hidden="true"></span>)}
-        <span class="a15-diag" aria-hidden="true"></span>
-        <span class="a15-rn a15-node" aria-hidden="true"></span>
+      <div class="s-r s-r-done" data-row="done" data-st="done">
+        {LANES.map((k) => <span class="s-lane is-stub" style={`--k:${k}`} aria-hidden="true"></span>)}
+        <span class="s-diag" aria-hidden="true"></span>
+        <span class="s-rn s-node" aria-hidden="true"></span>
         <h3>What you tested is what everyone has.</h3>
         <p>Every registry, package index and environment the repository releases to has the build that staging tested. None was skipped without you knowing.</p>
-        <div class="a15-act" data-a15-againbox hidden>
-          <button type="button" class="a15-btn is-quiet" data-a15-again>Run it again</button>
+        <div class="s-act" data-s-againbox hidden>
+          <button type="button" class="s-btn is-quiet" data-s-again>Run it again</button>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="a15-sec" aria-labelledby="a15-gh-h">
-    <h2 id="a15-gh-h"><span class="a15-node" data-reach aria-hidden="true"></span>Know what you're approving.</h2>
-    <p class="a15-lede">The release check on the commit shows each step and gate, with links to its runs, so approving does not start with digging through workflows.</p>
-    <p class="a15-body">One press approves the staged build that ships, not a rebuild. Gates work for private repositories on any GitHub plan, and can use GitHub's own environment reviewers where your plan has them.</p>
+  <section class="s-sec" aria-labelledby="s-gh-h">
+    <h2 id="s-gh-h"><span class="s-node" data-reach aria-hidden="true"></span>Know what you're approving.</h2>
+    <p class="s-lede">The release check on the commit shows each step and gate, with links to its runs, so approving does not start with digging through workflows.</p>
+    <p class="s-body">One press approves the staged build that ships, not a rebuild. Gates work for private repositories on any GitHub plan, and can use GitHub's own environment reviewers where your plan has them.</p>
   </section>
 
-  <section class="a15-sec" aria-labelledby="a15-adopt-h">
-    <h2 id="a15-adopt-h"><span class="a15-node" data-reach aria-hidden="true"></span>Answer questions. Get exactly the workflows you need.</h2>
-    <p class="a15-body">Each repository gets the workflows its own answers call for, so they differ where your repositories differ and work the same way everywhere else. Each versions with <code>intentional</code> first, and Release reads the release model the CLI writes.</p>
+  <section class="s-sec" aria-labelledby="s-adopt-h">
+    <h2 id="s-adopt-h"><span class="s-node" data-reach aria-hidden="true"></span>Answer questions. Get exactly the workflows you need.</h2>
+    <p class="s-body">Each repository gets the workflows its own answers call for, so they differ where your repositories differ and work the same way everywhere else. Each versions with <code>intentional</code> first, and Release reads the release model the CLI writes.</p>
 
-    <div class="a15-step">
-      <h3><span class="a15-node" data-reach aria-hidden="true"></span>Run the interview.</h3>
-      <code class="a15-adopt-cmd"><span aria-hidden="true">$ </span>toha apply gh:wyrd-company/intentional-release#templates/release-chain .</code>
-      <p class="a15-body">You get a chain of small workflows, one for each step, that you can follow, change and re-run alone, and a list of the setup your answers call for. Among other things, it asks:</p>
-      <ol class="a15-qs">
+    <div class="s-step">
+      <h3><span class="s-node" data-reach aria-hidden="true"></span>Run the interview.</h3>
+      <code class="s-adopt-cmd"><span aria-hidden="true">$ </span>toha apply gh:wyrd-company/intentional-release#templates/release-chain .</code>
+      <p class="s-body">You get a chain of small workflows, one for each step, that you can follow, change and re-run alone, and a list of the setup your answers call for. Among other things, it asks:</p>
+      <ol class="s-qs">
         {questions.map((q) => <li>{q}</li>)}
       </ol>
     </div>
 
-    <div class="a15-step">
-      <h3 id="a15-lv-h"><span class="a15-node" data-reach aria-hidden="true"></span>Choose how much accountability.</h3>
-      <p class="a15-body">Riskier releases get more ceremony. Your answers suggest a level, each level adds to the one before it, and you can choose any.</p>
-      <fieldset class="a15-ladder">
-        <legend class="a15-sr">Accountability level for this repository</legend>
+    <div class="s-step">
+      <h3 id="s-lv-h"><span class="s-node" data-reach aria-hidden="true"></span>Choose how much accountability.</h3>
+      <p class="s-body">Riskier releases get more ceremony. Your answers suggest a level, each level adds to the one before it, and you can choose any.</p>
+      <fieldset class="s-ladder">
+        <legend class="s-sr">Accountability level for this repository</legend>
         {levels.map((l) => (
-          <label class="a15-lv" data-l={l.n}>
-            <input type="radio" name="a15-level" value={l.id} checked={l.id === 'versioned'} />
-            <span class="a15-lv-name"><span class="a15-node" aria-hidden="true"></span>{l.name}</span>
-            <span class="a15-lv-text">{l.n > 1 && <b>Adds: </b>}{l.text}</span>
+          <label class="s-lv" data-l={l.n}>
+            <input type="radio" name="s-level" value={l.id} checked={l.id === 'versioned'} />
+            <span class="s-lv-name"><span class="s-node" aria-hidden="true"></span>{l.name}</span>
+            <span class="s-lv-text">{l.n > 1 && <b>Adds: </b>}{l.text}</span>
           </label>
         ))}
       </fieldset>
     </div>
 
-    <div class="a15-step">
-      <h3><span class="a15-node" data-reach aria-hidden="true"></span>Commit the workflows and install the GitHub App.</h3>
-      <p class="a15-body">Installing the Intentional Release GitHub App registers the repository. The next release tag you push starts its first release.</p>
-      <p class="a15-body">At the Proven and Gated levels, you choose who makes release commits and tags: Intentional Release, or your own GitHub App, with its key kept where you keep it.</p>
+    <div class="s-step">
+      <h3><span class="s-node" data-reach aria-hidden="true"></span>Commit the workflows and install the GitHub App.</h3>
+      <p class="s-body">Installing the Intentional Release GitHub App registers the repository. The next release tag you push starts its first release.</p>
+      <p class="s-body">At the Proven and Gated levels, you choose who makes release commits and tags: Intentional Release, or your own GitHub App, with its key kept where you keep it.</p>
     </div>
   </section>
 
-  <section class="a15-sec is-end a15-join" aria-labelledby="a15-join-h">
-    <h2 id="a15-join-h"><span class="a15-node is-open" data-a15-join aria-hidden="true"></span>Join the early preview.</h2>
-    <p class="a15-lede">Leave your email, and we will tell you when your repositories can join the early preview.</p>
-    <div class="a15-join-form"><PreviewForm id="a15-ep-end" /></div>
-    <p class="a15-back"><a href="/">No need to wait: Release builds on <code>intentional</code>, the CLI that versions and tags. Install that today.</a></p>
+  <section class="s-sec is-end s-join" aria-labelledby="s-join-h">
+    <h2 id="s-join-h"><span class="s-node is-open" data-s-join aria-hidden="true"></span>Join the early preview.</h2>
+    <p class="s-lede">Leave your email, and we will tell you when your repositories can join the early preview.</p>
+    <div class="s-join-form"><PreviewForm id="s-ep-end" /></div>
+    <p class="s-back"><a href="/">No need to wait: Release builds on <code>intentional</code>, the CLI that versions and tags. Install that today.</a></p>
   </section>
 </Layout>
 <script>
   // Without this script the route is drawn finished. With it, the release
   // waits at the approval; approving draws the five lanes and publishes down
   // each in turn. crates.io fails once and holds until its step is re-run.
-  const route = document.querySelector<HTMLElement>('[data-a15-route]');
+  const route = document.querySelector<HTMLElement>('[data-s-route]');
   if (route) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const live = route.querySelector<HTMLElement>('[data-a15-live]')!;
+    const live = route.querySelector<HTMLElement>('[data-s-live]')!;
     const row = (id: string) => route.querySelector<HTMLElement>(`[data-row="${id}"]`)!;
     const order = ['gh', 'crates', 'npm', 'brew', 'action'];
-    const act = route.querySelector<HTMLElement>('[data-a15-act]')!;
-    const approve = route.querySelector<HTMLButtonElement>('[data-a15-approve]')!;
-    const retryBox = route.querySelector<HTMLElement>('[data-a15-retrybox]')!;
-    const retry = route.querySelector<HTMLButtonElement>('[data-a15-retry]')!;
-    const againBox = route.querySelector<HTMLElement>('[data-a15-againbox]')!;
-    const again = route.querySelector<HTMLButtonElement>('[data-a15-again]')!;
+    const act = route.querySelector<HTMLElement>('[data-s-act]')!;
+    const approve = route.querySelector<HTMLButtonElement>('[data-s-approve]')!;
+    const retryBox = route.querySelector<HTMLElement>('[data-s-retrybox]')!;
+    const retry = route.querySelector<HTMLButtonElement>('[data-s-retry]')!;
+    const againBox = route.querySelector<HTMLElement>('[data-s-againbox]')!;
+    const again = route.querySelector<HTMLButtonElement>('[data-s-again]')!;
     const step = reduce ? 120 : 900;
     let failed = false;
     let timer = 0;
@@ -239,97 +239,97 @@ const questions = [
   }
 </script>
 <style is:global>
-  .alt15 .a15-product { margin:clamp(28px,3.5vw,48px) 0 0; font-size:clamp(22px,2.4vw,34px); font-weight:700; letter-spacing:-.025em; display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; }
-  .alt15 .a15-product + h1 { margin-top:clamp(14px,2vw,28px); }
-  .alt15 .a15-hero-form { margin-top:clamp(40px,5vw,72px); }
-  .alt15 .a15-herolinks { display:flex; flex-wrap:wrap; gap:8px 28px; margin:14px 0 0; font-weight:600; }
-  .alt15 .a15-lede + .a15-lede, .alt15 .a15-lede + .a15-body { margin-top:.8em; }
+  .site .s-product { margin:clamp(28px,3.5vw,48px) 0 0; font-size:clamp(22px,2.4vw,34px); font-weight:700; letter-spacing:-.025em; display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; }
+  .site .s-product + h1 { margin-top:clamp(14px,2vw,28px); }
+  .site .s-hero-form { margin-top:clamp(40px,5vw,72px); }
+  .site .s-herolinks { display:flex; flex-wrap:wrap; gap:8px 28px; margin:14px 0 0; font-weight:600; }
+  .site .s-lede + .s-lede, .site .s-lede + .s-body { margin-top:.8em; }
 
   /* ---- The route ----
      Lane k's centre sits k lane-steps right of the page's line. --x0 is the
      line's offset from a row's left edge (rows start where content starts). */
-  .alt15 .a15-route { --ls:calc(var(--nd) + var(--sw) * 1.6); --x0:calc(var(--tx) - var(--cl)); margin-top:clamp(40px,5vw,72px); }
-  .alt15 .a15-r { --pt:clamp(30px,3.6vw,56px); --fs:clamp(24px,2.9vw,40px); --ny:calc(var(--pt) + var(--fs) * .5); position:relative; padding:var(--pt) 0 0 calc(var(--ls) * 4 + var(--sw) * 2); }
-  .alt15 .a15-r h3 { margin:0; font-size:var(--fs); line-height:1; letter-spacing:-.04em; font-weight:700; max-width:22ch; }
-  .alt15 .a15-r > p { margin:.55em 0 0; font-size:clamp(17px,1.5vw,21px); line-height:1.42; max-width:32em; }
-  .alt15 .a15-r code { font-size:.9em; }
-  .alt15 .a15-r .a15-rn { left:calc(var(--x0) + var(--k, 0) * var(--ls) - var(--nd) / 2); top:calc(var(--ny) - var(--nd) / 2); margin:0; }
-  .alt15 .a15-r-tag { --pt:0px; --fs:clamp(34px,6.4vw,92px); }
-  .alt15 .a15-r-tag h3 { letter-spacing:-.06em; max-width:none; overflow-wrap:anywhere; }
-  .alt15 .a15-r-tag h3 code { font-size:1em; }
+  .site .s-route { --ls:calc(var(--nd) + var(--sw) * 1.6); --x0:calc(var(--tx) - var(--cl)); margin-top:clamp(40px,5vw,72px); }
+  .site .s-r { --pt:clamp(30px,3.6vw,56px); --fs:clamp(24px,2.9vw,40px); --ny:calc(var(--pt) + var(--fs) * .5); position:relative; padding:var(--pt) 0 0 calc(var(--ls) * 4 + var(--sw) * 2); }
+  .site .s-r h3 { margin:0; font-size:var(--fs); line-height:1; letter-spacing:-.04em; font-weight:700; max-width:22ch; }
+  .site .s-r > p { margin:.55em 0 0; font-size:clamp(17px,1.5vw,21px); line-height:1.42; max-width:32em; }
+  .site .s-r code { font-size:.9em; }
+  .site .s-r .s-rn { left:calc(var(--x0) + var(--k, 0) * var(--ls) - var(--nd) / 2); top:calc(var(--ny) - var(--nd) / 2); margin:0; }
+  .site .s-r-tag { --pt:0px; --fs:clamp(34px,6.4vw,92px); }
+  .site .s-r-tag h3 { letter-spacing:-.06em; max-width:none; overflow-wrap:anywhere; }
+  .site .s-r-tag h3 code { font-size:1em; }
 
   /* Lanes 1 to 4. A dest row carries all four, top to bottom; the gate row
      drops them from its diagonal; the done row takes them back in. */
-  .alt15 .a15-lane { position:absolute; left:calc(var(--x0) + var(--k) * var(--ls) - var(--sw) / 2); width:var(--sw); top:-1px; bottom:-1px; background:var(--ink); clip-path:inset(0 0 0 0); }
-  .alt15 .a15-r-gate .a15-lane { top:calc(var(--ny) + var(--k) * var(--ls) * .66667); }
-  .alt15 .a15-r-done { --pt:max(var(--sw) * 3, calc(var(--ls) * 2.67 - var(--fs) * .5 + var(--sw))); }
-  .alt15 .a15-r-done .a15-lane { top:-1px; bottom:auto; height:calc(var(--ny) - var(--k) * var(--ls) * .66667 + var(--sw) * .5); }
-  .alt15 .a15-diag { position:absolute; left:calc(var(--x0) - var(--sw) / 2); top:calc(var(--ny) - var(--sw) / 2); width:calc(var(--ls) * 4 * 1.20185 + var(--sw)); height:var(--sw); border-radius:var(--sw); background:var(--ink); transform-origin:calc(var(--sw) / 2) 50%; transform:rotate(33.69deg); clip-path:inset(0 0 0 0); }
-  .alt15 .a15-r-done .a15-diag { transform:rotate(-33.69deg); }
-  .alt15 [data-approved=no] .a15-r-gate .a15-diag { clip-path:inset(0 100% 0 0); }
-  .alt15 [data-approved=no] .a15-r-done .a15-diag { clip-path:inset(0 100% 0 0); }
-  .alt15 [data-approved=no] .a15-lane { clip-path:inset(0 0 100% 0); }
+  .site .s-lane { position:absolute; left:calc(var(--x0) + var(--k) * var(--ls) - var(--sw) / 2); width:var(--sw); top:-1px; bottom:-1px; background:var(--ink); clip-path:inset(0 0 0 0); }
+  .site .s-r-gate .s-lane { top:calc(var(--ny) + var(--k) * var(--ls) * .66667); }
+  .site .s-r-done { --pt:max(var(--sw) * 3, calc(var(--ls) * 2.67 - var(--fs) * .5 + var(--sw))); }
+  .site .s-r-done .s-lane { top:-1px; bottom:auto; height:calc(var(--ny) - var(--k) * var(--ls) * .66667 + var(--sw) * .5); }
+  .site .s-diag { position:absolute; left:calc(var(--x0) - var(--sw) / 2); top:calc(var(--ny) - var(--sw) / 2); width:calc(var(--ls) * 4 * 1.20185 + var(--sw)); height:var(--sw); border-radius:var(--sw); background:var(--ink); transform-origin:calc(var(--sw) / 2) 50%; transform:rotate(33.69deg); clip-path:inset(0 0 0 0); }
+  .site .s-r-done .s-diag { transform:rotate(-33.69deg); }
+  .site [data-approved=no] .s-r-gate .s-diag { clip-path:inset(0 100% 0 0); }
+  .site [data-approved=no] .s-r-done .s-diag { clip-path:inset(0 100% 0 0); }
+  .site [data-approved=no] .s-lane { clip-path:inset(0 0 100% 0); }
   /* Before approval the branches do not exist, so neither do their nodes. */
-  .alt15 [data-approved=no] .a15-r-dest:not([data-row=gh]) .a15-rn { opacity:0; }
-  .alt15 [data-armed] .a15-r-dest .a15-rn { transition:opacity .3s .5s; }
+  .site [data-approved=no] .s-r-dest:not([data-row=gh]) .s-rn { opacity:0; }
+  .site [data-armed] .s-r-dest .s-rn { transition:opacity .3s .5s; }
   /* Transitions start only once the script has set the route waiting. */
-  .alt15 [data-armed] .a15-lane { transition:clip-path .55s cubic-bezier(.3,.7,.2,1); }
-  .alt15 [data-armed] .a15-diag { transition:clip-path .45s cubic-bezier(.3,.7,.2,1); }
-  .alt15 [data-armed][data-approved=yes] .a15-r-dest .a15-lane { transition-delay:.3s; }
+  .site [data-armed] .s-lane { transition:clip-path .55s cubic-bezier(.3,.7,.2,1); }
+  .site [data-armed] .s-diag { transition:clip-path .45s cubic-bezier(.3,.7,.2,1); }
+  .site [data-armed][data-approved=yes] .s-r-dest .s-lane { transition-delay:.3s; }
 
   /* Step states. The finished route (no script) is the default. */
-  .alt15 .a15-r-state { font:700 clamp(13px,1vw,15px)/1.4 'JetBrains Mono',monospace !important; text-transform:uppercase; letter-spacing:.03em; margin-top:.8em !important; }
-  .alt15 .a15-r-state:focus { outline:none; }
-  .alt15 .a15-static { font-weight:600; }
-  .alt15 [data-js=on] .a15-static { display:none; }
-  .alt15 .a15-r:is([data-st=waiting],[data-st=queued],[data-st=running],[data-st=failed]) .a15-rn::after { transform:scale(0); }
-  .alt15 .a15-r[data-st=queued] :is(h3, p) { color:#6b6b6b; }
-  .alt15 .a15-r:is([data-st=waiting],[data-st=failed]) .a15-r-state { display:inline-block; background:#000; color:#fff; padding:2px 8px; }
-  .alt15 .a15-r[data-st=failed] h3 { text-decoration:line-through; text-decoration-thickness:.07em; }
-  .alt15 .a15-r[data-st=running] .a15-rn { animation:a15-beat .9s ease-in-out infinite; }
-  @keyframes a15-beat { 50% { transform:scale(1.3); } }
-  .alt15 .a15-act { margin-top:clamp(16px,2vw,24px); }
-  .alt15 .a15-act-say { margin:0 0 14px; font-size:clamp(20px,2vw,28px); font-weight:700; letter-spacing:-.025em; line-height:1.15; max-width:20em; }
-  .alt15 .a15-r-gate .a15-btn { font-size:clamp(19px,1.8vw,26px); padding:14px 36px; }
-  .alt15 .a15-btn.is-call { position:relative; border-radius:999px; box-shadow:0 6px 0 #4a4a4a, 0 12px 28px rgba(0,0,0,.28); transform:translateY(-3px); transition:transform .12s, box-shadow .12s; }
-  .alt15 .a15-btn.is-call:hover { text-decoration:none; transform:translateY(-5px); box-shadow:0 8px 0 #4a4a4a, 0 16px 34px rgba(0,0,0,.32); }
-  .alt15 .a15-btn.is-call:active { transform:translateY(3px); box-shadow:0 0 0 #4a4a4a, 0 3px 8px rgba(0,0,0,.2); }
-  .alt15 .a15-btn.is-call:focus-visible { outline:3px solid #000; outline-offset:8px; }
-  .alt15 .a15-btn.is-call::after { content:''; position:absolute; inset:-7px; border-radius:inherit; border:3px solid #000; opacity:0; pointer-events:none; animation:a18-ring 1.8s ease-out infinite; }
-  @keyframes a18-ring { 0% { opacity:.55; transform:scale(.97); } 100% { opacity:0; transform:scale(1.16); } }
-  @media (prefers-reduced-motion: reduce) { .alt15 .a15-btn.is-call { transition:none; } .alt15 .a15-btn.is-call::after { animation:none; opacity:.3; } }
-  .alt15 .a15-btn.is-quiet { background:#fff; color:#000; box-shadow:inset 0 0 0 calc(var(--sw) * .6) #000; }
-  @media (prefers-reduced-motion:reduce) { .alt15 [data-armed] :is(.a15-lane, .a15-diag) { transition:none; } .alt15 .a15-r[data-st=running] .a15-rn { animation:none; } }
+  .site .s-r-state { font:700 clamp(13px,1vw,15px)/1.4 'JetBrains Mono',monospace !important; text-transform:uppercase; letter-spacing:.03em; margin-top:.8em !important; }
+  .site .s-r-state:focus { outline:none; }
+  .site .s-static { font-weight:600; }
+  .site [data-js=on] .s-static { display:none; }
+  .site .s-r:is([data-st=waiting],[data-st=queued],[data-st=running],[data-st=failed]) .s-rn::after { transform:scale(0); }
+  .site .s-r[data-st=queued] :is(h3, p) { color:#6b6b6b; }
+  .site .s-r:is([data-st=waiting],[data-st=failed]) .s-r-state { display:inline-block; background:#000; color:#fff; padding:2px 8px; }
+  .site .s-r[data-st=failed] h3 { text-decoration:line-through; text-decoration-thickness:.07em; }
+  .site .s-r[data-st=running] .s-rn { animation:s-beat .9s ease-in-out infinite; }
+  @keyframes s-beat { 50% { transform:scale(1.3); } }
+  .site .s-act { margin-top:clamp(16px,2vw,24px); }
+  .site .s-act-say { margin:0 0 14px; font-size:clamp(20px,2vw,28px); font-weight:700; letter-spacing:-.025em; line-height:1.15; max-width:20em; }
+  .site .s-r-gate .s-btn { font-size:clamp(19px,1.8vw,26px); padding:14px 36px; }
+  .site .s-btn.is-call { position:relative; border-radius:999px; box-shadow:0 6px 0 #4a4a4a, 0 12px 28px rgba(0,0,0,.28); transform:translateY(-3px); transition:transform .12s, box-shadow .12s; }
+  .site .s-btn.is-call:hover { text-decoration:none; transform:translateY(-5px); box-shadow:0 8px 0 #4a4a4a, 0 16px 34px rgba(0,0,0,.32); }
+  .site .s-btn.is-call:active { transform:translateY(3px); box-shadow:0 0 0 #4a4a4a, 0 3px 8px rgba(0,0,0,.2); }
+  .site .s-btn.is-call:focus-visible { outline:3px solid #000; outline-offset:8px; }
+  .site .s-btn.is-call::after { content:''; position:absolute; inset:-7px; border-radius:inherit; border:3px solid #000; opacity:0; pointer-events:none; animation:s-ring 1.8s ease-out infinite; }
+  @keyframes s-ring { 0% { opacity:.55; transform:scale(.97); } 100% { opacity:0; transform:scale(1.16); } }
+  @media (prefers-reduced-motion: reduce) { .site .s-btn.is-call { transition:none; } .site .s-btn.is-call::after { animation:none; opacity:.3; } }
+  .site .s-btn.is-quiet { background:#fff; color:#000; box-shadow:inset 0 0 0 calc(var(--sw) * .6) #000; }
+  @media (prefers-reduced-motion:reduce) { .site [data-armed] :is(.s-lane, .s-diag) { transition:none; } .site .s-r[data-st=running] .s-rn { animation:none; } }
 
   /* ---- Set up once: three steps on the line ---- */
-  .alt15 .a15-step { margin-top:clamp(56px,6vw,96px); }
-  .alt15 .a15-step h3 { margin:0; font-size:clamp(28px,3.4vw,50px); line-height:1.02; letter-spacing:-.04em; font-weight:700; max-width:20ch; }
-  .alt15 .a15-adopt-cmd { display:block; margin:clamp(20px,2.4vw,32px) 0 0; font-size:clamp(14px,1.5vw,21px); font-weight:700; overflow-wrap:anywhere; }
-  .alt15 .a15-qs { margin:clamp(18px,2vw,28px) 0 0; padding:0 0 0 1.4em; display:grid; gap:clamp(10px,1.2vw,16px); }
-  .alt15 .a15-qs li { font-size:clamp(20px,2.2vw,30px); font-weight:700; letter-spacing:-.03em; line-height:1.15; max-width:26ch; padding-left:.2em; }
-  .alt15 .a15-qs li::marker { font:700 .6em 'JetBrains Mono',monospace; }
+  .site .s-step { margin-top:clamp(56px,6vw,96px); }
+  .site .s-step h3 { margin:0; font-size:clamp(28px,3.4vw,50px); line-height:1.02; letter-spacing:-.04em; font-weight:700; max-width:20ch; }
+  .site .s-adopt-cmd { display:block; margin:clamp(20px,2.4vw,32px) 0 0; font-size:clamp(14px,1.5vw,21px); font-weight:700; overflow-wrap:anywhere; }
+  .site .s-qs { margin:clamp(18px,2vw,28px) 0 0; padding:0 0 0 1.4em; display:grid; gap:clamp(10px,1.2vw,16px); }
+  .site .s-qs li { font-size:clamp(20px,2.2vw,30px); font-weight:700; letter-spacing:-.03em; line-height:1.15; max-width:26ch; padding-left:.2em; }
+  .site .s-qs li::marker { font:700 .6em 'JetBrains Mono',monospace; }
 
   /* The ladder: the chosen level and every level before it are filled. */
-  .alt15 .a15-ladder { border:0; margin:clamp(28px,3.4vw,48px) 0 0; padding:0; min-width:0; display:grid; gap:clamp(20px,2.4vw,36px); }
-  .alt15 .a15-lv { display:grid; grid-template-columns:minmax(0,1fr); gap:4px clamp(20px,3vw,48px); align-items:baseline; cursor:pointer; position:static; }
-  .alt15 .a15-lv input { position:absolute; opacity:0; width:1px; height:1px; margin:0; }
-  .alt15 .a15-lv-name { font-size:clamp(38px,5.6vw,84px); line-height:1; font-weight:700; letter-spacing:-.055em; }
-  .alt15 .a15-lv-text { font-size:clamp(17px,1.5vw,21px); line-height:1.4; max-width:30em; }
-  .alt15 .a15-lv:hover .a15-lv-name { text-decoration:underline; text-decoration-thickness:.05em; text-underline-offset:.1em; }
-  .alt15 .a15-lv:has(input:focus-visible) .a15-lv-name { outline:3px solid #000; outline-offset:6px; }
-  .alt15 .a15-ladder:has([value=proven]:checked) .a15-lv[data-l="4"] .a15-node::after,
-  .alt15 .a15-ladder:has([value=tracked]:checked) .a15-lv:is([data-l="3"],[data-l="4"]) .a15-node::after,
-  .alt15 .a15-ladder:has([value=versioned]:checked) .a15-lv:is([data-l="2"],[data-l="3"],[data-l="4"]) .a15-node::after { transform:scale(0); }
+  .site .s-ladder { border:0; margin:clamp(28px,3.4vw,48px) 0 0; padding:0; min-width:0; display:grid; gap:clamp(20px,2.4vw,36px); }
+  .site .s-lv { display:grid; grid-template-columns:minmax(0,1fr); gap:4px clamp(20px,3vw,48px); align-items:baseline; cursor:pointer; position:static; }
+  .site .s-lv input { position:absolute; opacity:0; width:1px; height:1px; margin:0; }
+  .site .s-lv-name { font-size:clamp(38px,5.6vw,84px); line-height:1; font-weight:700; letter-spacing:-.055em; }
+  .site .s-lv-text { font-size:clamp(17px,1.5vw,21px); line-height:1.4; max-width:30em; }
+  .site .s-lv:hover .s-lv-name { text-decoration:underline; text-decoration-thickness:.05em; text-underline-offset:.1em; }
+  .site .s-lv:has(input:focus-visible) .s-lv-name { outline:3px solid #000; outline-offset:6px; }
+  .site .s-ladder:has([value=proven]:checked) .s-lv[data-l="4"] .s-node::after,
+  .site .s-ladder:has([value=tracked]:checked) .s-lv:is([data-l="3"],[data-l="4"]) .s-node::after,
+  .site .s-ladder:has([value=versioned]:checked) .s-lv:is([data-l="2"],[data-l="3"],[data-l="4"]) .s-node::after { transform:scale(0); }
   /* Levels above the chosen one are greyed out (#757575 keeps 4.6:1 on white). */
-  .alt15 .a15-ladder:has([value=proven]:checked) .a15-lv[data-l="4"] :is(.a15-lv-name,.a15-lv-text),
-  .alt15 .a15-ladder:has([value=tracked]:checked) .a15-lv:is([data-l="3"],[data-l="4"]) :is(.a15-lv-name,.a15-lv-text),
-  .alt15 .a15-ladder:has([value=versioned]:checked) .a15-lv:is([data-l="2"],[data-l="3"],[data-l="4"]) :is(.a15-lv-name,.a15-lv-text) { color:#757575; }
-  .alt15 .a15-ladder:has([value=proven]:checked) .a15-lv[data-l="4"] .a15-node,
-  .alt15 .a15-ladder:has([value=tracked]:checked) .a15-lv:is([data-l="3"],[data-l="4"]) .a15-node,
-  .alt15 .a15-ladder:has([value=versioned]:checked) .a15-lv:is([data-l="2"],[data-l="3"],[data-l="4"]) .a15-node { box-shadow:inset 0 0 0 calc(var(--sw) * .6) #757575; }
-  .alt15 .a15-lv:has(input:checked) .a15-lv-name::after { content:'Chosen'; display:inline-block; margin-left:.9em; vertical-align:.55em; font:700 clamp(12px,1vw,14px)/1 'JetBrains Mono',monospace; letter-spacing:.04em; text-transform:uppercase; background:#000; color:#fff; padding:6px 8px; }
-  @media (min-width:960px) { .alt15 .a15-lv { grid-template-columns:minmax(0,.9fr) minmax(0,1fr); } }
+  .site .s-ladder:has([value=proven]:checked) .s-lv[data-l="4"] :is(.s-lv-name,.s-lv-text),
+  .site .s-ladder:has([value=tracked]:checked) .s-lv:is([data-l="3"],[data-l="4"]) :is(.s-lv-name,.s-lv-text),
+  .site .s-ladder:has([value=versioned]:checked) .s-lv:is([data-l="2"],[data-l="3"],[data-l="4"]) :is(.s-lv-name,.s-lv-text) { color:#757575; }
+  .site .s-ladder:has([value=proven]:checked) .s-lv[data-l="4"] .s-node,
+  .site .s-ladder:has([value=tracked]:checked) .s-lv:is([data-l="3"],[data-l="4"]) .s-node,
+  .site .s-ladder:has([value=versioned]:checked) .s-lv:is([data-l="2"],[data-l="3"],[data-l="4"]) .s-node { box-shadow:inset 0 0 0 calc(var(--sw) * .6) #757575; }
+  .site .s-lv:has(input:checked) .s-lv-name::after { content:'Chosen'; display:inline-block; margin-left:.9em; vertical-align:.55em; font:700 clamp(12px,1vw,14px)/1 'JetBrains Mono',monospace; letter-spacing:.04em; text-transform:uppercase; background:#000; color:#fff; padding:6px 8px; }
+  @media (min-width:960px) { .site .s-lv { grid-template-columns:minmax(0,.9fr) minmax(0,1fr); } }
 
-  .alt15 .a15-join-form { margin-top:clamp(32px,4vw,56px); }
-  .alt15 .a15-back { margin:clamp(40px,5vw,72px) 0 0; font-size:clamp(19px,1.8vw,25px); font-weight:600; letter-spacing:-.015em; line-height:1.3; max-width:34em; }
+  .site .s-join-form { margin-top:clamp(32px,4vw,56px); }
+  .site .s-back { margin:clamp(40px,5vw,72px) 0 0; font-size:clamp(19px,1.8vw,25px); font-weight:600; letter-spacing:-.015em; line-height:1.3; max-width:34em; }
 </style>
