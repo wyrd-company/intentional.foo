@@ -6,6 +6,7 @@ import { installs } from '../components/site/data';
 
 const units = [
   {
+    id: 'sample-cli',
     kind: 'One manifest.',
     text: 'A Rust crate. Its version goes into its Cargo.toml.',
     cfg: `sample-cli:
@@ -19,6 +20,7 @@ const units = [
     tag: 'sample-cli@2.0.3', prev: 'sample-cli@2.0.2',
   },
   {
+    id: 'sample-library',
     kind: 'Several.',
     text: 'A library published to several ecosystems. One decision gives every manifest the same number.',
     cfg: `sample-library:
@@ -35,6 +37,7 @@ const units = [
     tag: 'sample-library@1.5.0', prev: 'sample-library@1.4.0',
   },
   {
+    id: 'sample-module',
     kind: 'None.',
     text: 'A Go module. No file carries its version, so the tag does. Same commands.',
     cfg: `sample-module:
@@ -119,7 +122,7 @@ const around = [
           <span class="s-spur" aria-hidden="true"></span>
           <h3 class="s-unit-kind">{u.kind}</h3>
           <p class="s-unit-text">{u.text}</p>
-          <pre class="s-unit-cfg" role="region" tabindex="0" aria-label={`Release unit configuration in .intentional/config.yml`}><code>{u.cfg}</code></pre>
+          <pre class="s-unit-cfg" role="region" tabindex="0" aria-label={`Release unit configuration in .intentional/config.yml: ${u.id}`}><code>{u.cfg}</code></pre>
           <p class="s-unit-tag"><del class="s-unit-prev"><span class="s-sr">Previous tag </span><code>{u.prev}</code></del><ins class="s-unit-new"><span class="s-node on-branch" data-reach aria-hidden="true"></span><span class="s-sr">, now creates the tag </span><code>{u.tag}</code></ins></p>
         </div>
       ))}
