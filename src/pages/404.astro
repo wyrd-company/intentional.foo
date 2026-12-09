@@ -1,0 +1,14 @@
+---
+import Layout from '../components/site/Layout.astro';
+---
+<Layout title="Page not found | intentional" product="cli" description="This page does not exist." noindex>
+  <section class="s-sec is-end" aria-labelledby="nf-h">
+    <h1 id="nf-h">This page does not exist.</h1>
+    <p class="s-lede">The address may be mistyped, or the page may have moved. Start from one of these.</p>
+    <p class="nf-links"><a class="s-btn" href="/">Back to the home page</a><a href="/release/">Intentional Release</a><a href="/docs/">Docs</a></p>
+  </section>
+</Layout>
+<style is:global>
+  .site .nf-links { display:flex; flex-wrap:wrap; align-items:center; gap:24px; margin:clamp(28px,3vw,44px) 0 0; }
+  .site .nf-links .s-btn { color:#fff; display:inline-block; }
+</style>
