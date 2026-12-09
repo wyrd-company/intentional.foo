@@ -1,0 +1,211 @@
+---
+import Layout from './_components/Layout.astro';
+import Hero from './_components/Hero.astro';
+import FilePicker from './_components/FilePicker.astro';
+import { installs } from './_components/data';
+
+const units = [
+  {
+    kind: 'One manifest.',
+    text: 'A Rust crate. One version, written into its Cargo.toml.',
+    cfg: `sample-cli:
+  projections:
+    - adapter: toml
+      file: crates/cli/Cargo.toml
+      pointer: /package/version
+  tags:
+    primary:
+      template: "{id}@{version}"`,
+    tag: 'sample-cli@2.0.3',
+  },
+  {
+    kind: 'Several.',
+    text: 'A library released to several ecosystems. Every manifest gets the same number from the same decision.',
+    cfg: `sample-library:
+  projections:
+    - adapter: npm
+      file: packages/library/package.json
+    - adapter: yaml
+      file: packages/library/pubspec.yaml
+      pointer: /version
+    # …one projection for each manifest
+  tags:
+    primary:
+      template: "{id}@{version}"`,
+    tag: 'sample-library@1.5.0',
+  },
+  {
+    kind: 'None.',
+    text: 'A Go module. There is no file to write; the tag carries the version.',
+    cfg: `sample-module:
+  # No projections: the tag is the version.
+  tags:
+    primary:
+      template: "v{version}"`,
+    tag: 'v1.5.0',
+  },
+];
+
+const session = [
+  { verb: 'add', cmd: 'intentional add --release-unit sample-library:minor --message "Add a user-visible capability."', note: 'Say what the change means, when you make it. Writes a small Markdown intent under .intentional/intents/ to commit with the change.' },
+  { verb: 'status', cmd: 'intentional status', note: 'Pending intents, the current versions read from tags, the next versions they lead to, and any drift. Nothing is written.' },
+  { verb: 'apply', cmd: 'intentional apply', note: 'Writes every manifest and changelog in one planned operation, and consumes the intents. Preview it first with a dry run.' },
+  { verb: 'commit', cmd: 'git commit -am "chore: apply release"', note: 'Yours. Intentional never commits.', yours: true },
+  { verb: 'tag', cmd: 'intentional tag', note: 'Annotated tags that bind each version, its commit and the plan digest. They are the record of what was released.' },
+  { verb: 'push', cmd: 'git push --follow-tags', note: 'Yours too, and so are building and publishing, with the CI you already have.', yours: true },
+];
+const around = [
+  { cmd: 'intentional check', note: 'In CI: fails on a release problem before it ships.' },
+  { cmd: 'intentional verify sample-library@1.5.0', note: 'Anyone, later: checks the release offline, from Git history alone.' },
+  { cmd: 'intentional skill', note: 'Prints a SKILL.md for your coding agent that matches the installed version.' },
+];
+---
+<Layout title="intentional: versions, decided when the change is made" product="cli" description="intentional computes the next version of everything your repository releases, writes it into your manifests and changelogs, and records the release as Git tags.">
+  <Hero>
+    <h1><span class="a15-node" data-reach aria-hidden="true"></span>Versions, decided when the change is made.</h1>
+    <p class="a15-lede"><code>intentional</code> is a command line tool that computes the next version of everything your repository releases, writes it into your manifests and changelogs, and records the release as Git tags.</p>
+    <div class="a15-inst">
+      <code class="a15-inst-cmd"><span aria-hidden="true">$ </span>{installs[0].cmd}</code>
+      <button type="button" class="a15-btn" data-a15-copy={installs[0].cmd} aria-label="Copy the Homebrew install command">Copy</button>
+    </div>
+    <p class="a15-herolinks"><a href="#install">Cargo, npm or npx</a><a href="/15/docs/">Read the docs</a><a href="https://github.com/wyrd-company/intentional">Source on GitHub</a><span>Needs only Git.</span></p>
+    <figure class="a15-demo">
+      <img src="/brand/demo.gif" alt="Terminal recording: intentional add declares a change, then intentional status shows the next version." width="1280" height="800" />
+    </figure>
+  </Hero>
+
+  <section class="a15-sec" aria-labelledby="a15-eco-h">
+    <h2 id="a15-eco-h"><span class="a15-node" data-reach aria-hidden="true"></span>One decision. Eight ecosystems.</h2>
+    <p class="a15-body">Declare a change once, as a minor. <code>intentional apply</code> writes the next version into every manifest that carries it, and you commit the result. Choose a file to see what changed: only its version, with comments, order and spacing as you wrote them.</p>
+    <FilePicker />
+  </section>
+
+  <section class="a15-sec" aria-labelledby="a15-units-h">
+    <h2 id="a15-units-h"><span class="a15-node" data-reach aria-hidden="true"></span>A release unit is whatever ships as one.</h2>
+    <p class="a15-body">Each has one version, one changelog and one primary tag, and writes that version into one manifest, several, or none. You describe them once, in <code>.intentional/config.yml</code>. One <code>apply</code>, one <code>tag</code>, and each unit gets its own tag.</p>
+    <div class="a15-units">
+      {units.map((u) => (
+        <div class="a15-br a15-unit">
+          <span class="a15-spur" aria-hidden="true"></span>
+          <h3 class="a15-unit-kind">{u.kind}</h3>
+          <p class="a15-unit-text">{u.text}</p>
+          <pre class="a15-unit-cfg" aria-label={`Release unit configuration in .intentional/config.yml`}><code>{u.cfg}</code></pre>
+          <p class="a15-unit-tag"><span class="a15-node on-branch" data-reach aria-hidden="true"></span><span class="a15-sr">Creates the tag </span><code>{u.tag}</code></p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="a15-sec" aria-labelledby="a15-run-h">
+    <h2 id="a15-run-h"><span class="a15-node" data-reach aria-hidden="true"></span>Four commands. The commits stay yours.</h2>
+    <p class="a15-body">Intentional versions and tags. It never commits, pushes, publishes or calls a hosting platform, so it fits whatever release process you already have. Its steps are the filled nodes; the open ones are yours.</p>
+    <ol class="a15-run">
+      {session.map((s) => (
+        <li class:list={['a15-run-row', { 'is-yours': s.yours }]}>
+          <span class="a15-run-verb" aria-hidden="true">{s.yours ? <span class="a15-node is-open"></span> : <span class="a15-node" data-reach></span>}{s.verb}</span>
+          <div class="a15-run-body">
+            <code class="a15-run-cmd"><span aria-hidden="true">$ </span>{s.cmd}</code>
+            <p>{s.note}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="a15-around">
+      <h3>And around it</h3>
+      <ul>
+        {around.map((l) => <li><code><span aria-hidden="true">$ </span>{l.cmd}</code><p>{l.note}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="a15-sec" id="install" aria-labelledby="a15-inst-h">
+    <h2 id="a15-inst-h"><span class="a15-node" data-reach aria-hidden="true"></span>Install it where you get your tools.</h2>
+    <p class="a15-body">One native executable that needs only Git. Prebuilt for Linux (x64, arm64), macOS (arm64) and Windows (x64); anywhere else, Cargo builds it from source.</p>
+    <ul class="a15-inst-list">
+      {installs.map((t) => (
+        <li>
+          <span class="a15-inst-k">{t.label}<span>{t.hint}</span></span>
+          <code>{t.cmd}</code>
+          <button type="button" class="a15-btn" data-a15-copy={t.cmd} aria-label={`Copy the ${t.label} command`}>Copy</button>
+        </li>
+      ))}
+    </ul>
+    <p class="a15-body">Then run <code>intentional init</code>. It finds your manifests and proposes release units, with the evidence for each, for you to confirm. <a href="/15/docs/">Get started in the docs</a>.</p>
+  </section>
+
+  <section class="a15-sec is-end a15-onward" aria-labelledby="a15-onward-h">
+    <h2 id="a15-onward-h"><span class="a15-node" data-reach aria-hidden="true"></span><a href="/15/release/">Take each version further: Intentional Release</a></h2>
+    <p class="a15-onward-p"><span class="a15-label">Early preview</span> It carries each tag through build, staging, approval and publication, to everywhere your users get it.</p>
+  </section>
+</Layout>
+<script>
+  // Copy buttons.
+  document.querySelectorAll<HTMLButtonElement>('[data-a15-copy]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.a15Copy ?? ''); b.textContent = 'Copied'; }
+      catch { b.textContent = 'Select and copy'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+    });
+  });
+</script>
+<style is:global>
+  .alt15 .a15-inst { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; margin-top:clamp(32px,4vw,56px); }
+  .alt15 .a15-inst-cmd { font-size:clamp(15px,1.9vw,28px); font-weight:500; letter-spacing:-.01em; overflow-wrap:anywhere; }
+  .alt15 .a15-herolinks { display:flex; flex-wrap:wrap; gap:8px 28px; margin:18px 0 0; font-weight:600; }
+  .alt15 .a15-herolinks span { font-weight:400; }
+  .alt15 .a15-demo { margin:clamp(48px,6vw,88px) 0 0; max-width:1040px; }
+  .alt15 .a15-demo img { display:block; width:100%; height:auto; }
+
+  /* Release units: one branch each, from the line to the unit's tag. */
+  .alt15 .a15-units { margin-top:clamp(20px,3vw,40px); }
+  .alt15 .a15-unit { --tagf:clamp(26px,4.6vw,72px); padding-top:calc(var(--lane) * .66667 + clamp(14px,1.6vw,24px)); margin-top:clamp(40px,5vw,80px); display:grid; grid-template-columns:minmax(0,1fr); column-gap:clamp(24px,4vw,72px); }
+  .alt15 .a15-unit .a15-spur { top:calc(var(--sw) / -2); }
+  .alt15 .a15-unit::before { content:''; position:absolute; left:calc(var(--nd) / 2 - var(--sw) / 2); top:calc(var(--lane) * .66667); bottom:calc(var(--tagf) * .5); width:var(--sw); background:var(--ink); }
+  .alt15 .a15-unit-kind { margin:0; font-size:clamp(26px,3vw,46px); line-height:1.05; letter-spacing:-.035em; font-weight:700; }
+  .alt15 .a15-unit-text { margin:.5em 0 0; font-size:clamp(18px,1.6vw,23px); line-height:1.4; max-width:24em; }
+  .alt15 .a15-unit-cfg { margin:clamp(18px,2vw,28px) 0 0; font-size:clamp(13px,1.25vw,18px); line-height:1.6; overflow-x:auto; }
+  .alt15 .a15-unit-tag { margin:clamp(24px,3vw,44px) 0 0; font-size:var(--tagf); line-height:1; font-weight:700; letter-spacing:-.05em; overflow-wrap:anywhere; }
+  .alt15 .a15-unit-tag code { font-size:1em; }
+  @media (min-width:960px) {
+    .alt15 .a15-unit { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); grid-template-areas:"kind cfg" "text cfg" "tag tag"; grid-template-rows:auto 1fr auto; align-items:start; }
+    .alt15 .a15-unit-kind { grid-area:kind; }
+    .alt15 .a15-unit-text { grid-area:text; }
+    .alt15 .a15-unit-cfg { grid-area:cfg; margin-top:.3em; }
+    .alt15 .a15-unit-tag { grid-area:tag; }
+  }
+
+  /* The session: each command a node on the line. */
+  .alt15 .a15-run { list-style:none; margin:clamp(36px,4.5vw,64px) 0 0; padding:0; }
+  .alt15 .a15-run-row { display:grid; grid-template-columns:minmax(0,1fr); gap:10px clamp(16px,3vw,48px); align-items:baseline; padding:clamp(14px,1.8vw,26px) 0; }
+  .alt15 .a15-run-verb { font-size:clamp(46px,7.6vw,120px); font-weight:700; letter-spacing:-.055em; line-height:1; }
+  .alt15 .a15-run-row.is-yours .a15-run-verb { font-weight:400; }
+  .alt15 .a15-run-cmd { display:block; font-size:clamp(15px,1.55vw,22px); line-height:1.45; font-weight:700; overflow-wrap:anywhere; }
+  .alt15 .a15-run-row.is-yours .a15-run-cmd { font-weight:400; }
+  .alt15 .a15-run-body p { margin:.45em 0 0; font-size:clamp(17px,1.45vw,21px); line-height:1.42; max-width:32em; }
+  .alt15 .a15-run-row.is-yours .a15-run-body p { font-weight:600; }
+  @media (min-width:860px) { .alt15 .a15-run-row { grid-template-columns:minmax(0,.55fr) minmax(0,1fr); } }
+  .alt15 .a15-around { margin-top:clamp(48px,6vw,96px); display:grid; grid-template-columns:minmax(0,1fr); gap:18px clamp(16px,3vw,48px); }
+  .alt15 .a15-around h3 { margin:0; font-size:clamp(26px,3vw,44px); letter-spacing:-.035em; line-height:1; font-weight:700; }
+  .alt15 .a15-around ul { list-style:none; margin:0; padding:0; display:grid; gap:clamp(18px,2vw,28px); }
+  .alt15 .a15-around code { font-size:clamp(15px,1.5vw,21px); font-weight:700; overflow-wrap:anywhere; }
+  .alt15 .a15-around p { margin:.3em 0 0; font-size:17px; }
+  @media (min-width:860px) { .alt15 .a15-around { grid-template-columns:minmax(0,.55fr) minmax(0,1fr); } }
+
+  /* Install: all four at once. */
+  .alt15 .a15-inst-list { list-style:none; margin:clamp(32px,4vw,56px) 0 0; padding:0; display:grid; gap:clamp(22px,2.6vw,36px); }
+  .alt15 .a15-inst-list li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 20px; align-items:center; }
+  .alt15 .a15-inst-k { font-size:clamp(24px,2.6vw,38px); font-weight:700; letter-spacing:-.035em; line-height:1.05; }
+  .alt15 .a15-inst-k span { display:block; font-size:15px; font-weight:500; letter-spacing:0; margin-top:4px; }
+  .alt15 .a15-inst-list code { grid-column:1 / -1; grid-row:2; font-size:clamp(14px,1.6vw,23px); overflow-wrap:anywhere; }
+  .alt15 .a15-inst-list .a15-btn { padding:10px 18px; }
+  @media (min-width:960px) {
+    .alt15 .a15-inst-list li { grid-template-columns:minmax(220px,.3fr) minmax(0,1fr) auto; }
+    .alt15 .a15-inst-list code { grid-column:auto; grid-row:auto; }
+  }
+
+  .alt15 .a15-onward h2 { max-width:18ch; }
+  .alt15 .a15-onward h2 a { text-decoration-thickness:.06em; text-underline-offset:.1em; }
+  .alt15 .a15-onward h2 a:hover { text-decoration-thickness:.11em; }
+  .alt15 .a15-onward-p { font-size:clamp(20px,2vw,28px); line-height:1.3; letter-spacing:-.015em; max-width:28em; margin:clamp(18px,2vw,28px) 0 0; }
+  .alt15 .a15-onward-p .a15-label { margin-right:.6em; vertical-align:.12em; }
+</style>
