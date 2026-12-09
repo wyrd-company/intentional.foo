@@ -1,0 +1,55 @@
+---
+// The early preview form. It submits nowhere: the script stops the submission
+// and shows the thank-you in its place.
+interface Props { id: string; big?: boolean }
+const { id, big = false } = Astro.props;
+---
+<div class:list={['e13-ep', { 'is-big': big }]} data-e13-ep>
+  <form data-e13-ep-form novalidate>
+    <label for={`${id}-email`}>Email address</label>
+    <div class="e13-ep-row">
+      <input id={`${id}-email`} name="email" type="email" required autocomplete="email" placeholder="you@example.com" aria-describedby={`${id}-err`} />
+      <button type="submit">Join the early preview</button>
+    </div>
+    <p class="e13-ep-err" id={`${id}-err`} data-e13-ep-err aria-live="polite"></p>
+  </form>
+  <p class="e13-ep-thanks" data-e13-ep-thanks role="status" tabindex="-1" hidden><span class="e13-ep-node" aria-hidden="true"></span>Thank you. You are on the list, and we will write to you about the early preview.</p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-e13-ep]').forEach((box) => {
+    const form = box.querySelector<HTMLFormElement>('[data-e13-ep-form]')!;
+    const input = form.querySelector<HTMLInputElement>('input')!;
+    const err = box.querySelector<HTMLElement>('[data-e13-ep-err]')!;
+    const thanks = box.querySelector<HTMLElement>('[data-e13-ep-thanks]')!;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!input.checkValidity()) {
+        err.textContent = 'Enter an email address, such as you@example.com.';
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        return;
+      }
+      form.hidden = true;
+      thanks.hidden = false;
+      thanks.focus();
+    });
+    input.addEventListener('input', () => { err.textContent = ''; input.removeAttribute('aria-invalid'); });
+  });
+</script>
+<style is:global>
+  .alt13 .e13-ep { max-width:1000px; }
+  .alt13 .e13-ep label { display:block; font:700 15px 'JetBrains Mono',monospace; margin-bottom:10px; }
+  .alt13 .e13-ep-row { display:flex; }
+  .alt13 .e13-ep input { flex:1; min-width:0; font:500 clamp(20px,2.2vw,30px)/1.2 'Instrument Sans',sans-serif; letter-spacing:-.01em; border:var(--sw) solid #000; border-radius:0; padding:clamp(14px,1.4vw,20px) clamp(14px,1.6vw,22px); background:#fff; color:#000; }
+  .alt13 .e13-ep input::placeholder { color:#767676; }
+  .alt13 .e13-ep input[aria-invalid=true] { border-style:dashed; }
+  .alt13 .e13-ep button { font:700 clamp(18px,1.7vw,24px)/1.2 'Instrument Sans',sans-serif; background:#000; color:#fff; border:var(--sw) solid #000; border-radius:0; padding:0 clamp(18px,2.2vw,34px); cursor:pointer; margin-left:calc(-1 * var(--sw)); white-space:nowrap; }
+  .alt13 .e13-ep button:hover { text-decoration:underline; }
+  .alt13 .e13-ep.is-big input { font-size:clamp(22px,2.8vw,40px); padding:clamp(16px,1.8vw,26px) clamp(16px,2vw,28px); }
+  .alt13 .e13-ep.is-big button { font-size:clamp(19px,2vw,28px); }
+  .alt13 .e13-ep-err { margin:10px 0 0; font-weight:600; min-height:1.5em; }
+  .alt13 .e13-ep-thanks { display:flex; gap:.4em; align-items:baseline; font-size:clamp(26px,3.6vw,54px); font-weight:700; letter-spacing:-.035em; line-height:1.04; margin:0; max-width:20ch; }
+  .alt13 .e13-ep-node { flex-shrink:0; width:.5em; height:.5em; border-radius:50%; background:#000; transform:translateY(-.02em); }
+  .alt13 .e13-ep-thanks:focus { outline:none; }
+  @media (max-width:640px) { .alt13 .e13-ep-row { flex-direction:column; } .alt13 .e13-ep button { margin:calc(-1 * var(--sw)) 0 0; padding:16px; } }
+</style>

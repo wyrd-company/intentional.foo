@@ -1,0 +1,291 @@
+---
+import Layout from '../_components/Layout.astro';
+import Commit from '../_components/Commit.astro';
+import PreviewForm from '../_components/PreviewForm.astro';
+
+// The page is the record of one release. The tag is the root; every record
+// below points back at it and its commit. The five destinations branch off
+// the approval and join again when the release is everywhere.
+const TAG = 'sample-cli@2.0.3';
+const SHA = '4f2a9c1';
+const dests = [
+  { id: 'gh', name: 'GitHub Releases', text: 'The staged build is attached to the release.', done: 'attached' },
+  { id: 'crates', name: 'crates.io', text: 'Published, then held until the crate is really available to install, however long the registry takes.', done: 'available', fails: true },
+  { id: 'npm', name: 'npm', text: 'Published, then held until the package is really available to install.', done: 'available' },
+  { id: 'brew', name: 'Homebrew tap', text: 'The same build goes to your tap, so brew install gets what staging tested.', done: 'available' },
+  { id: 'action', name: 'Action major tag', text: 'The floating major tag v2 moves to this release.', done: 'moved' },
+];
+const lanes = [0, 1, 2, 3, 4];
+const levels = [
+  { id: 'versioned', name: 'Versioned', text: 'Versions, changelogs and verifiable tags from intentional.' },
+  { id: 'tracked', name: 'Tracked', text: 'Every step followed from tag to publication, held and retried when it fails.' },
+  { id: 'proven', name: 'Proven', text: 'A record of who released what, from which commit and workflow, and what was checked.' },
+  { id: 'gated', name: 'Gated', text: 'Production waits for a person you trust to approve the staged build, with one press in GitHub.' },
+];
+const questions = [
+  'Where do people get what you release?',
+  'How is each file built, and which of your own workflows run as release hooks?',
+  'What could a bad release reach, and which level do you choose?',
+];
+---
+<Layout title="Intentional Release: one tag, everywhere your users get it" product="release" lanes={5} description="Intentional Release takes a tagged version through build, staging, approval and publication, to everywhere your users get it. Early preview.">
+  <header class="a13-hero">
+    <img src="/brand/logo.svg" alt="intentional" class="a13-logo" width="160" height="160" />
+    <p class="e13-product">Intentional Release <span class="a13-label">Early preview</span></p>
+    <h1>One tag. Everywhere your users get it.</h1>
+    <p class="a13-def">Intentional Release takes each tagged version through build, staging, approval and publication, with as much accountability as you choose.</p>
+    <div class="e13-hero-form"><PreviewForm id="e13-ep-hero" /></div>
+    <p class="e13-hlinks"><a href="/5/docs/release/">Read how to adopt a repository</a><a href="/13/">It builds on the intentional CLI</a></p>
+  </header>
+
+  <div class="e13-run" data-e13-run>
+    <p class="c13-intro">The record of one release. Every entry points back at the same tag and commit.</p>
+    <p class="a13-sr" aria-live="polite" data-e13-live></p>
+
+    <Commit id="r-tag" hash={SHA} who="tagged by intentional tag" subject="The tag is where a release starts" tags={[TAG]} above={false}>
+      <div class="r13-split">
+        <div class="r13-text">
+          <p>The service follows each release from the moment it is tagged, and knows at each moment what it is waiting on. You do not write the waiting, checking, approving and handing off into every repository.</p>
+        </div>
+        <div class="r13-text">
+          <p>Versions, changelogs and tags come from Intentional's intents, the same ones the command line gives you. Release commits and tags are made by Intentional Release, or by your own GitHub App, with its key kept where you keep it.</p>
+        </div>
+      </div>
+    </Commit>
+
+    <Commit id="r-build" subject="Built once" small data-row="build">
+      <span slot="meta" class="r13-hash">→ {TAG}</span><span slot="meta" class="r13-who">at {SHA}</span><span slot="meta" class="e13-state">built</span>
+      <div class="r13-text"><p>Your own workflows build the release, once. Building, signing and uploading stay yours.</p></div>
+    </Commit>
+
+    <Commit id="r-stage" subject="Staged and tested" small data-row="stage">
+      <span slot="meta" class="r13-hash">→ {TAG}</span><span slot="meta" class="r13-who">at {SHA}</span><span slot="meta" class="e13-state">passed</span>
+      <div class="r13-text"><p>The service stages that build and tests each package from the very file that will be published, before anyone can install it. What ships is what staging tested.</p></div>
+    </Commit>
+
+    <Commit id="r-approve" subject="Approved for production" forks={[1, 2, 3, 4]} data-row="approve" class="e13-gate">
+      <span slot="meta" class="r13-hash">→ {TAG}</span><span slot="meta" class="r13-who">at {SHA}</span><span slot="meta" class="e13-state" data-e13-state>approved in GitHub</span>
+      <div class="r13-split">
+        <div class="r13-text">
+          <p>At Gated, the release holds until its build has passed staging and someone you trust approves production, with one press in GitHub. Progress, approval and recovery show where you already work; approvers have nothing new to learn.</p>
+          <p>Approval gates work for private repositories on any GitHub plan, and can use GitHub's own environment reviewers where your plan has them.</p>
+        </div>
+        <div class="e13-act" data-e13-act hidden>
+          <p class="e13-act-say" data-e13-say>Staged and tested. Waiting for a person to approve production.</p>
+          <button type="button" class="e13-btn" data-e13-approve>Approve production</button>
+        </div>
+      </div>
+    </Commit>
+
+    {dests.map((d, i) => (
+      <Commit id={`r-${d.id}`} subject={d.name} node={i} through={lanes.filter((l) => l !== i)} small data-row={d.id} class="e13-dest">
+        <span slot="meta" class="r13-hash">→ {TAG}</span><span slot="meta" class="r13-who">at {SHA}</span><span slot="meta" class="e13-state" data-e13-state>{d.fails ? `failed, held, re-run: ${d.done}` : d.done}</span>
+        <div class="r13-text">
+          <p>{d.text}</p>
+          {d.fails && <p class="e13-static">This step failed once. The release held here, where it could be seen; the step was re-run on its own, and nothing else started over.</p>}
+          {d.fails && (
+            <div class="e13-act" data-e13-retrybox hidden>
+              <p class="e13-act-say">crates.io failed. The release is held here; nothing else starts over.</p>
+              <button type="button" class="e13-btn" data-e13-retry>Re-run this step</button>
+            </div>
+          )}
+        </div>
+      </Commit>
+    ))}
+
+    <Commit id="r-done" subject="Everywhere, from one tag" merges={[1, 2, 3, 4]} below={false} data-row="done" class="e13-done">
+      <span slot="meta" class="r13-hash">→ {TAG}</span><span slot="meta" class="r13-who">at {SHA}</span><span slot="meta" class="e13-state" data-e13-state>released</span>
+      <div class="r13-split">
+        <div class="r13-text">
+          <p>The same build, in every registry, package index and environment the repository releases to. Who released it, from which commit and workflow, and what was checked along the way, is recorded against the tag.</p>
+        </div>
+        <div class="e13-act" data-e13-againbox hidden>
+          <button type="button" class="e13-btn is-quiet" data-e13-again>Run this release again</button>
+        </div>
+      </div>
+    </Commit>
+  </div>
+
+  <div class="e13-setup">
+    <p class="c13-intro">Before the first tag: set the repository up once.</p>
+
+    <Commit id="r-adopt" hash="2a7c5d9" who="you" subject="Adopt Intentional Release" above={false}>
+      <div class="r13-split">
+        <div>
+          <code class="r13-cmd">toha apply gh:wyrd-company/intentional-release#templates/release-chain .</code>
+          <div class="r13-text">
+            <p>An interview writes a short chain of small workflows, one for each step of a release, and lists the setup your answers call for. Your repository versions its releases with <code>intentional</code> first; Release reads the release model it writes.</p>
+          </div>
+        </div>
+        <ol class="e13-qs" aria-label="The interview asks">
+          {questions.map((q) => <li>{q}</li>)}
+        </ol>
+      </div>
+    </Commit>
+
+    <Commit id="lv-h" subject="Choose how much each release carries" kind="none" above={false} below={false} through={[0]} class="e13-lvh">
+      <div class="r13-text"><p>Four levels of accountability, each adding to the one before it. The interview suggests one; you pick any level for each repository, and Release provides it.</p></div>
+    </Commit>
+    <div class="e13-ladder" role="radiogroup" aria-labelledby="lv-h">
+      {levels.map((l, i) => (
+        <Commit id={`lv-${l.id}`} subject={l.name} small class="e13-lv">
+          <label slot="meta" class="e13-pick">
+            <input type="radio" name="e13-level" value={l.id} checked={l.id === 'gated'} />
+            <span>Climb to {l.name}</span>
+          </label>
+          <span slot="meta" class="r13-ref e13-ref">your-repository</span>
+          <div class="r13-text"><p>{i > 0 && <span class="e13-adds">Adds: </span>}{l.text}</p></div>
+        </Commit>
+      ))}
+    </div>
+
+    <Commit id="r-install" hash="7d0b3e8" who="you" subject="Commit the workflows, install the GitHub App" small below={false}>
+      <div class="r13-text"><p>Installing the Intentional Release GitHub App on the repository registers it. The next <code>intentional tag</code> starts the first release.</p></div>
+    </Commit>
+  </div>
+
+  <section class="e13-join" aria-labelledby="e13-join-h">
+    <h2 id="e13-join-h">Join the early preview.</h2>
+    <p>Leave your email and we will write to you about Intentional Release.</p>
+    <PreviewForm id="e13-ep-end" big />
+    <p class="e13-back"><a href="/13/">It builds on <code>intentional</code>, the CLI that versions and tags. Install that first.</a></p>
+  </section>
+</Layout>
+<script>
+  // Without this script the page shows the finished record. With it, the
+  // record stops at the approval and the reader takes it the rest of the way.
+  const run = document.querySelector<HTMLElement>('[data-e13-run]');
+  if (run) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const live = run.querySelector<HTMLElement>('[data-e13-live]')!;
+    const row = (id: string) => run.querySelector<HTMLElement>(`[data-row="${id}"]`)!;
+    const order = ['gh', 'crates', 'npm', 'brew', 'action'];
+    const words: Record<string, string> = { gh: 'attached', crates: 'available', npm: 'available', brew: 'available', action: 'moved' };
+    const actBox = run.querySelector<HTMLElement>('[data-e13-act]')!;
+    const approve = run.querySelector<HTMLButtonElement>('[data-e13-approve]')!;
+    const retryBox = run.querySelector<HTMLElement>('[data-e13-retrybox]')!;
+    const retry = run.querySelector<HTMLButtonElement>('[data-e13-retry]')!;
+    const againBox = run.querySelector<HTMLElement>('[data-e13-againbox]')!;
+    const again = run.querySelector<HTMLButtonElement>('[data-e13-again]')!;
+    let failed = false;
+    let timer = 0;
+    const step = reduce ? 150 : 900;
+
+    const set = (id: string, st: string, word: string) => {
+      const r = row(id);
+      r.dataset.st = st;
+      const w = r.querySelector<HTMLElement>('[data-e13-state]');
+      if (w) w.textContent = word;
+    };
+    const say = (t: string) => { live.textContent = t; };
+
+    function reset() {
+      window.clearTimeout(timer);
+      failed = false;
+      run!.dataset.js = 'on';
+      run!.dataset.approved = 'no';
+      set('approve', 'waiting', 'waiting for approval');
+      order.forEach((id) => set(id, 'queued', 'not started'));
+      set('done', 'queued', 'not yet');
+      actBox.hidden = false;
+      retryBox.hidden = true;
+      againBox.hidden = true;
+    }
+    function go(i: number) {
+      if (i >= order.length) {
+        set('done', 'done', 'released');
+        againBox.hidden = false;
+        say('Released. The same build, everywhere, from one tag.');
+        return;
+      }
+      const id = order[i];
+      set(id, 'running', 'publishing, waiting until available');
+      timer = window.setTimeout(() => {
+        if (id === 'crates' && !failed) {
+          failed = true;
+          set(id, 'failed', 'failed, held here');
+          retryBox.hidden = false;
+          say('crates.io failed. The release is held there. Re-run that step.');
+          retry.focus({ preventScroll: true });
+          return;
+        }
+        set(id, 'done', words[id]);
+        go(i + 1);
+      }, step);
+    }
+    approve.addEventListener('click', () => {
+      run.dataset.approved = 'yes';
+      set('approve', 'done', 'approved in GitHub');
+      actBox.hidden = true;
+      say('Approved. Publishing the staged build.');
+      go(0);
+    });
+    retry.addEventListener('click', () => {
+      retryBox.hidden = true;
+      say('Re-running crates.io only.');
+      set('crates', 'running', 're-run: publishing');
+      timer = window.setTimeout(() => { set('crates', 'done', 're-run: available'); go(2); }, step);
+    });
+    again.addEventListener('click', () => { reset(); approve.focus(); say('The release is staged and waiting for approval.'); });
+    reset();
+  }
+</script>
+<style is:global>
+  .alt13 .e13-product { margin:clamp(24px,3vw,40px) 0 0; font-size:clamp(22px,2.4vw,34px); font-weight:700; letter-spacing:-.025em; display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
+  .alt13 .e13-product .a13-label { font-size:clamp(12px,1vw,14px); }
+  .alt13 .e13-product + h1 { margin-top:clamp(12px,2vw,24px); }
+  .alt13 .e13-hero-form { margin-top:clamp(36px,5vw,64px); }
+  .alt13 .e13-hlinks { display:flex; flex-wrap:wrap; gap:8px 28px; margin:18px 0 0; font-weight:600; }
+  .alt13 .c13-intro { margin:0; font:500 15px/1.4 'JetBrains Mono',monospace; padding-left:calc(var(--railw) + var(--gut)); }
+  .alt13 .e13-run { margin-top:clamp(72px,9vw,140px); }
+  .alt13 .e13-setup { margin-top:clamp(96px,12vw,180px); }
+
+  /* Record states. The finished record (no script) is the default. */
+  .alt13 .e13-state { font-weight:700; }
+  .alt13 .e13-state::before { content:'· '; font-weight:400; }
+  .alt13 .e13-static { font-weight:600; }
+  .alt13 [data-js=on] .e13-static { display:none; }
+  .alt13 [data-st=waiting] .r13-node, .alt13 [data-st=queued] .r13-node, .alt13 [data-st=running] .r13-node, .alt13 [data-st=failed] .r13-node { background:#fff; }
+  .alt13 [data-st=queued] .r13-subj, .alt13 [data-st=queued] .r13-text, .alt13 [data-st=queued] .e13-state { color:#757575; }
+  .alt13 [data-st=waiting] .e13-state, .alt13 [data-st=failed] .e13-state { background:#000; color:#fff; padding:0 .45em; }
+  .alt13 [data-st=failed] .r13-subj { text-decoration:line-through; text-decoration-thickness:.08em; }
+  .alt13 [data-st=running] .r13-node { animation:e13-beat .9s ease-in-out infinite; }
+  @keyframes e13-beat { 50% { transform:scale(1.35); } }
+  /* Before approval the five branches do not exist yet. */
+  .alt13 [data-approved=no] .e13-gate .r13-d, .alt13 [data-approved=no] .e13-gate .r13-v:not([data-lane="0"]),
+  .alt13 [data-approved=no] .e13-dest .r13-v:not([data-lane="0"]), .alt13 [data-approved=no] .e13-done .r13-v:not([data-lane="0"]), .alt13 [data-approved=no] .e13-done .r13-d { opacity:0; }
+  .alt13 [data-approved=no] .e13-dest:not([data-row=gh]) .r13-node { opacity:0; }
+  .alt13 .e13-run .r13-d, .alt13 .e13-run .r13-v, .alt13 .e13-run .r13-node { transition:opacity .4s, transform .5s cubic-bezier(.3,.7,.2,1), background-color .3s; }
+
+  .alt13 .e13-act { border-left:var(--sw) solid #000; padding-left:clamp(16px,2vw,28px); }
+  .alt13 .e13-act-say { margin:0; font-size:clamp(20px,2vw,28px); font-weight:700; letter-spacing:-.025em; line-height:1.15; max-width:20em; }
+  .alt13 .e13-btn { margin-top:18px; font:700 clamp(18px,1.7vw,24px) 'Instrument Sans',sans-serif; background:#000; color:#fff; border:var(--sw) solid #000; border-radius:0; padding:14px 28px; cursor:pointer; }
+  .alt13 .e13-btn:hover { text-decoration:underline; }
+  .alt13 .e13-btn.is-quiet { background:#fff; color:#000; margin-top:0; }
+  .alt13 .e13-dest .e13-act { margin-top:20px; }
+
+  .alt13 .e13-qs { list-style:none; margin:0; padding:0; counter-reset:q; }
+  .alt13 .e13-qs li { counter-increment:q; font-size:clamp(22px,2.4vw,36px); font-weight:700; letter-spacing:-.035em; line-height:1.1; padding:0 0 .7em; display:grid; grid-template-columns:1.4em minmax(0,1fr); }
+  .alt13 .e13-qs li::before { content:counter(q); font:700 .5em/2.2 'JetBrains Mono',monospace; }
+
+  /* The ladder: a chain of four, with your repository's ref on the level you pick. */
+  .alt13 .e13-lvh .r13-subj { max-width:13ch; }
+  .alt13 .e13-lv { --pt:clamp(28px,3vw,48px); }
+  .alt13 .e13-lv .r13-subj { font-size:clamp(34px,5vw,76px); }
+  .alt13 .e13-pick { display:inline-flex; align-items:center; gap:10px; cursor:pointer; font-weight:500; }
+  .alt13 .e13-pick input { appearance:none; margin:0; width:18px; height:18px; border:3px solid #000; border-radius:50%; background:#fff; cursor:pointer; }
+  .alt13 .e13-pick input:checked { background:#000; }
+  .alt13 .e13-pick:hover span { text-decoration:underline; }
+  .alt13 .e13-ref { display:none; }
+  .alt13 .e13-lv:has(input:checked) .e13-ref { display:inline; background:#000; color:#fff; }
+  .alt13 .e13-lv:has(input:checked) .e13-pick span { font-weight:700; }
+  .alt13 .e13-lv:has(input:checked) ~ .e13-lv .r13-node { background:#fff; }
+  .alt13 .e13-lv:has(input:checked) ~ .e13-lv .r13-subj, .alt13 .e13-lv:has(input:checked) ~ .e13-lv .r13-text { color:#757575; }
+  .alt13 .e13-lv:has(input:checked) ~ .e13-lv .r13-subj { text-decoration:line-through; text-decoration-thickness:.06em; }
+  .alt13 .e13-adds { font-weight:700; }
+
+  .alt13 .e13-join { margin-top:clamp(120px,14vw,220px); padding-top:clamp(24px,3vw,40px); border-top:var(--sw) solid #000; }
+  .alt13 .e13-join h2 { font-size:clamp(44px,8.6vw,132px); line-height:.92; letter-spacing:-.05em; font-weight:700; margin:0; }
+  .alt13 .e13-join > p { font-size:clamp(20px,2vw,28px); line-height:1.3; margin:clamp(16px,2vw,28px) 0 clamp(28px,3.5vw,48px); max-width:30em; }
+  .alt13 .e13-back { margin:clamp(40px,5vw,72px) 0 0 !important; font-size:clamp(20px,2vw,28px) !important; font-weight:600; letter-spacing:-.015em; }
+</style>

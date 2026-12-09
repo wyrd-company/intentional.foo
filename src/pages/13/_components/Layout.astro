@@ -1,0 +1,173 @@
+---
+import '../../../styles/tailwind.css';
+import AlternativeSwitcher from '../../../components/AlternativeSwitcher.astro';
+interface Props { title: string; product: 'cli' | 'release'; description?: string; lanes?: number }
+const { title, product, description, lanes = 2 } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="alt13" style={`--lanes:${lanes}`}>
+    <a class="a13-skip" href="#main">Skip to content</a>
+    <nav class="a13-switch" aria-label="Products">
+      <a href="/13/" aria-current={product === 'cli' ? 'page' : undefined}><span class="a13-dot" aria-hidden="true"></span>intentional</a>
+      <a href="/13/release/" aria-current={product === 'release' ? 'page' : undefined}><span class="a13-dot" aria-hidden="true"></span>Release</a>
+    </nav>
+    <main id="main" class="a13-page">
+      <slot />
+    </main>
+    <footer class="a13-foot">
+      <span>Made by <a href="https://wyrd.company">Wyrd</a></span>
+      <span class="a13-foot-links">
+        <a href={product === 'cli' ? '/5/docs/' : '/5/docs/release/'}>Docs</a>
+        <a href="https://github.com/wyrd-company/intentional">Source</a>
+      </span>
+    </footer>
+    <AlternativeSwitcher />
+    <script>
+      // Motion is an addition: without this script, or with reduced motion,
+      // every node, line and tag is drawn in its final state.
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reduce && 'IntersectionObserver' in window) {
+        const rows = document.querySelectorAll<HTMLElement>('.r13-c');
+        document.documentElement.classList.add('a13-anim');
+        const io = new IntersectionObserver((es) => {
+          es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+        }, { rootMargin: '0px 0px -18% 0px' });
+        rows.forEach((r) => {
+          // Rows already on screen at load are shown at once, without a replay.
+          if (r.getBoundingClientRect().top < window.innerHeight * 0.82) r.classList.add('is-in');
+          else io.observe(r);
+        });
+      }
+      document.querySelectorAll<HTMLButtonElement>('[data-a13-copy]').forEach((b) => {
+        b.hidden = false;
+        b.addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(b.dataset.a13Copy ?? ''); b.textContent = 'Copied'; }
+          catch { b.textContent = 'Select to copy'; }
+          setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+        });
+      });
+    </script>
+  </body>
+</html>
+<style is:global>
+  /* ---------- Ground ---------- */
+  .alt13 {
+    margin:0; background:#fff; color:#000;
+    font-family:'Instrument Sans',system-ui,sans-serif; font-size:18px; line-height:1.5;
+    -webkit-font-smoothing:antialiased; position:relative;
+    /* The graph's geometry, taken from the logo: the stroke, a node about 4.7
+       strokes across, and branches that leave at the logo's 33.7 degrees. */
+    --sw:clamp(3px,.3vw,5px);
+    --node:calc(var(--sw) * 4.7);
+    --gap:clamp(12px,2vw,30px);
+    --rp:calc(var(--node) / 2 + 4px);
+    --railw:calc(var(--rp) * 2 + (var(--lanes) - 1) * var(--gap));
+    --gut:clamp(14px,3vw,52px);
+    --pt:clamp(64px,8.5vw,136px);
+    --ml:24px;
+    --tagfs:clamp(27px,6.6vw,100px);
+    --muted:#5c5c5c;
+  }
+  .alt13 *, .alt13 *::before, .alt13 *::after { box-sizing:border-box; }
+  .alt13 a { color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em; }
+  .alt13 a:focus-visible, .alt13 button:focus-visible, .alt13 input:focus-visible, .alt13 label:has(input:focus-visible) { outline:3px solid #000; outline-offset:3px; }
+  .alt13 code, .alt13 pre, .alt13 .a13-mono { font-family:'JetBrains Mono',ui-monospace,monospace; font-variant-ligatures:none; }
+  .alt13 code { font-size:.9em; }
+  .alt13 .a13-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .alt13 .a13-skip { position:absolute; left:-9999px; top:0; background:#000; color:#fff; padding:8px 14px; z-index:10; }
+  .alt13 .a13-skip:focus { left:12px; top:12px; }
+  .alt13 [hidden] { display:none !important; }
+
+  /* Product switch: two refs. The one you are on is a filled node. */
+  .alt13 .a13-switch { position:absolute; top:clamp(24px,5vw,72px); right:clamp(20px,4vw,56px); display:flex; gap:clamp(14px,2vw,28px); z-index:2; font-weight:600; font-size:16px; }
+  .alt13 .a13-switch a { display:flex; align-items:center; gap:8px; text-decoration:none; padding:4px 0; }
+  .alt13 .a13-switch a:hover { text-decoration:underline; }
+  .alt13 .a13-dot { width:12px; height:12px; border-radius:50%; border:3px solid #000; background:#fff; flex-shrink:0; }
+  .alt13 .a13-switch a[aria-current=page] .a13-dot { background:#000; }
+
+  .alt13 .a13-page { max-width:1440px; margin:0 auto; padding:0 clamp(20px,4vw,56px); }
+  .alt13 .a13-foot { max-width:1440px; margin:clamp(72px,9vw,140px) auto 0; display:flex; justify-content:space-between; gap:16px; padding:22px clamp(20px,4vw,56px) 28px; font-size:15px; font-weight:600; }
+  .alt13 .a13-foot-links { display:flex; gap:24px; }
+
+  /* ---------- Hero: alternative 8's first screen ---------- */
+  .alt13 .a13-hero { padding-top:clamp(28px,6vw,80px); }
+  .alt13 .a13-logo { width:clamp(72px,11vw,150px); height:auto; display:block; }
+  .alt13 h1 { font-size:clamp(46px,9.6vw,148px); line-height:.92; letter-spacing:-.05em; font-weight:700; margin:clamp(28px,5vw,64px) 0 0; max-width:11.5ch; }
+  .alt13 .a13-def { font-size:clamp(21px,2.4vw,34px); line-height:1.22; letter-spacing:-.018em; max-width:27em; margin:clamp(22px,3.5vw,44px) 0 0; }
+  .alt13 .a13-label { display:inline-block; font:700 .42em/1 'JetBrains Mono',monospace; letter-spacing:0; text-transform:uppercase; border:2px solid currentColor; padding:.3em .5em; vertical-align:middle; white-space:nowrap; }
+
+  /* ---------- The graph: one row per commit or record ---------- */
+  .alt13 .r13-c { display:grid; grid-template-columns:var(--railw) minmax(0,1fr); column-gap:var(--gut); --ny:calc(var(--pt) + var(--ml) / 2); }
+  .alt13 .r13-c.has-tags { --ny:calc(var(--pt) + var(--tagfs) * .64); }
+  .alt13 .r13-rail { position:relative; }
+  .alt13 .r13-v { position:absolute; left:calc(var(--rp) + var(--l) * var(--gap) - var(--sw) / 2); width:var(--sw); background:#000; }
+  .alt13 .r13-d { position:absolute; left:calc(var(--rp) + var(--l) * var(--gap)); width:calc(var(--k) * var(--gap)); height:calc(var(--k) * var(--gap) * .667); overflow:visible; }
+  .alt13 .r13-d line { stroke:#000; stroke-width:var(--sw); stroke-linecap:round; }
+  .alt13 .r13-node { position:absolute; z-index:1; left:calc(var(--rp) + var(--l) * var(--gap) - var(--node) / 2); top:calc(var(--ny) - var(--node) / 2); width:var(--node); height:var(--node); border-radius:50%; background:#000; border:var(--sw) solid #000; transition:background-color .3s; }
+  .alt13 .r13-node.is-ring { background:#fff; }
+  .alt13 .r13-hook { position:absolute; left:calc(var(--rp) + var(--l) * var(--gap)); right:calc(-1 * var(--gut)); top:calc(var(--ny) - var(--sw) / 2); height:var(--sw); background:#000; transform-origin:left; }
+
+  .alt13 .r13-body { padding:var(--pt) 0 0; min-width:0; }
+  .alt13 .r13-meta { margin:0; font:500 15px/var(--ml) 'JetBrains Mono',monospace; display:flex; flex-wrap:wrap; align-items:center; gap:0 14px; min-height:var(--ml); }
+  .alt13 .r13-hash { font-weight:700; }
+  .alt13 .r13-who { color:var(--muted); }
+  .alt13 .r13-ref { border:2px solid #000; padding:0 .5em; line-height:18px; font-weight:700; }
+  .alt13 .r13-subj { font-size:clamp(34px,5.6vw,84px); line-height:.98; letter-spacing:-.045em; font-weight:700; margin:.22em 0 0; max-width:15ch; }
+  .alt13 .r13-c.is-small .r13-subj { font-size:clamp(26px,3.2vw,46px); max-width:24ch; letter-spacing:-.035em; }
+
+  /* Tags: annotated tags hang off their commit, in the heaviest type on the page. */
+  .alt13 .r13-tags { list-style:none; margin:0 0 clamp(18px,2vw,28px); padding:0; display:flex; flex-direction:column; gap:6px; align-items:flex-start; }
+  .alt13 .r13-tags li { background:#000; color:#fff; font:700 var(--tagfs)/1 'Instrument Sans',sans-serif; letter-spacing:-.045em; padding:.14em .32em .14em .26em; white-space:nowrap; max-width:100%; }
+  .alt13 .r13-tags li + li { font-size:calc(var(--tagfs) * .72); }
+
+  .alt13 .r13-text { margin-top:clamp(20px,2.4vw,36px); }
+  .alt13 .r13-text p { font-size:clamp(19px,1.7vw,24px); line-height:1.4; letter-spacing:-.01em; max-width:33em; margin:0; }
+  .alt13 .r13-text p + p { margin-top:.75em; }
+  .alt13 .r13-cmd { display:block; margin:clamp(20px,2.4vw,32px) 0 0; font:700 clamp(15px,1.55vw,22px)/1.45 'JetBrains Mono',monospace; overflow-wrap:anywhere; }
+  .alt13 .r13-cmd + .r13-cmd { margin-top:.3em; }
+  .alt13 .r13-cmd .is-yours { font-weight:400; }
+
+  /* Body layout: prose beside its artifact on wide screens. */
+  .alt13 .r13-split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(32px,4.5vw,80px); align-items:start; margin-top:clamp(20px,2.4vw,36px); }
+  .alt13 .r13-split > :first-child > :first-child, .alt13 .r13-split > * > .r13-text:first-child, .alt13 .r13-split > .r13-text { margin-top:0; }
+  .alt13 .r13-split > * > :first-child { margin-top:0; }
+  .alt13 .r13-c.is-small .r13-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:clamp(32px,4.5vw,80px); align-items:start; }
+  .alt13 .r13-c.is-small .r13-meta { grid-column:1 / -1; }
+  .alt13 .r13-c.is-small .r13-body > :not(.r13-meta):not(.r13-subj) { grid-column:2; grid-row:2; margin-top:0; }
+  .alt13 .r13-c.is-small .r13-body > .r13-text { padding-top:.5em; }
+  .alt13 .r13-meta .a13-label { font-size:11px; padding:3px 6px; line-height:1; }
+  @media (max-width:1100px) {
+    .alt13 .r13-split { grid-template-columns:minmax(0,1fr); }
+    .alt13 .r13-c.is-small .r13-body { display:block; }
+    .alt13 .r13-c.is-small .r13-body > .r13-text { margin-top:clamp(16px,2vw,28px); }
+  }
+
+  /* Motion: lines draw down, nodes land, tags slide out along their hook. */
+  .a13-anim .alt13 .r13-c:not(.is-in) .r13-v { transform:scaleY(0); }
+  .a13-anim .alt13 .r13-c:not(.is-in) .r13-node { transform:scale(0); }
+  .a13-anim .alt13 .r13-c:not(.is-in) .r13-hook { transform:scaleX(0); }
+  .a13-anim .alt13 .r13-c:not(.is-in) .r13-tags li { clip-path:inset(0 100% 0 0); }
+  .a13-anim .alt13 .r13-c:not(.is-in) .r13-d { opacity:0; }
+  .a13-anim .alt13 .r13-v { transform-origin:top; transition:transform .5s cubic-bezier(.3,.7,.2,1); }
+  .a13-anim .alt13 .r13-node { transition:transform .35s cubic-bezier(.3,1.5,.5,1) .25s, background-color .3s; }
+  .a13-anim .alt13 .r13-hook { transition:transform .35s cubic-bezier(.3,.7,.2,1) .45s; }
+  .a13-anim .alt13 .r13-d { transition:opacity .2s .3s; }
+  .a13-anim .alt13 .r13-tags li { clip-path:inset(0 0 0 0); transition:clip-path .55s cubic-bezier(.3,.7,.2,1); transition-delay:calc(.7s + var(--i, 0) * .12s); }
+  @media (prefers-reduced-motion:reduce) { .alt13 * { transition:none !important; animation:none !important; } }
+
+  @media (max-width:700px) {
+    .alt13 { --pt:56px; }
+    .alt13 .a13-switch { font-size:15px; }
+  }
+</style>

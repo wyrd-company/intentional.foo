@@ -1,0 +1,70 @@
+---
+// One row of the history: the graph's rail on the left, the commit (or record)
+// on the right. Lanes are numbered from 0, the main line, to the right.
+//   through  lanes that pass this row without stopping
+//   node     the lane this row's node sits on; kind 'ring' is a step that
+//            wrote nothing to history, 'none' draws no node
+//   above / below   draw the node's own lane into and out of the node
+//   forks    lanes that branch off this node, at the logo's angle
+//   merges   lanes that join this node from above
+//   tags     annotated tags on this commit, hung off the node
+interface Props {
+  id: string;
+  subject: string;
+  hash?: string;
+  who?: string;
+  refs?: string[];
+  tags?: string[];
+  through?: number[];
+  node?: number;
+  kind?: 'commit' | 'ring' | 'none';
+  above?: boolean;
+  below?: boolean;
+  forks?: number[];
+  merges?: number[];
+  small?: boolean;
+  class?: string;
+  [key: `data-${string}`]: string | undefined;
+}
+const {
+  id, subject, hash, who, refs = [], tags = [], through = [], node = 0, kind = 'commit',
+  above = true, below = true, forks = [], merges = [], small = false, class: cls, ...rest
+} = Astro.props;
+const rise = (k: number) => `${k} * var(--gap) * .667`;
+---
+<section class:list={['r13-c', cls, { 'has-tags': tags.length > 0, 'is-small': small }]} aria-labelledby={id} {...rest}>
+  <div class="r13-rail" aria-hidden="true">
+    {through.map((l) => <span class="r13-v" data-lane={l} style={`--l:${l};top:0;bottom:0`} />)}
+    {above && <span class="r13-v" data-lane={node} style={`--l:${node};top:0;height:var(--ny)`} />}
+    {below && <span class="r13-v" data-lane={node} style={`--l:${node};top:var(--ny);bottom:0`} />}
+    {forks.map((l) => (
+      <>
+        <svg class="r13-d" data-lane={l} style={`--l:${node};--k:${l - node};top:var(--ny)`}><line x1="0" y1="0" x2="100%" y2="100%" /></svg>
+        <span class="r13-v" data-lane={l} style={`--l:${l};top:calc(var(--ny) + ${rise(l - node)});bottom:0`} />
+      </>
+    ))}
+    {merges.map((l) => (
+      <>
+        <span class="r13-v" data-lane={l} style={`--l:${l};top:0;height:calc(var(--ny) - ${rise(l - node)})`} />
+        <svg class="r13-d" data-lane={l} style={`--l:${node};--k:${l - node};top:calc(var(--ny) - ${rise(l - node)})`}><line x1="0" y1="100%" x2="100%" y2="0" /></svg>
+      </>
+    ))}
+    {tags.length > 0 && <span class="r13-hook" style={`--l:${node}`} />}
+    {kind !== 'none' && <span class:list={['r13-node', { 'is-ring': kind === 'ring' }]} style={`--l:${node}`} />}
+  </div>
+  <div class="r13-body">
+    {tags.length > 0 && (
+      <ul class="r13-tags" aria-label="Tags on this commit">
+        {tags.map((t, i) => <li style={`--i:${i}`}><span class="a13-sr">Tag </span>{t}</li>)}
+      </ul>
+    )}
+    <p class="r13-meta">
+      {hash && <span class="r13-hash"><span class="a13-sr">Commit </span>{hash}</span>}
+      {refs.map((r) => <span class="r13-ref">{r}</span>)}
+      <slot name="meta" />
+      {who && <span class="r13-who">{who}</span>}
+    </p>
+    <h2 id={id} class="r13-subj">{subject}</h2>
+    <slot />
+  </div>
+</section>

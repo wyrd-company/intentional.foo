@@ -1,0 +1,75 @@
+---
+// The files of the apply commit. Choosing a file shows its change. Radios and
+// CSS only, so it works without JavaScript and with the arrow keys.
+import { ecosystems, unitOf } from './data';
+const show = ecosystems.map((e) => `.alt13 .r13-files:has(#f13-${e.id}:checked) .r13-blob[data-f="${e.id}"]{display:block}`).join('');
+const parts = (line: string) => line.split('{v}');
+---
+<div class="r13-files">
+  <fieldset>
+    <legend>Files in this commit <span>Choose one to see what changed in it</span></legend>
+    {ecosystems.map((e, i) => (
+      <label>
+        <input type="radio" name="f13" id={`f13-${e.id}`} value={e.id} checked={i === 0} />
+        <span class="r13-fname">{e.label}</span>
+        <span class="r13-fpath">{e.file}</span>
+        <span class="r13-fstat">{e.noFileChange ? 'unchanged' : '1 line'}</span>
+      </label>
+    ))}
+  </fieldset>
+  <div class="r13-blobs">
+    {ecosystems.map((e) => (
+      <figure class="r13-blob" data-f={e.id}>
+        <figcaption><code>{e.file}</code><span>{unitOf[e.id]}</span></figcaption>
+        <pre><code>{e.lines.map((l) => {
+          if (!l.includes('{v}')) return <span class="r13-ln">{l || ' '}</span>;
+          const [a, b] = parts(l);
+          if (e.noFileChange) return <span class="r13-ln">{a}{e.to}{b}</span>;
+          return (
+            <>
+              <span class="r13-ln is-del"><span class="r13-mk" aria-hidden="true">−</span><span class="a13-sr">Removed: </span><del>{a}{e.from}{b}</del></span>
+              <span class="r13-ln is-add"><span class="r13-mk" aria-hidden="true">+</span><span class="a13-sr">Added: </span><ins>{a}<b>{e.to}</b>{b}</ins></span>
+            </>
+          );
+        })}</code></pre>
+        <p>{e.note}</p>
+      </figure>
+    ))}
+  </div>
+</div>
+<style is:inline set:html={show}></style>
+<style is:global>
+  .alt13 .r13-files { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr); gap:clamp(24px,3.5vw,56px); margin-top:clamp(36px,4.5vw,64px); align-items:start; }
+  .alt13 .r13-files fieldset { border:0; margin:0; padding:0; min-width:0; }
+  .alt13 .r13-files legend { padding:0; font:700 15px/1.3 'JetBrains Mono',monospace; margin-bottom:14px; }
+  .alt13 .r13-files legend span { display:block; font-weight:400; color:var(--muted); font-family:'Instrument Sans',sans-serif; font-size:16px; margin-top:2px; }
+  .alt13 .r13-files label { display:grid; grid-template-columns:auto minmax(0,1fr) auto; column-gap:14px; align-items:baseline; padding:9px 0; cursor:pointer; position:relative; }
+  .alt13 .r13-files input { appearance:none; margin:0; width:var(--node); height:var(--node); border-radius:50%; border:var(--sw) solid #000; background:#fff; align-self:center; grid-row:span 2; cursor:pointer; transition:background-color .2s; }
+  .alt13 .r13-files input:checked { background:#000; }
+  .alt13 .r13-files input:focus-visible { outline:3px solid #000; outline-offset:3px; }
+  .alt13 .r13-fname { font-size:clamp(21px,2vw,30px); font-weight:700; letter-spacing:-.03em; line-height:1.1; }
+  .alt13 .r13-fstat { font:500 13px 'JetBrains Mono',monospace; color:var(--muted); grid-row:1; grid-column:3; }
+  .alt13 .r13-fpath { font:400 13px/1.4 'JetBrains Mono',monospace; color:var(--muted); grid-column:2 / 4; overflow-wrap:anywhere; }
+  .alt13 .r13-files label:has(input:checked) .r13-fname { text-decoration:underline; text-decoration-thickness:var(--sw); text-underline-offset:.16em; }
+  .alt13 .r13-files label:hover .r13-fname { text-decoration:underline; text-decoration-thickness:.06em; text-underline-offset:.16em; }
+  .alt13 .r13-files label:has(input:focus-visible) { outline:none; }
+
+  .alt13 .r13-blob { display:none; margin:0; }
+  .alt13 .r13-blob figcaption { display:flex; justify-content:space-between; gap:8px 16px; flex-wrap:wrap; font:700 clamp(14px,1.3vw,18px)/1.4 'JetBrains Mono',monospace; padding-bottom:12px; border-bottom:var(--sw) solid #000; }
+  .alt13 .r13-blob figcaption span { font-weight:400; }
+  .alt13 .r13-blob figcaption span::before { content:'release unit '; color:var(--muted); }
+  .alt13 .r13-blob pre { white-space:normal; margin:0; padding:clamp(14px,1.6vw,24px) 0; font-size:clamp(13px,1.45vw,21px); line-height:1.65; overflow-x:auto; }
+  .alt13 .r13-blob pre code { font-size:1em; }
+  .alt13 .r13-ln { display:block; white-space:pre; padding-left:1.6em; position:relative; }
+  .alt13 .r13-mk { position:absolute; left:.4em; }
+  .alt13 .r13-ln del { text-decoration:line-through; text-decoration-thickness:2px; color:var(--muted); }
+  .alt13 .r13-ln ins { text-decoration:none; }
+  .alt13 .r13-ln.is-add { background:#000; color:#fff; margin-right:-1px; }
+  .alt13 .r13-ln.is-add b { font-weight:700; }
+  .alt13 .r13-blob p { margin:0; padding-top:14px; border-top:var(--sw) solid #000; font-size:clamp(17px,1.4vw,20px); line-height:1.4; }
+  .a13-anim .alt13 .r13-blob .r13-ln.is-add { animation:r13-wipe .5s cubic-bezier(.3,.7,.2,1) .12s both; }
+  .a13-anim .alt13 .r13-blob .r13-ln.is-del del { animation:r13-strike .35s ease-out both; }
+  @keyframes r13-wipe { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0 0 0); } }
+  @keyframes r13-strike { from { text-decoration-color:transparent; } }
+  @media (max-width:900px) { .alt13 .r13-files { grid-template-columns:minmax(0,1fr); } }
+</style>

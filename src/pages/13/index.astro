@@ -1,0 +1,288 @@
+---
+import Layout from './_components/Layout.astro';
+import Commit from './_components/Commit.astro';
+import FilePicker from './_components/FilePicker.astro';
+import { installs, units } from './_components/data';
+// Let long commands break after a slash rather than inside a word.
+const wbr = (c: string) => c.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\//g, '/<wbr>');
+
+// The page is one repository's history, read from the oldest commit down:
+// release units set up, a change made on a branch with its intent, merged,
+// applied, committed and tagged; then what happens after, which writes nothing.
+const intent = ['---', 'sample-library: minor', 'sample-module: minor', 'toolbox: minor', '---', '', 'Add a user-visible capability.'];
+const status = [
+  { unit: 'sample-library', now: '1.4.0', next: '1.5.0' },
+  { unit: 'sample-module', now: 'v1.4.0', next: 'v1.5.0' },
+  { unit: 'toolbox', now: '1.4.0', next: '1.5.0' },
+];
+const record = [
+  ['Version', '1.5.0, for the release unit sample-library'],
+  ['Commit', '5b0e9a2, the commit it was applied in'],
+  ['Made by', 'the Intentional version that planned it'],
+  ['Plan digest', 'the release plan you previewed, bound to the tag'],
+  ['Tagger', 'Intentional <intentional@wyrd.company>'],
+];
+const checks = [
+  'The tag is annotated, carries a valid tag record, and is tagged by Intentional at the time of its commit.',
+  'The release plan, recomputed at the commit it was planned from, has the digest the tag carries.',
+  'The release commit holds exactly what applying that plan writes, and none of the intents it consumed.',
+  'Every tag the plan names exists at that commit, for the same plan.',
+];
+const codes = [
+  ['tag-not-annotated', 'The tag is lightweight, so it carries no tag record.'],
+  ['plan-digest-mismatch', 'The recomputed plan does not match the digest in the tag record.'],
+  ['materialized-tree-mismatch', 'The release commit does not hold what applying the plan writes.'],
+  ['identity-tag-missing', 'A tag the plan names is missing at the release commit.'],
+];
+---
+<Layout title="intentional: versions, decided when the change is made" product="cli" lanes={2} description="intentional computes the next version of everything your repository releases, writes it into your manifests and changelogs, and records the release as annotated Git tags.">
+  <header class="a13-hero">
+    <img src="/brand/logo.svg" alt="intentional" class="a13-logo" width="160" height="160" />
+    <h1>Versions, decided when the change is made.</h1>
+    <p class="a13-def"><code>intentional</code> is a command line tool that computes the next version of everything your repository releases, writes it into your manifests and changelogs, and records the release as annotated Git tags.</p>
+    <div class="c13-install" id="install">
+      <h2 class="a13-sr">Install</h2>
+      <ul>
+        {installs.map((t, i) => (
+          <li class:list={{ 'is-first': i === 0 }}>
+            <span class="c13-ik">{t.label}</span>
+            <code set:html={wbr(t.cmd)} />
+            <button type="button" data-a13-copy={t.cmd} aria-label={`Copy the ${t.label} command`} hidden>Copy</button>
+          </li>
+        ))}
+      </ul>
+      <p class="c13-hlinks"><span>Needs only Git.</span><a href="/5/docs/">Read the docs</a><a href="https://github.com/wyrd-company/intentional">Source on GitHub</a></p>
+    </div>
+  </header>
+
+  <div class="c13-history">
+    <p class="c13-intro">One release, as its history. Read it from the oldest commit down.</p>
+
+    <Commit id="c-init" hash="e3b7d10" who="you" subject="Set up release units" above={false} forks={[1]}>
+      <div class="r13-split">
+      <div>
+      <code class="r13-cmd">intentional init</code>
+      <div class="r13-text">
+        <p><code>init</code> finds the manifests in the repository and proposes release units, with the evidence for each, for you to confirm. A release unit is whatever ships as one: one version, one changelog, one primary tag. It can write that version into one manifest, several, or none.</p>
+        <p>The result is a committed release model, which release processes read instead of rediscovering your repository. It works on repositories that have released before, and can take over from Changesets.</p>
+      </div>
+      </div>
+      <ul class="c13-units">
+        {units.map((u) => (
+          <li>
+            <h3><code>{u.id}</code></h3>
+            <p class="c13-ukind">{u.kind}</p>
+            <p class="c13-ufiles">{u.files.length ? u.files.join(', ') : 'No file holds the version. The tag is the version.'}</p>
+            <p class="c13-utag"><span class="a13-sr">Its tags are named </span><span class="c13-tmpl">{u.template}</span></p>
+          </li>
+        ))}
+      </ul>
+      </div>
+    </Commit>
+
+    <Commit id="c-add" hash="9c41a7e" refs={['capability']} who="you" subject="Add a user-visible capability" node={1} through={[0]}>
+      <div class="r13-split"><div>
+      <div class="r13-text">
+        <p>Say what the change means when you make it, and who it affects. <code>intentional add</code> asks, or takes flags, and writes a small Markdown intent: the release units, how significant the change is (major, minor or patch), and the changelog text.</p>
+        <p>It is committed with the change it describes, by the person who made it.</p>
+      </div>
+      <code class="r13-cmd">intentional add</code>
+      </div>
+      <figure class="c13-file">
+        <figcaption><code>.intentional/intents/</code><span>new file in this commit</span></figcaption>
+        <pre><code>{intent.map((l) => <span class="r13-ln">{l || ' '}</span>)}</code></pre>
+      </figure>
+      </div>
+    </Commit>
+
+    <Commit id="c-status" kind="ring" node={1} through={[0]} subject="See the next version first">
+      <code slot="meta" class="r13-hash">intentional status</code>
+      <span slot="meta" class="r13-who">writes nothing</span>
+      <div class="r13-split">
+        <div class="r13-text">
+          <p>A hollow node is a step that leaves no trace in history. <code>status</code> reads the current versions from the tags, and shows the pending intents, the next versions they lead to, and any drift between manifests and tags.</p>
+          <p>In continuous integration, <code>intentional check</code> fails on a release problem before it ships.</p>
+        </div>
+        <div>
+          <table class="c13-status">
+            <caption class="a13-sr">Pending release</caption>
+            <thead><tr><th scope="col">Release unit</th><th scope="col">From its tags</th><th scope="col">Next</th></tr></thead>
+            <tbody>
+              {status.map((s) => <tr><th scope="row"><code>{s.unit}</code></th><td>{s.now}</td><td>{s.next}</td></tr>)}
+            </tbody>
+          </table>
+          <p class="c13-aside">One intent, minor, names all three units. No drift.</p>
+        </div>
+      </div>
+    </Commit>
+
+    <Commit id="c-merge" hash="c81f3e0" who="you" subject="Merge the change with its intent" merges={[1]} small>
+      <div class="r13-text">
+        <p>What changed, and what it means for the version, arrive in main together. Nothing has to be reconstructed at release time.</p>
+      </div>
+    </Commit>
+
+    <Commit id="c-apply" hash="5b0e9a2" refs={['HEAD → main']} who="committed by you, tagged by intentional" subject="Apply release" tags={['sample-library@1.5.0', 'v1.5.0', 'toolbox@1.5.0']}>
+      <div class="r13-split">
+        <div>
+          <div class="r13-text">
+            <p><code>apply</code> writes the next version into every manifest and changelog in one planned operation, and consumes the intent. You commit. <code>tag</code> creates the annotated tags that establish the release, from the same plan you previewed.</p>
+          </div>
+          <div class="c13-cmds">
+            <code class="r13-cmd">intentional plan &gt; release-plan.json</code>
+            <code class="r13-cmd">intentional apply</code>
+            <code class="r13-cmd"><span class="is-yours">git commit -am "Apply release"</span></code>
+            <code class="r13-cmd">intentional tag --plan release-plan.json</code>
+          </div>
+        </div>
+        <div class="c13-record">
+          <h3>What the tag <span>sample-library@1.5.0</span> records</h3>
+          <dl>
+            {record.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+          <p>The tags, not a service or a file, are the authority for what was released.</p>
+        </div>
+      </div>
+      <FilePicker />
+      <p class="c13-aside">Also in this commit: each unit's changelog, and the intent, removed. Only version fields change; every other byte of each manifest stays as you wrote it.</p>
+    </Commit>
+
+    <Commit id="c-push" kind="ring" subject="Push, build and publish your way" small>
+      <code slot="meta" class="r13-hash">git push --follow-tags</code>
+      <span slot="meta" class="r13-who">yours</span>
+      <div class="r13-text">
+        <p>Intentional never commits, pushes, publishes or calls a hosting platform. It versions and tags, so it fits the release process you already have.</p>
+      </div>
+    </Commit>
+
+    <Commit id="c-verify" kind="ring" subject="Check any release from Git alone">
+      <code slot="meta" class="r13-hash">intentional verify sample-library@1.5.0</code>
+      <span slot="meta" class="r13-who">anyone, any time later</span>
+      <div class="r13-split">
+        <div>
+          <div class="r13-text">
+            <p>From any of a release's tags, offline, with no credentials. It exits 0 when every check passes, and reports each failure with a stable code.</p>
+          </div>
+          <ol class="c13-checks">
+            {checks.map((c) => <li>{c}</li>)}
+          </ol>
+        </div>
+        <table class="c13-codes">
+          <caption>Failures, by code</caption>
+          <tbody>
+            {codes.map(([c, m]) => <tr><th scope="row"><code>{c}</code></th><td>{m}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </Commit>
+
+    <Commit id="c-skill" kind="ring" subject="Give your coding agent the same workflow" small forks={[1]}>
+      <code slot="meta" class="r13-hash">intentional skill</code>
+      <div class="r13-text">
+        <p>Each installed version carries its own workflow guide and prints it as a ready-to-install <code>SKILL.md</code>, so an agent's instructions always match the tool it runs.</p>
+      </div>
+    </Commit>
+
+    <Commit id="c-release" kind="ring" node={1} through={[0]} below={false} subject="Take each version further" small class="c13-onward">
+      <span slot="meta" class="r13-hash">Intentional Release</span>
+      <span slot="meta" class="a13-label">Early preview</span>
+      <div class="r13-text">
+        <p>Intentional Release carries each tag through build, staging, approval and publication, to everywhere your users get it. <a href="/13/release/">See Intentional Release</a></p>
+      </div>
+    </Commit>
+
+    <Commit id="c-next" kind="ring" below={false} subject="Start your history" class="c13-next">
+      <span slot="meta" class="r13-hash">your next commit</span>
+      <ul class="c13-again">
+        {installs.slice(0, 3).map((t) => (
+          <li><code set:html={wbr(t.cmd)} /><button type="button" data-a13-copy={t.cmd} aria-label={`Copy the ${t.label} command`} hidden>Copy</button></li>
+        ))}
+      </ul>
+      <div class="r13-text">
+        <p>Then run <code>intentional init</code>. Prebuilt for Linux (x64, arm64), macOS (arm64) and Windows (x64); anywhere else, Cargo builds it from source. <a href="/5/docs/">Get started in the docs</a></p>
+      </div>
+    </Commit>
+  </div>
+</Layout>
+<style is:global>
+  .alt13 .c13-install { margin-top:clamp(40px,5.5vw,80px); max-width:1100px; }
+  .alt13 .c13-install ul { list-style:none; margin:0; padding:0; }
+  .alt13 .c13-install li { display:grid; grid-template-columns:9em minmax(0,1fr) auto; gap:4px 20px; align-items:baseline; padding:8px 0; }
+  .alt13 .c13-install li code { font-size:clamp(15px,1.5vw,20px); overflow-wrap:break-word; }
+  .alt13 .c13-install li.is-first { padding:0 0 14px; }
+  .alt13 .c13-install li.is-first code { font-size:clamp(19px,2.3vw,32px); font-weight:700; letter-spacing:-.01em; }
+  .alt13 .c13-ik { font-size:15px; font-weight:600; color:var(--muted); }
+  .alt13 .c13-install li.is-first .c13-ik { color:#000; }
+  .alt13 [data-a13-copy] { font:700 15px 'Instrument Sans',sans-serif; background:#000; color:#fff; border:0; padding:8px 16px; cursor:pointer; align-self:center; }
+  .alt13 [data-a13-copy]:hover { text-decoration:underline; }
+  .alt13 .c13-install li:not(.is-first) [data-a13-copy] { background:#fff; color:#000; box-shadow:inset 0 0 0 2px #000; padding:5px 12px; font-size:14px; }
+  .alt13 .c13-hlinks { display:flex; flex-wrap:wrap; gap:8px 28px; margin:18px 0 0; font-weight:600; }
+  .alt13 .c13-hlinks span { font-weight:400; }
+
+  .alt13 .c13-history { margin-top:clamp(72px,9vw,140px); }
+  .alt13 .c13-intro { margin:0; font:500 15px/1.4 'JetBrains Mono',monospace; padding-left:calc(var(--railw) + var(--gut)); }
+
+  .alt13 .c13-units { list-style:none; margin:clamp(20px,2.4vw,32px) 0 0; padding:0; display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(28px,3vw,44px); }
+  .alt13 .c13-units h3 { margin:0; font:700 clamp(16px,1.4vw,20px) 'JetBrains Mono',monospace; }
+  .alt13 .c13-units h3 code { font-size:1em; }
+  .alt13 .c13-ukind { margin:.2em 0 0; font-size:clamp(28px,3vw,44px); font-weight:700; letter-spacing:-.04em; line-height:1.05; }
+  .alt13 .c13-units li { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:20px; align-items:baseline; }
+  .alt13 .c13-units h3, .alt13 .c13-ufiles { grid-column:1 / -1; }
+  .alt13 .c13-ufiles { margin:.4em 0 0; font:400 14px/1.5 'JetBrains Mono',monospace; color:var(--muted); grid-row:3; }
+  .alt13 .c13-ukind { grid-row:2; }
+  .alt13 .c13-utag { margin:0; grid-row:2; grid-column:2; display:flex; align-items:center; gap:10px; }
+  /* A tag name that does not exist yet: the hook is drawn, the slab is not. */
+  .alt13 .c13-utag::before { content:''; width:clamp(20px,2.4vw,40px); height:var(--sw); background:#000; }
+  .alt13 .c13-tmpl { font:700 clamp(18px,1.7vw,26px) 'JetBrains Mono',monospace; letter-spacing:-.02em; }
+
+  .alt13 .c13-file { margin:clamp(20px,2.4vw,32px) 0 0; max-width:760px; }
+  .alt13 .c13-file figcaption { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 16px; font:700 clamp(14px,1.3vw,18px)/1.4 'JetBrains Mono',monospace; padding-bottom:12px; border-bottom:var(--sw) solid #000; }
+  .alt13 .c13-file figcaption span { font-weight:400; color:var(--muted); }
+  .alt13 .c13-file pre { white-space:normal; margin:0; padding:clamp(14px,1.6vw,24px) 0 0; font-size:clamp(14px,1.6vw,23px); line-height:1.6; overflow-x:auto; }
+  .alt13 .c13-file pre code { font-size:1em; }
+  .alt13 .c13-file .r13-ln { padding-left:0; }
+
+  .alt13 .c13-status { margin-top:clamp(28px,3.5vw,48px); border-collapse:collapse; width:100%; max-width:980px; }
+  .alt13 .c13-status thead th { text-align:left; font:500 14px 'JetBrains Mono',monospace; color:var(--muted); padding:0 16px 10px 0; border-bottom:var(--sw) solid #000; }
+  .alt13 .c13-status tbody th { text-align:left; font-weight:700; padding:14px 16px 10px 0; font-size:clamp(15px,1.5vw,21px); }
+  .alt13 .c13-status td { font-size:clamp(28px,4vw,60px); font-weight:700; letter-spacing:-.045em; line-height:1; padding:12px 16px 8px 0; font-variant-numeric:tabular-nums; }
+  .alt13 .c13-status td:nth-child(2) { color:var(--muted); font-weight:500; }
+  .alt13 .c13-aside { margin:clamp(18px,2vw,28px) 0 0; font-size:clamp(17px,1.4vw,20px); line-height:1.45; max-width:40em; }
+
+  .alt13 .r13-split > .c13-record, .alt13 .r13-split > .c13-codes, .alt13 .r13-split > .c13-file { margin-top:0; }
+  .alt13 .c13-cmds { margin-top:clamp(20px,2.4vw,32px); }
+  .alt13 .c13-cmds .r13-cmd { margin-top:.25em; }
+
+  .alt13 .c13-record { margin-top:clamp(48px,6vw,88px); max-width:1000px; }
+  .alt13 .c13-record h3 { margin:0; font-size:clamp(26px,3.2vw,46px); letter-spacing:-.04em; line-height:1.05; }
+  .alt13 .c13-record h3 span { white-space:nowrap; }
+  .alt13 .c13-record dl { margin:clamp(18px,2vw,28px) 0 0; border-left:var(--sw) solid #000; padding-left:clamp(16px,2vw,28px); }
+  .alt13 .c13-record dl div { display:grid; grid-template-columns:9em minmax(0,1fr); gap:4px 20px; padding:6px 0; }
+  .alt13 .c13-record dt { font:700 15px/1.6 'JetBrains Mono',monospace; }
+  .alt13 .c13-record dd { margin:0; font-size:clamp(17px,1.5vw,21px); line-height:1.4; }
+  .alt13 .c13-record > p { margin:clamp(16px,2vw,24px) 0 0; font-size:clamp(19px,1.7vw,24px); font-weight:600; letter-spacing:-.015em; }
+  @media (max-width:640px) { .alt13 .c13-record dl div { grid-template-columns:minmax(0,1fr); gap:0; } }
+
+  .alt13 .c13-checks { margin:clamp(24px,3vw,40px) 0 0; padding:0; list-style:none; counter-reset:c; max-width:1000px; }
+  .alt13 .c13-checks li { counter-increment:c; display:grid; grid-template-columns:2.2em minmax(0,1fr); padding:10px 0; font-size:clamp(18px,1.7vw,24px); line-height:1.35; letter-spacing:-.01em; }
+  .alt13 .c13-checks li::before { content:counter(c); font:700 .8em/1.6 'JetBrains Mono',monospace; }
+  .alt13 .c13-codes { margin-top:clamp(24px,3vw,40px); border-collapse:collapse; max-width:1000px; width:100%; }
+  .alt13 .c13-codes caption { text-align:left; font:700 15px 'JetBrains Mono',monospace; padding-bottom:10px; border-bottom:var(--sw) solid #000; }
+  .alt13 .c13-codes th { text-align:left; padding:12px 24px 0 0; vertical-align:baseline; white-space:nowrap; font-size:clamp(14px,1.3vw,18px); }
+  .alt13 .c13-codes td { padding:12px 0 0; font-size:clamp(16px,1.4vw,19px); line-height:1.4; vertical-align:baseline; }
+  @media (max-width:700px) { .alt13 .c13-codes tr { display:block; padding-top:10px; } .alt13 .c13-codes th, .alt13 .c13-codes td { display:block; padding:2px 0 0; white-space:normal; overflow-wrap:anywhere; } }
+
+  .alt13 .c13-onward .r13-subj a, .alt13 .c13-onward .r13-text a { font-weight:700; }
+  .alt13 .c13-next .r13-subj { font-size:clamp(44px,8.6vw,132px); max-width:none; line-height:.92; letter-spacing:-.05em; }
+  .alt13 .c13-again { list-style:none; margin:clamp(24px,3vw,40px) 0 0; padding:0; }
+  .alt13 .c13-again li { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:10px 0; max-width:1000px; }
+  .alt13 .c13-again li:first-child code { font-size:clamp(17px,2.4vw,34px); font-weight:700; }
+  .alt13 .c13-again code { font-size:clamp(14px,1.5vw,20px); overflow-wrap:break-word; }
+  @media (max-width:700px) {
+    .alt13 .c13-utag { grid-row:4; grid-column:1 / -1; margin-top:10px; }
+    .alt13 .c13-install li { grid-template-columns:minmax(0,1fr) auto; }
+    .alt13 .c13-install li code { grid-column:1 / 2; }
+    .alt13 .c13-install li .c13-ik { grid-column:1 / 3; }
+    .alt13 .c13-install li [data-a13-copy] { grid-column:2; grid-row:2; }
+  }
+</style>
