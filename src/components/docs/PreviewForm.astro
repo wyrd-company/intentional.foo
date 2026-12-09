@@ -1,0 +1,51 @@
+---
+// The early preview form. It posts to Static Forms, which emails us the
+// address and sends the reader to /waitlist-confirmed/. The script only checks
+// the address first, so a mistyped one gets a message here instead.
+interface Props { id: string }
+const { id } = Astro.props;
+const confirmed = new URL('/waitlist-confirmed/', Astro.site).href;
+---
+<div class="d15-ep" data-d15-ep>
+  <form data-d15-ep-form action="https://api.staticforms.dev/submit" method="POST" novalidate>
+    <input type="hidden" name="apiKey" value="sf_3ha45db65ai25lcglfme20fj" />
+    <input type="hidden" name="redirectTo" value={confirmed} />
+    <input type="hidden" name="subject" value="Intentional Release early preview" />
+    <input type="text" name="honeypot" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <label for={`${id}-email`}>Email address</label>
+    <div class="d15-ep-row">
+      <input id={`${id}-email`} name="email" type="email" required autocomplete="email" placeholder="you@example.com" aria-describedby={`${id}-err`} />
+      <button type="submit">Join the early preview</button>
+    </div>
+    <p class="d15-ep-err" id={`${id}-err`} data-d15-ep-err aria-live="polite"></p>
+  </form>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-d15-ep]').forEach((box) => {
+    const form = box.querySelector<HTMLFormElement>('[data-d15-ep-form]')!;
+    const input = form.querySelector<HTMLInputElement>('input[type=email]')!;
+    const err = box.querySelector<HTMLElement>('[data-d15-ep-err]')!;
+    form.addEventListener('submit', (e) => {
+      if (!input.checkValidity()) {
+        e.preventDefault();
+        err.textContent = 'Enter an email address, such as you@example.com.';
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        return;
+      }
+    });
+    input.addEventListener('input', () => { err.textContent = ''; input.removeAttribute('aria-invalid'); });
+  });
+</script>
+<style is:global>
+  .d15 .d15-ep { margin-top: 8px; max-width: 620px; }
+  .d15 .d15-ep label { display: block; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .d15 .d15-ep-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .d15 .d15-ep input { flex: 1 1 15em; min-width: 0; font: 500 17px/1.3 'Instrument Sans', sans-serif; border: 2px solid #000; border-radius: 0; padding: 12px 14px; background: #fff; color: #000; }
+  .d15 .d15-ep input::placeholder { color: #6b6b6b; opacity: 1; }
+  .d15 .d15-ep input[aria-invalid=true] { border-width: 3px; }
+  .d15 .d15-ep button { font: 700 17px/1.3 'Instrument Sans', sans-serif; background: #000; color: #fff; border: 2px solid #000; border-radius: 0; padding: 12px 20px; cursor: pointer; }
+  .d15 .d15-ep button:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .d15 .d15-ep-err { margin: 8px 0 0; font-weight: 600; min-height: 1.5em; font-size: 15px; }
+  @media (max-width: 480px) { .d15 .d15-ep button { flex: 1 1 100%; } }
+</style>

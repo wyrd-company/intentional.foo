@@ -1,0 +1,12 @@
+---
+import DocsLayout from '../../../components/docs/DocsLayout.astro';
+import PreviewForm from '../../../components/docs/PreviewForm.astro';
+import { Content, frontmatter, getHeadings } from '../../../docs/release-adopt.md';
+const headings = [...getHeadings(), { depth: 2, slug: 'early-preview', text: 'Join the early preview' }];
+---
+<DocsLayout title={frontmatter.title} description={frontmatter.description} section="release" current="release" headings={headings} badge="Early preview">
+  <Content />
+  <h2 id="early-preview">Join the early preview</h2>
+  <p>Intentional Release is in early preview. Leave your email address to join it.</p>
+  <PreviewForm id="d15-docs" />
+</DocsLayout>
