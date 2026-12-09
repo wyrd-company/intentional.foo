@@ -118,7 +118,7 @@ const around = [
           <span class="s-spur" aria-hidden="true"></span>
           <h3 class="s-unit-kind">{u.kind}</h3>
           <p class="s-unit-text">{u.text}</p>
-          <pre class="s-unit-cfg" aria-label={`Release unit configuration in .intentional/config.yml`}><code>{u.cfg}</code></pre>
+          <pre class="s-unit-cfg" role="region" tabindex="0" aria-label={`Release unit configuration in .intentional/config.yml`}><code>{u.cfg}</code></pre>
           <p class="s-unit-tag"><del class="s-unit-prev"><span class="s-sr">Previous tag </span><code>{u.prev}</code></del><ins class="s-unit-new"><span class="s-node on-branch" data-reach aria-hidden="true"></span><span class="s-sr">, now creates the tag </span><code>{u.tag}</code></ins></p>
         </div>
       ))}

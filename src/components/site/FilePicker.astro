@@ -26,7 +26,7 @@ const show = ecosystems.map((e) => `.site .s-fp:has(#s-f-${e.id}:checked) .s-blo
     {ecosystems.map((e) => (
       <figure class="s-blob" data-f={e.id}>
         <figcaption><code>{e.file}</code><span>release unit <b>{unitOf[e.id]}</b></span></figcaption>
-        <pre><code>{e.lines.map((l) => {
+        <pre tabindex="0"><code>{e.lines.map((l) => {
           if (!l.includes('{v}')) return <span class="s-dl">{l || ' '}</span>;
           const [a, b] = l.split('{v}');
           if (e.noFileChange) return <span class="s-dl">{a}{e.to}{b}</span>;
