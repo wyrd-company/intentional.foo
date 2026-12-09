@@ -1,0 +1,6 @@
+/* Shared by both layouts. */
+
+/* Moving between pages crossfades instead of flashing, for readers who have not asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
