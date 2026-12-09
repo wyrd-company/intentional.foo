@@ -12,9 +12,6 @@ const { title, product, description, noindex } = Astro.props;
 <html lang="en">
   <head>
     <Head title={title} description={description} noindex={noindex} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body class="site">
@@ -66,7 +63,7 @@ const { title, product, description, noindex } = Astro.props;
     --sp: clamp(104px, 13vw, 216px);       /* the run of line between sections */
     --h2: clamp(38px, 6.4vw, 100px);
     --ink: #000;
-    margin:0; background:#fff; color:#000; font-family:'Instrument Sans',system-ui,sans-serif; font-size:18px; line-height:1.5; -webkit-font-smoothing:antialiased; overflow-x:hidden; position:relative;
+    margin:0; background:#fff; color:#000; font-family:var(--font-sans); font-size:18px; line-height:1.5; -webkit-font-smoothing:antialiased; overflow-x:hidden; position:relative;
   }
   /* The box: everything, line included, is centred and at most 1200px wide. */
   /* overflow-x:clip keeps the Approve button's pulsing ring, which swells past the button, from widening the page on a phone. */
@@ -76,7 +73,7 @@ const { title, product, description, noindex } = Astro.props;
   .site a { color:inherit; text-decoration-line:underline; text-underline-offset:.18em; text-decoration-thickness:.07em; }
   .site a:hover { text-decoration-thickness:.14em; }
   .site :is(a, button, input, summary):focus-visible { outline:3px solid #000; outline-offset:4px; }
-  .site code, .site pre, .site .s-mono { font-family:'JetBrains Mono',ui-monospace,monospace; }
+  .site code, .site pre, .site .s-mono { font-family:var(--font-mono); }
   .site .s-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   .site .s-skip { position:absolute; left:-9999px; top:0; background:#000; color:#fff; padding:8px 14px; z-index:10; }
   .site .s-skip:focus { left:12px; top:12px; }
@@ -118,7 +115,7 @@ const { title, product, description, noindex } = Astro.props;
   .site .s-body code, .site .s-lede code { font-size:.88em; }
   .site .s-label { display:inline-block; font-size:clamp(14px,1vw,15px); font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
 
-  .site .s-btn { font:700 clamp(17px,1.4vw,20px)/1.2 'Instrument Sans',sans-serif; background:#000; color:#fff; border:0; border-radius:0; padding:14px 24px; cursor:pointer; }
+  .site .s-btn { font:700 clamp(17px,1.4vw,20px)/1.2 var(--font-sans); background:#000; color:#fff; border:0; border-radius:0; padding:14px 24px; cursor:pointer; }
   .site .s-btn:hover { text-decoration:underline; text-underline-offset:.2em; }
   .site .s-btn[aria-disabled=true] { cursor:progress; text-decoration:none; }
 

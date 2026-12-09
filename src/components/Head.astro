@@ -6,6 +6,7 @@ interface Props { title: string; description?: string; noindex?: boolean }
 const { title, description, noindex } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL('/brand/social-image.png', Astro.site).href;
+import { Font } from 'astro:assets';
 ---
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,3 +30,5 @@ const image = new URL('/brand/social-image.png', Astro.site).href;
 <link rel="icon" href="/favicon.ico" sizes="48x48" />
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<Font cssVariable="--font-sans" preload />
+<Font cssVariable="--font-mono" />

@@ -284,7 +284,7 @@ const questions = [
   .site [data-armed][data-approved=yes] .s-r-dest .s-lane { transition-delay:.3s; }
 
   /* Step states. The finished route (no script) is the default. */
-  .site .s-r-state { font:700 clamp(14px,1vw,15px)/1.4 'JetBrains Mono',monospace !important; text-transform:uppercase; letter-spacing:.03em; margin-top:.8em !important; }
+  .site .s-r-state { font:700 clamp(14px,1vw,15px)/1.4 var(--font-mono) !important; text-transform:uppercase; letter-spacing:.03em; margin-top:.8em !important; }
   .site .s-r-state:focus { outline:none; }
   .site .s-static { font-weight:600; }
   .site [data-js=on] .s-static { display:none; }
@@ -314,7 +314,7 @@ const questions = [
   .site .s-adopt-cmd { display:block; margin:clamp(20px,2.4vw,32px) 0 0; font-size:clamp(14px,1.5vw,21px); font-weight:700; overflow-wrap:anywhere; }
   .site .s-qs { margin:clamp(18px,2vw,28px) 0 0; padding:0 0 0 1.4em; display:grid; gap:clamp(10px,1.2vw,16px); }
   .site .s-qs li { font-size:clamp(20px,2.2vw,30px); font-weight:700; letter-spacing:-.03em; line-height:1.15; max-width:26ch; padding-left:.2em; }
-  .site .s-qs li::marker { font:700 .6em 'JetBrains Mono',monospace; }
+  .site .s-qs li::marker { font:700 .6em var(--font-mono); }
 
   /* The ladder: the chosen level and every level before it are filled. */
   .site .s-ladder { border:0; margin:clamp(28px,3.4vw,48px) 0 0; padding:0; min-width:0; display:grid; gap:clamp(20px,2.4vw,36px); }
@@ -334,7 +334,7 @@ const questions = [
   .site .s-ladder:has([value=proven]:checked) .s-lv[data-l="4"] .s-node,
   .site .s-ladder:has([value=tracked]:checked) .s-lv:is([data-l="3"],[data-l="4"]) .s-node,
   .site .s-ladder:has([value=versioned]:checked) .s-lv:is([data-l="2"],[data-l="3"],[data-l="4"]) .s-node { box-shadow:inset 0 0 0 calc(var(--sw) * .6) #757575; }
-  .site .s-lv:has(input:checked) .s-lv-name::after { content:'Chosen'; display:inline-block; margin-left:.9em; vertical-align:.55em; font:700 14px/1 'JetBrains Mono',monospace; letter-spacing:.04em; text-transform:uppercase; background:#000; color:#fff; padding:6px 8px; }
+  .site .s-lv:has(input:checked) .s-lv-name::after { content:'Chosen'; display:inline-block; margin-left:.9em; vertical-align:.55em; font:700 14px/1 var(--font-mono); letter-spacing:.04em; text-transform:uppercase; background:#000; color:#fff; padding:6px 8px; }
   @media (min-width:960px) { .site .s-lv { grid-template-columns:minmax(0,.9fr) minmax(0,1fr); } }
 
   .site .s-join-form { margin-top:clamp(32px,4vw,56px); }

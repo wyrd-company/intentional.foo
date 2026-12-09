@@ -32,9 +32,6 @@ const next = reading[at + 1];
 <html lang="en">
   <head>
     <Head title={`${title} · intentional docs`} description={description} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
   </head>
   <body class="docs">
     <a class="d-skip" href="#main">Skip to content</a>
@@ -165,14 +162,14 @@ const next = reading[at + 1];
     --wash: #f3f3f3;
     --pad: clamp(20px, 3vw, 40px);
     margin: 0; background: #fff; color: var(--ink);
-    font: 400 17px/1.65 'Instrument Sans', system-ui, sans-serif;
+    font: 400 17px/1.65 var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
   .docs *, .docs *::before, .docs *::after { box-sizing: border-box; }
   .docs a { color: inherit; text-decoration-line: underline; text-underline-offset: .18em; text-decoration-thickness: .07em; }
   .docs a:hover { text-decoration-thickness: .14em; }
   .docs :is(a, button, input, summary):focus-visible { outline: 3px solid #000; outline-offset: 3px; }
-  .docs code, .docs pre { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .docs code, .docs pre { font-family: var(--font-mono); }
   .docs .d-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .docs .d-skip { position: absolute; left: -9999px; top: 0; background: #000; color: #fff; padding: 8px 14px; z-index: 30; }
   .docs .d-skip:focus { left: 12px; top: 12px; }
@@ -184,7 +181,7 @@ const next = reading[at + 1];
   .docs .d-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0 18px; }
   .docs .d-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
   .docs .d-brand img { display: block; width: 30px; height: 30px; }
-  .docs .d-brand-docs { font: 500 14px 'JetBrains Mono', monospace; letter-spacing: 0; color: var(--mute); margin-left: 2px; }
+  .docs .d-brand-docs { font: 500 14px var(--font-mono); letter-spacing: 0; color: var(--mute); margin-left: 2px; }
   .docs .d-products { display: flex; gap: clamp(14px, 2vw, 28px); font-weight: 600; font-size: 16px; }
   .docs .d-products a { text-decoration: none; }
   .docs .d-products a:hover { text-decoration: underline; }
@@ -228,10 +225,10 @@ const next = reading[at + 1];
   .docs .d-side-sec.is-tail .d-rail::before { background: var(--rule); }
 
   .docs .d-badge { display: inline-block; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; line-height: 1; padding: 5px 8px 4px; border: 1.5px solid var(--ink); white-space: nowrap; }
-  .docs .d-badge-eb { margin-left: 12px; font-family: 'Instrument Sans', sans-serif; color: var(--ink); vertical-align: 1px; }
+  .docs .d-badge-eb { margin-left: 12px; font-family: var(--font-sans); color: var(--ink); vertical-align: 1px; }
 
   /* The page. */
-  .docs .d-eyebrow { margin: 0 0 14px; font: 500 14px 'JetBrains Mono', monospace; color: var(--mute); }
+  .docs .d-eyebrow { margin: 0 0 14px; font: 500 14px var(--font-mono); color: var(--mute); }
   .docs h1 { margin: 0; font-size: clamp(36px, 4.2vw, 54px); line-height: 1.04; letter-spacing: -.04em; font-weight: 700; }
   .docs .d-lede { margin: 16px 0 0; font-size: clamp(19px, 1.6vw, 22px); line-height: 1.4; letter-spacing: -.012em; max-width: 34em; }
   .docs .d-prose { margin-top: 36px; }
@@ -257,7 +254,7 @@ const next = reading[at + 1];
   .docs .d-otp-m { display: none; margin-top: 28px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
   .docs .d-otp-m summary, .docs .d-mnav summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 12px; padding: 12px 0; font-weight: 700; font-size: 15px; }
   .docs .d-otp-m summary::-webkit-details-marker, .docs .d-mnav summary::-webkit-details-marker { display: none; }
-  .docs .d-otp-m summary::after, .docs .d-mnav summary::after { content: '+'; margin-left: auto; font: 500 18px/1 'JetBrains Mono', monospace; }
+  .docs .d-otp-m summary::after, .docs .d-mnav summary::after { content: '+'; margin-left: auto; font: 500 18px/1 var(--font-mono); }
   .docs .d-otp-m[open] summary::after, .docs .d-mnav[open] summary::after { content: '\2013'; }
   .docs .d-otp-m .d-rail { margin: 0 0 14px; }
 
