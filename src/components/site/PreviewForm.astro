@@ -25,7 +25,12 @@ const confirmed = new URL('/waitlist-confirmed/', Astro.site).href;
     const form = box.querySelector<HTMLFormElement>('[data-s-ep-form]')!;
     const input = form.querySelector<HTMLInputElement>('input[type=email]')!;
     const err = box.querySelector<HTMLElement>('[data-s-ep-err]')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    let sent = false;
     form.addEventListener('submit', (e) => {
+      // A second submit after the first valid one is ignored; the button is
+      // disabled until the browser leaves the page (or returns to it from cache).
+      if (sent) { e.preventDefault(); return; }
       if (!input.checkValidity()) {
         e.preventDefault();
         err.textContent = 'Enter an email address, such as you@example.com.';
@@ -33,7 +38,10 @@ const confirmed = new URL('/waitlist-confirmed/', Astro.site).href;
         input.focus();
         return;
       }
+      sent = true;
+      button.disabled = true;
     });
+    addEventListener('pageshow', (e) => { if (e.persisted) { sent = false; button.disabled = false; } });
     input.addEventListener('input', () => { err.textContent = ''; input.removeAttribute('aria-invalid'); });
   });
 </script>
@@ -46,6 +54,7 @@ const confirmed = new URL('/waitlist-confirmed/', Astro.site).href;
   .site .s-ep input:focus-visible { outline:3px solid #000; outline-offset:4px; }
   .site .s-ep button { display:inline-flex; align-items:center; gap:14px; font:700 clamp(19px,1.9vw,28px)/1.2 'Instrument Sans',sans-serif; letter-spacing:-.02em; background:#fff; color:#000; border:0; border-radius:0; padding:12px clamp(4px,1.4vw,24px) 12px clamp(16px,1.8vw,28px); cursor:pointer; text-decoration:underline; text-decoration-thickness:.08em; text-underline-offset:.2em; white-space:nowrap; }
   .site .s-ep button:hover { text-decoration-thickness:.16em; }
+  .site .s-ep button:disabled { cursor:progress; text-decoration:none; }
   .site .s-ep-dot { width:var(--nd); height:var(--nd); border-radius:50%; box-shadow:inset 0 0 0 calc(var(--sw) * .6) #000; flex-shrink:0; transition:background-color .2s; }
   .site .s-ep button:hover .s-ep-dot, .site .s-ep button:focus-visible .s-ep-dot { background:#000; }
   .site .s-ep-err { margin:10px 0 0; font-weight:600; min-height:1.5em; }
