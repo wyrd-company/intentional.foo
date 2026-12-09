@@ -25,7 +25,12 @@ const confirmed = new URL('/waitlist-confirmed/', Astro.site).href;
     const form = box.querySelector<HTMLFormElement>('[data-d-ep-form]')!;
     const input = form.querySelector<HTMLInputElement>('input[type=email]')!;
     const err = box.querySelector<HTMLElement>('[data-d-ep-err]')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    let sent = false;
     form.addEventListener('submit', (e) => {
+      // A second submit after the first valid one is ignored; the button is
+      // disabled until the browser leaves the page (or returns to it from cache).
+      if (sent) { e.preventDefault(); return; }
       if (!input.checkValidity()) {
         e.preventDefault();
         err.textContent = 'Enter an email address, such as you@example.com.';
@@ -33,7 +38,10 @@ const confirmed = new URL('/waitlist-confirmed/', Astro.site).href;
         input.focus();
         return;
       }
+      sent = true;
+      button.disabled = true;
     });
+    addEventListener('pageshow', (e) => { if (e.persisted) { sent = false; button.disabled = false; } });
     input.addEventListener('input', () => { err.textContent = ''; input.removeAttribute('aria-invalid'); });
   });
 </script>
@@ -46,6 +54,7 @@ const confirmed = new URL('/waitlist-confirmed/', Astro.site).href;
   .docs .d-ep input[aria-invalid=true] { border-width: 3px; }
   .docs .d-ep button { font: 700 17px/1.3 'Instrument Sans', sans-serif; background: #000; color: #fff; border: 2px solid #000; border-radius: 0; padding: 12px 20px; cursor: pointer; }
   .docs .d-ep button:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .docs .d-ep button:disabled { cursor: progress; text-decoration: none; opacity: .7; }
   .docs .d-ep-err { margin: 8px 0 0; font-weight: 600; min-height: 1.5em; font-size: 15px; }
   @media (max-width: 480px) { .docs .d-ep button { flex: 1 1 100%; } }
 </style>
