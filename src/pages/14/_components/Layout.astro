@@ -1,0 +1,110 @@
+---
+import '../../../styles/tailwind.css';
+import AlternativeSwitcher from '../../../components/AlternativeSwitcher.astro';
+interface Props { title: string; product: 'cli' | 'release'; description?: string }
+const { title, product, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="alt14">
+    <a class="a14-skip" href="#main">Skip to content</a>
+    <nav class="a14-switch" aria-label="Products">
+      <a href="/14/" aria-current={product === 'cli' ? 'page' : undefined}>intentional</a>
+      <span aria-hidden="true">.</span>
+      <a href="/14/release/" aria-current={product === 'release' ? 'page' : undefined}>Release</a>
+    </nav>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="a14-foot a14-grid">
+      <span>Made by <a href="https://wyrd.company">Wyrd</a></span>
+      <span><a href={product === 'cli' ? '/5/docs/' : '/5/docs/release/'}>Docs</a></span>
+      <span><a href="https://github.com/wyrd-company/intentional">Source</a></span>
+    </footer>
+    <AlternativeSwitcher />
+  </body>
+</html>
+<style is:global>
+  /*
+   * Alternative 14: the version number. The page grid is MAJOR . MINOR . PATCH:
+   * three equal columns with a dot in each gutter. Numbers are the emphasis;
+   * the dot is the only ornament; black and white only.
+   */
+  .alt14 {
+    --a14-pad: clamp(20px, 4vw, 56px);
+    --a14-gut: clamp(18px, 3.6vw, 64px);
+    --a14-max: 1440px;
+    margin: 0; background: #fff; color: #000;
+    font-family: 'Instrument Sans', system-ui, sans-serif; font-size: 18px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
+  }
+  .alt14 *, .alt14 *::before, .alt14 *::after { box-sizing: border-box; }
+  .alt14 a { color: inherit; text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 2px; }
+  .alt14 :focus-visible { outline: 3px solid #000; outline-offset: 4px; }
+  .alt14 code, .alt14 pre, .alt14 .a14-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-ligatures: none; }
+  .alt14 .a14-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .alt14 [hidden] { display: none !important; }
+  .alt14 .a14-skip { position: absolute; left: -9999px; top: 8px; background: #000; color: #fff; padding: 8px 14px; z-index: 10; }
+  .alt14 .a14-skip:focus { left: 8px; }
+
+  /* The grid: major . minor . patch */
+  .alt14 .a14-grid {
+    display: grid; grid-template-columns: minmax(0,1fr) var(--a14-gut) minmax(0,1fr) var(--a14-gut) minmax(0,1fr);
+    max-width: var(--a14-max); margin: 0 auto; padding: 0 var(--a14-pad);
+  }
+  .alt14 .c1 { grid-column: 1; } .alt14 .c2 { grid-column: 3; } .alt14 .c3 { grid-column: 5; }
+  .alt14 .c12 { grid-column: 1 / 4; } .alt14 .c23 { grid-column: 3 / 6; } .alt14 .call { grid-column: 1 / -1; }
+  .alt14 .g1 { grid-column: 2; } .alt14 .g2 { grid-column: 4; }
+
+  /* A section joins the next at two dots, standing where the version's dots stand. */
+  .alt14 .a14-join { margin-top: clamp(72px, 11vw, 168px); padding-bottom: clamp(28px, 4vw, 56px); }
+  .alt14 .a14-join::before, .alt14 .a14-join::after {
+    content: ''; width: 12px; height: 12px; background: #000; justify-self: start; grid-row: 1;
+  }
+  .alt14 .a14-join::before { grid-column: 2; } .alt14 .a14-join::after { grid-column: 4; }
+
+  /* Top: two products, joined by a dot */
+  .alt14 .a14-switch { display: flex; justify-content: flex-end; align-items: baseline; gap: 10px; max-width: var(--a14-max); margin: 0 auto; padding: 20px var(--a14-pad) 0; font-weight: 600; font-size: 17px; }
+  .alt14 .a14-switch a { text-decoration: none; padding: 2px 0; border-bottom: 2px solid transparent; }
+  .alt14 .a14-switch a[aria-current=page] { border-bottom-color: #000; }
+  .alt14 .a14-switch a:hover { border-bottom-color: #000; }
+
+  /* Type */
+  .alt14 .a14-logo { width: clamp(72px, 11vw, 150px); height: auto; display: block; }
+  .alt14 h1 { font-size: clamp(46px, 9.4vw, 140px); line-height: .94; letter-spacing: -.045em; font-weight: 700; margin: clamp(28px, 5vw, 64px) 0 0; max-width: 11.5ch; text-wrap: balance; }
+  .alt14 .a14-def { font-size: clamp(20px, 2.3vw, 32px); line-height: 1.25; letter-spacing: -.015em; max-width: 27em; margin: clamp(20px, 3.4vw, 44px) 0 0; }
+  .alt14 h2 { font-size: clamp(36px, 5.6vw, 84px); line-height: .98; letter-spacing: -.04em; font-weight: 700; margin: 0; text-wrap: balance; }
+  .alt14 h3 { font-size: clamp(22px, 2.2vw, 30px); line-height: 1.1; letter-spacing: -.02em; font-weight: 700; margin: 0; }
+  .alt14 .a14-lede { font-size: clamp(18px, 1.6vw, 22px); line-height: 1.4; margin: 0; max-width: 34em; }
+  .alt14 .a14-lede + .a14-lede { margin-top: .8em; }
+  .alt14 .a14-small { font-size: 15px; line-height: 1.45; }
+  .alt14 .a14-label { font-size: 14px; font-weight: 600; letter-spacing: .01em; margin: 0; }
+  .alt14 .a14-badge { display: inline-block; font-size: 13px; font-weight: 600; border: 2px solid #000; padding: 0 8px; line-height: 1.6; vertical-align: middle; letter-spacing: 0; }
+
+  /* Buttons: square, black */
+  .alt14 .a14-btn { font: 600 17px 'Instrument Sans', sans-serif; background: #000; color: #fff; border: 2px solid #000; border-radius: 0; padding: 12px 22px; cursor: pointer; }
+  .alt14 .a14-btn:hover { background: #fff; color: #000; }
+  .alt14 .a14-btn[aria-disabled=true] { cursor: default; background: #fff; color: #000; }
+
+  .alt14 .a14-foot { margin-top: clamp(96px, 12vw, 180px); padding-top: 20px; padding-bottom: 28px; font-size: 15px; }
+  .alt14 .a14-foot > span:nth-child(1) { grid-column: 1; } .alt14 .a14-foot > span:nth-child(2) { grid-column: 3; } .alt14 .a14-foot > span:nth-child(3) { grid-column: 5; }
+  .alt14 .a14-foot a { text-decoration: none; font-weight: 600; } .alt14 .a14-foot a:hover { text-decoration: underline; }
+
+  @media (max-width: 760px) {
+    .alt14 .a14-grid > .c12, .alt14 .a14-grid > .c23 { grid-column: 1 / -1; }
+    .alt14 .a14-join::before, .alt14 .a14-join::after { width: 9px; height: 9px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .alt14 *, .alt14 *::before, .alt14 *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+  }
+</style>

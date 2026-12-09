@@ -1,0 +1,8 @@
+---
+// The next version of `from` for each significance. Only the one the reader has
+// chosen in the version instrument is shown (by CSS, so it works without script).
+import { bump, sigs } from './data';
+interface Props { from: string; prefix?: string; suffix?: string }
+const { from, prefix = '', suffix = '' } = Astro.props;
+---
+{sigs.map((s) => <span class="a14-nv" data-s={s}>{prefix}{bump(from, s)}{suffix}</span>)}

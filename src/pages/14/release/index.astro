@@ -1,0 +1,301 @@
+---
+import Layout from '../_components/Layout.astro';
+import PreviewForm from '../_components/PreviewForm.astro';
+
+// One release, sample-cli@2.0.3, followed from its tag. The version is pinned
+// while the steps under it move toward release.
+const V = ['2', '0', '3'];
+const steps = [
+  { id: 'tag', name: 'Tagged', text: 'intentional tag created <code>sample-cli@2.0.3</code>. The service follows the release from here.', st: 'done' },
+  { id: 'build', name: 'Built once', text: 'Your own workflows build the release, once.', st: 'done' },
+  { id: 'stage', name: 'Staged and tested', text: 'That build is staged and tested, packages included, from the very files that will ship.', st: 'done' },
+  { id: 'approve', name: 'Approved for production', text: 'At Gated, production waits for a person you trust. One press in GitHub.', st: 'waiting' },
+];
+const dests = [
+  { id: 'gh', name: 'GitHub Releases', parts: V, how: 'The staged build, attached to the release.' },
+  { id: 'crates', name: 'crates.io', parts: V, how: 'Held until the crate can really be installed.' },
+  { id: 'npm', name: 'npm', parts: V, how: 'Held until the package can really be installed.' },
+  { id: 'brew', name: 'Homebrew tap', parts: V, how: 'brew install gets what staging tested.' },
+  { id: 'action', name: 'Action major tag', parts: ['v2'], how: 'The floating major tag moves to this release.' },
+];
+const word: Record<string, string> = { done: 'Done', waiting: 'Waiting for you', running: 'Publishing', failed: 'Failed, held', queued: 'Not started' };
+
+// Top of the ladder first: each level adds to the one below.
+const ladder = [
+  { id: 'gated', name: 'Gated', adds: 'Production waits for a person you trust to approve the staged build, with one press in GitHub.' },
+  { id: 'proven', name: 'Proven', adds: 'A record of who released what, from which commit and workflow, and what was checked.' },
+  { id: 'tracked', name: 'Tracked', adds: 'Every step followed from tag to publication, held and retried when it fails.' },
+  { id: 'versioned', name: 'Versioned', adds: 'Versions, changelogs and verifiable tags from intentional.' },
+];
+// A level includes itself and every level below it.
+const ladderCss = ladder
+  .map((l, i) => ladder.slice(i).map((m) => `.alt14 .a14-ladder:has(#a14-l-${l.id}:checked) .a14-rung[data-l="${m.id}"]`).join(',') + '{--a14-in:1}')
+  .join('\n');
+
+const questions = [
+  'Where do people get what you release: GitHub Releases, crates.io, npm, a Homebrew tap, or a floating major tag for a GitHub Action?',
+  'How is each file built, and which of your own workflows run as release hooks?',
+  'What could a bad release reach? That suggests a level on the ladder; you choose the level.',
+];
+---
+<Layout title="Intentional Release: one tag, everywhere your users get it" product="release" description="Intentional Release takes a tagged version through build, staging, approval and publication, to everywhere your users get it. Early preview.">
+  <div class="a14-rel">
+    <header class="a14-grid a14-hero">
+      <div class="call">
+        <img src="/brand/logo.svg" alt="intentional" class="a14-logo" width="150" height="150" />
+        <p class="a14-product">Intentional Release <span class="a14-badge">Early preview</span></p>
+        <h1>One tag. Everywhere your users get it.</h1>
+        <p class="a14-def">Intentional Release takes each tagged version through build, staging, approval and publication, with as much accountability as you choose.</p>
+      </div>
+      <div class="c12 a14-hero-form">
+        <PreviewForm id="a14-ep-top" />
+        <p class="a14-small"><a href="/5/docs/release/">How to adopt a repository</a> · <a href="/14/">It builds on the intentional CLI</a></p>
+      </div>
+    </header>
+
+    <!-- The run: one version, pinned; the release moves under it -->
+    <section aria-labelledby="a14-run-h">
+      <div class="a14-grid a14-join" aria-hidden="true"></div>
+      <div class="a14-grid a14-head">
+        <h2 id="a14-run-h" class="c12">Built once. Shipped everywhere.</h2>
+        <p class="c3 a14-lede">The number does not change after the tag. Your workflows build it once; the service stages and tests that build, holds it for approval, then sends the same build to every place it ships and waits until each has it.</p>
+      </div>
+      <div class="a14-run" data-a14-run>
+        <div class="a14-pin">
+          <div class="a14-grid">
+            <p class="call a14-pin-meta a14-mono"><span>sample-cli@</span><span>on commit 4f2a9c1</span></p>
+            {V.map((d, k) => (
+              <>
+                {k > 0 && <span class:list={['a14-pin-dot', k === 1 ? 'g1' : 'g2']} aria-hidden="true"></span>}
+                <span class:list={['a14-pin-d', `c${k + 1}`]} aria-hidden="true">{d}</span>
+              </>
+            ))}
+            <p class="a14-sr">Release sample-cli@2.0.3</p>
+            <div class="call a14-pin-bar">
+              <p role="status" aria-live="polite" data-a14-status>Staged and tested. Waiting for a person to approve production.</p>
+              <button type="button" class="a14-btn a14-act" data-a14-act hidden>Approve production</button>
+            </div>
+          </div>
+        </div>
+        <ol class="a14-route">
+          {steps.map((s) => (
+            <li class="a14-grid a14-stop" data-id={s.id} data-st={s.st}>
+              <h3 class="c1">{s.name}</h3>
+              <p class="c2 a14-stop-text" set:html={s.text} />
+              <p class="c3 a14-stop-st"><span class="a14-sq" aria-hidden="true"></span><span data-a14-word>{word[s.st]}</span></p>
+            </li>
+          ))}
+          {dests.map((d) => (
+            <li class="a14-grid a14-stop a14-dest" data-id={d.id} data-st="queued">
+              <h3 class="c1">{d.name}</h3>
+              <p class="c2 a14-stop-text">{d.how}</p>
+              <p class="c3 a14-stop-st"><span class="a14-sq" aria-hidden="true"></span><span data-a14-word>{word.queued}</span></p>
+              {d.parts.map((p, k) => (
+                <>
+                  {k > 0 && <span class:list={['a14-dest-dot', k === 1 ? 'g1' : 'g2']} aria-hidden="true"></span>}
+                  <span class:list={['a14-dest-d', `c${k + 1}`]} aria-hidden="true">{p}</span>
+                </>
+              ))}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- In GitHub -->
+    <section aria-labelledby="a14-gh-h">
+      <div class="a14-grid a14-join" aria-hidden="true"></div>
+      <div class="a14-grid a14-head">
+        <h2 id="a14-gh-h" class="c12">Approval and recovery, in GitHub.</h2>
+        <p class="c3 a14-lede">Each release's progress, approval and recovery show where you already work. Approvers have nothing new to learn.</p>
+      </div>
+      <div class="a14-rows">
+        <div class="a14-grid a14-row"><h3 class="c1">Approve</h3><p class="c23">A release waits until its build has passed staging and someone you trust approves production, with one press in GitHub. Gates work for private repositories on any GitHub plan, and can use GitHub's own environment reviewers where your plan has them.</p></div>
+        <div class="a14-grid a14-row"><h3 class="c1">Recover</h3><p class="c23">A failed step or a slow registry holds the release where you can see it. Run that step again; the release goes on without starting over.</p></div>
+        <div class="a14-grid a14-row"><h3 class="c1">Sign</h3><p class="c23">Release commits and tags are made by Intentional Release, or by your own GitHub App, with its key kept where you keep it.</p></div>
+      </div>
+    </section>
+
+    <!-- The ladder -->
+    <section aria-labelledby="a14-ladder-h">
+      <div class="a14-grid a14-join" aria-hidden="true"></div>
+      <div class="a14-grid a14-head">
+        <h2 id="a14-ladder-h" class="c12">You choose how much each release carries.</h2>
+        <p class="c3 a14-lede">Four levels. Each adds to the one below, the way a version's parts outrank the parts to their right. Choose one for a repository and see what it carries.</p>
+      </div>
+      <fieldset class="a14-ladder">
+        <legend class="a14-sr">Accountability level for this repository</legend>
+        {ladder.map((l) => (
+          <label class="a14-grid a14-rung" data-l={l.id}>
+            <input type="radio" name="a14-level" id={`a14-l-${l.id}`} value={l.id} checked={l.id === 'gated'} />
+            <span class="c1 a14-rung-name"><span class="a14-sq" aria-hidden="true"></span><span class="a14-rung-word">{l.name}</span></span>
+            <span class="c23 a14-rung-adds">{l.id !== 'versioned' && <b>Adds: </b>}{l.adds}</span>
+          </label>
+        ))}
+      </fieldset>
+      <div class="a14-grid">
+        <p class="c23 a14-small a14-ladder-foot">The adoption interview suggests a level; you pick any level, above or below the suggestion. Solid levels are what the chosen level carries; outlined ones it leaves out.</p>
+      </div>
+    </section>
+
+    <!-- Adopt -->
+    <section aria-labelledby="a14-adopt-h">
+      <div class="a14-grid a14-join" aria-hidden="true"></div>
+      <div class="a14-grid a14-head">
+        <h2 id="a14-adopt-h" class="c12">Adopt it from an interview.</h2>
+        <p class="c3 a14-lede">Version the repository with <a href="/14/">intentional</a> first: Release reads the Release Model it writes, <code>.intentional/release-model.json</code>.</p>
+      </div>
+      <div class="a14-grid">
+        <p class="call a14-adopt-cmd"><code><span aria-hidden="true">$ </span>toha apply gh:wyrd-company/intentional-release#templates/release-chain .</code></p>
+      </div>
+      <div class="a14-grid a14-three">
+        <h3 class="a14-sr">The interview asks</h3>
+        {questions.map((q, k) => <p class:list={['a14-q', `c${k + 1}`]}>{q}</p>)}
+      </div>
+      <div class="a14-grid">
+        <p class="c23 a14-lede a14-adopt-then">It writes a short chain of small workflows, one for each step, and lists the setup your answers call for. Commit them, then install the Intentional Release GitHub App. Your own workflows still build, sign and upload.</p>
+      </div>
+    </section>
+
+    <!-- Join -->
+    <section aria-labelledby="a14-join-h">
+      <div class="a14-grid a14-join" aria-hidden="true"></div>
+      <div class="a14-grid">
+        <h2 id="a14-join-h" class="call a14-join-h">Join the early preview.</h2>
+        <p class="c12 a14-lede a14-join-p">Intentional Release is in early preview. Leave your email and we will write to you about it.</p>
+        <div class="call a14-join-form"><PreviewForm id="a14-ep-end" big /></div>
+        <p class="c12 a14-lede a14-back">It builds on <a href="/14/"><code>intentional</code>, the CLI that versions and tags</a>. Install that first.</p>
+      </div>
+    </section>
+  </div>
+</Layout>
+<style is:inline set:html={ladderCss}></style>
+<script>
+  type S = 'done' | 'waiting' | 'running' | 'failed' | 'queued';
+  const word: Record<S, string> = { done: 'Done', waiting: 'Waiting for you', running: 'Publishing', failed: 'Failed, held', queued: 'Not started' };
+  const run = document.querySelector<HTMLElement>('[data-a14-run]');
+  if (run) {
+    const rows = [...run.querySelectorAll<HTMLElement>('.a14-stop')];
+    const names = rows.map((r) => r.querySelector('h3')!.textContent!);
+    const status = run.querySelector<HTMLElement>('[data-a14-status]')!;
+    const act = run.querySelector<HTMLButtonElement>('[data-a14-act]')!;
+    const initial = rows.map((r) => r.dataset.st as S);
+    let st: S[] = [...initial];
+    let failedOnce = false;
+    let timer = 0;
+    const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const render = () => {
+      rows.forEach((r, i) => { r.dataset.st = st[i]; r.querySelector('[data-a14-word]')!.textContent = word[st[i]]; });
+      const w = st.indexOf('waiting'), f = st.indexOf('failed'), g = st.indexOf('running');
+      if (w >= 0) { status.textContent = 'Staged and tested. Waiting for a person to approve production.'; act.textContent = 'Approve production'; act.setAttribute('aria-disabled', 'false'); }
+      else if (f >= 0) { status.textContent = `${names[f]} failed. The release is held there; nothing else starts over.`; act.textContent = `Re-run ${names[f]}`; act.setAttribute('aria-disabled', 'false'); }
+      else if (g >= 0) { status.textContent = `${names[g]}: publishing, then waiting until it is really available.`; act.textContent = 'Publishing…'; act.setAttribute('aria-disabled', 'true'); }
+      else { status.textContent = 'Released. The same build, everywhere, from one tag.'; act.textContent = 'Start again'; act.setAttribute('aria-disabled', 'false'); }
+    };
+    const tick = () => {
+      const r = st.indexOf('running');
+      if (r < 0) return;
+      timer = window.setTimeout(() => {
+        if (rows[r].dataset.id === 'crates' && !failedOnce) { failedOnce = true; st[r] = 'failed'; }
+        else { st[r] = 'done'; if (r + 1 < st.length) st[r + 1] = 'running'; }
+        render(); tick();
+      }, reduce() ? 150 : 1100);
+    };
+    act.addEventListener('click', () => {
+      if (act.getAttribute('aria-disabled') === 'true') return;
+      const w = st.indexOf('waiting'), f = st.indexOf('failed');
+      if (w >= 0) { st[w] = 'done'; st[w + 1] = 'running'; }
+      else if (f >= 0) { st[f] = 'running'; }
+      else { window.clearTimeout(timer); failedOnce = false; st = [...initial]; }
+      render(); tick();
+    });
+    act.hidden = false;
+    render();
+  }
+</script>
+<style is:global>
+  .alt14 .a14-product { margin: clamp(24px, 4vw, 48px) 0 0; font-size: clamp(20px, 2vw, 28px); font-weight: 700; letter-spacing: -.02em; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .alt14 .a14-product + h1 { margin-top: 12px; }
+  .alt14 .a14-hero { padding-top: clamp(24px, 4vw, 48px); }
+  .alt14 .a14-hero-form { margin-top: clamp(32px, 5vw, 64px); }
+  .alt14 .a14-hero-form .a14-small { margin: 4px 0 0; }
+  .alt14 .a14-head { align-items: end; row-gap: 20px; margin-bottom: clamp(32px, 4.5vw, 64px); }
+
+  /* Pinned version */
+  .alt14 .a14-pin { position: sticky; top: 0; z-index: 2; background: #fff; padding: 12px 0 0; }
+  .alt14 .a14-pin .a14-grid { align-items: end; }
+  .alt14 .a14-pin-meta { display: flex; justify-content: space-between; margin: 0 0 6px; font-size: clamp(14px, 1.4vw, 19px); }
+  .alt14 .a14-pin-d, .alt14 .a14-pin-dot { --a14-fs: clamp(80px, 16vw, 220px); }
+  .alt14 .a14-pin-d { grid-row: 2; font-size: var(--a14-fs); font-weight: 700; letter-spacing: -.04em; line-height: .72em; height: .78em; padding-top: .03em; font-variant-numeric: proportional-nums; }
+  .alt14 .a14-pin-dot { grid-row: 2; justify-self: start; width: calc(var(--a14-fs) * .15); height: calc(var(--a14-fs) * .15); background: #000; margin-bottom: calc(var(--a14-fs) * .06); }
+  .alt14 .a14-pin-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; padding: 12px 0; border-bottom: 3px solid #000; }
+  .alt14 .a14-pin-bar p { margin: 0; font-weight: 600; font-size: clamp(16px, 1.5vw, 20px); }
+  .alt14 .a14-act { flex-shrink: 0; }
+
+  /* The route under it */
+  .alt14 .a14-route { list-style: none; margin: 0; padding: 0; }
+  .alt14 .a14-stop { align-items: baseline; padding-top: 24px; padding-bottom: 24px; row-gap: 10px; }
+  .alt14 .a14-stop h3 { font-size: clamp(24px, 2.6vw, 38px); letter-spacing: -.03em; }
+  .alt14 .a14-stop-text { margin: 0; font-size: 17px; max-width: 26em; }
+  .alt14 .a14-stop-st { margin: 0; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+  .alt14 .a14-sq { width: 14px; height: 14px; border: 2px solid #000; flex-shrink: 0; display: inline-block; transition: background-color .3s ease; }
+  .alt14 .a14-stop[data-st=done] .a14-sq { background: #000; }
+  .alt14 .a14-stop[data-st=running] .a14-sq { background: linear-gradient(#000, #000) left / 50% 100% no-repeat; animation: a14-half 1s steps(2) infinite; }
+  @keyframes a14-half { 50% { background-size: 100% 100%; } }
+  .alt14 .a14-stop[data-st=waiting] .a14-stop-st, .alt14 .a14-stop[data-st=failed] .a14-stop-st { background: #000; color: #fff; padding: 2px 10px; align-self: start; justify-self: start; }
+  .alt14 .a14-stop[data-st=waiting] .a14-sq, .alt14 .a14-stop[data-st=failed] .a14-sq { border-color: #fff; }
+  .alt14 .a14-dest-d, .alt14 .a14-dest-dot { --a14-fs: clamp(48px, 6.4vw, 96px); }
+  .alt14 .a14-dest-d { grid-row: 2; font-size: var(--a14-fs); font-weight: 700; letter-spacing: -.04em; line-height: .72em; padding-top: .06em; font-variant-numeric: proportional-nums; color: #fff; -webkit-text-stroke: 4px #000; paint-order: stroke fill; transition: color .45s ease; }
+  .alt14 .a14-dest-dot { grid-row: 2; justify-self: start; align-self: end; width: calc(var(--a14-fs) * .15); height: calc(var(--a14-fs) * .15); border: 2px solid #000; transition: background-color .45s ease; }
+  .alt14 .a14-dest[data-st=done] .a14-dest-d { color: #000; }
+  .alt14 .a14-dest[data-st=done] .a14-dest-dot { background: #000; }
+  .alt14 .a14-dest[data-st=failed] .a14-dest-d { text-decoration: line-through; text-decoration-thickness: .06em; text-decoration-color: #000; }
+  .alt14 .a14-dest > h3, .alt14 .a14-dest > .a14-stop-text, .alt14 .a14-dest > .a14-stop-st { grid-row: 1; }
+  .alt14 .a14-dest .a14-dest-d { grid-row: 2; }
+
+  .alt14 .a14-row { align-items: baseline; padding-top: 14px; padding-bottom: 14px; }
+  .alt14 .a14-row h3 { font-size: clamp(40px, 6vw, 92px); letter-spacing: -.045em; line-height: .95; }
+  .alt14 .a14-row p { margin: 0; font-size: clamp(17px, 1.6vw, 22px); max-width: 32em; }
+  /* Three facts in three columns */
+  .alt14 .a14-three { row-gap: 32px; }
+  .alt14 .a14-three h3 { font-size: clamp(30px, 3.4vw, 52px); letter-spacing: -.035em; }
+  .alt14 .a14-three p { margin: 12px 0 0; font-size: 18px; max-width: 24em; }
+
+  /* Ladder */
+  .alt14 .a14-ladder { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+  .alt14 .a14-rung { --a14-in: 0; cursor: pointer; align-items: baseline; padding-top: 14px; padding-bottom: 14px; position: relative; }
+  .alt14 .a14-rung input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .alt14 .a14-rung-name { font-size: clamp(40px, 6vw, 92px); font-weight: 700; letter-spacing: -.045em; line-height: .95; display: flex; align-items: baseline; gap: .22em; }
+  .alt14 .a14-rung-name .a14-sq { width: .18em; height: .18em; border-width: max(2px, .03em); }
+  .alt14 .a14-rung-adds { font-size: clamp(17px, 1.6vw, 22px); max-width: 30em; }
+  .alt14 .a14-rung .a14-sq { background: rgb(0 0 0 / var(--a14-in)); }
+  .alt14 .a14-rung-word { color: #fff; -webkit-text-stroke: max(3px, .04em) #000; paint-order: stroke fill; }
+  .alt14 .a14-rung-word { color: color-mix(in srgb, #000 calc(var(--a14-in) * 100%), #fff); }
+  .alt14 .a14-rung:has(input:checked) .a14-rung-name { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .12em; }
+  .alt14 .a14-rung:has(input:focus-visible) .a14-rung-name { outline: 3px solid #000; outline-offset: 6px; }
+  .alt14 .a14-ladder-foot { margin: 16px 0 0; }
+
+  /* Adopt */
+  .alt14 .a14-adopt-cmd { margin: 0 0 clamp(28px, 3.5vw, 48px); border: 2px solid #000; padding: 16px 18px; overflow-x: auto; white-space: nowrap; font-size: clamp(14px, 1.5vw, 20px); }
+  .alt14 .a14-q { margin: 0; font-size: clamp(20px, 1.9vw, 27px); line-height: 1.25; letter-spacing: -.015em; font-weight: 600; }
+  .alt14 .a14-adopt-then { margin-top: clamp(28px, 3.5vw, 48px); }
+
+  /* Join */
+  .alt14 .a14-join-h { font-size: clamp(48px, 9.4vw, 140px); line-height: .94; letter-spacing: -.045em; }
+  .alt14 .a14-join-p { margin-top: 20px; }
+  .alt14 .a14-join-form { margin-top: clamp(28px, 4vw, 56px); }
+  .alt14 .a14-back { margin-top: 24px; }
+
+  @media (max-width: 860px) {
+    .alt14 .a14-head > *, .alt14 .a14-hero-form { grid-column: 1 / -1; }
+    .alt14 .a14-stop > h3, .alt14 .a14-stop > .a14-stop-text, .alt14 .a14-stop > .a14-stop-st { grid-column: 1 / -1; }
+    .alt14 .a14-stop > h3 { grid-row: 1; } .alt14 .a14-stop > .a14-stop-text { grid-row: 2; } .alt14 .a14-stop > .a14-stop-st { grid-row: 3; }
+    .alt14 .a14-dest .a14-dest-d, .alt14 .a14-dest .a14-dest-dot { grid-row: 4; }
+    .alt14 .a14-three > *, .alt14 .a14-rung > .c23, .alt14 .a14-rung > .c1 { grid-column: 1 / -1; }
+    .alt14 .a14-rung { row-gap: 6px; }
+    .alt14 .a14-pin-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+    .alt14 .a14-adopt-cmd { white-space: normal; overflow-wrap: anywhere; }
+    .alt14 .a14-ladder-foot, .alt14 .a14-adopt-then { grid-column: 1 / -1; }
+  }
+</style>

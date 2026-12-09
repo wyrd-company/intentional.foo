@@ -1,0 +1,53 @@
+---
+// The early preview form. It submits nowhere: the script stops the submission
+// and shows the thank-you in its place, at the same scale.
+interface Props { id: string; big?: boolean }
+const { id, big = false } = Astro.props;
+---
+<div class:list={['a14-ep', { 'a14-ep-big': big }]} data-a14-ep>
+  <form data-a14-ep-form novalidate>
+    <label for={`${id}-email`}>Email address</label>
+    <div class="a14-ep-row">
+      <input id={`${id}-email`} name="email" type="email" required autocomplete="email" placeholder="you@example.com" aria-describedby={`${id}-err`} />
+      <button type="submit">Join the early preview</button>
+    </div>
+    <p class="a14-ep-err" id={`${id}-err`} data-a14-ep-err aria-live="polite"></p>
+  </form>
+  <p class="a14-ep-thanks" data-a14-ep-thanks role="status" tabindex="-1" hidden>Thank you. You are on the list. We will write to you about the early preview.</p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-a14-ep]').forEach((box) => {
+    const form = box.querySelector<HTMLFormElement>('[data-a14-ep-form]')!;
+    const input = form.querySelector<HTMLInputElement>('input')!;
+    const err = box.querySelector<HTMLElement>('[data-a14-ep-err]')!;
+    const thanks = box.querySelector<HTMLElement>('[data-a14-ep-thanks]')!;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!input.value || !input.checkValidity()) {
+        err.textContent = 'Enter an email address, such as you@example.com.';
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        return;
+      }
+      form.hidden = true;
+      thanks.hidden = false;
+      thanks.focus();
+    });
+    input.addEventListener('input', () => { err.textContent = ''; input.removeAttribute('aria-invalid'); });
+  });
+</script>
+<style is:global>
+  .alt14 .a14-ep label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+  .alt14 .a14-ep-row { display: flex; }
+  .alt14 .a14-ep input { flex: 1; min-width: 0; font: 500 clamp(19px, 1.8vw, 24px)/1.2 'Instrument Sans', sans-serif; border: 2px solid #000; border-radius: 0; padding: 14px 16px; background: #fff; color: #000; }
+  .alt14 .a14-ep input::placeholder { color: #555; }
+  .alt14 .a14-ep button { font: 700 clamp(17px, 1.6vw, 21px)/1.2 'Instrument Sans', sans-serif; background: #000; color: #fff; border: 2px solid #000; border-radius: 0; padding: 0 clamp(16px, 2vw, 28px); cursor: pointer; margin-left: -2px; white-space: nowrap; }
+  .alt14 .a14-ep button:hover { background: #fff; color: #000; }
+  .alt14 .a14-ep-err { margin: 8px 0 0; font-weight: 600; min-height: 1.5em; }
+  .alt14 .a14-ep-thanks { font-size: clamp(24px, 2.6vw, 36px); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; margin: 0; max-width: 22ch; }
+  .alt14 .a14-ep-thanks:focus { outline: none; }
+  .alt14 .a14-ep-big input { font-size: clamp(22px, 3vw, 44px); padding: clamp(14px, 1.8vw, 26px) clamp(14px, 1.8vw, 26px); border-width: 3px; }
+  .alt14 .a14-ep-big button { font-size: clamp(19px, 2.2vw, 32px); border-width: 3px; margin-left: -3px; }
+  .alt14 .a14-ep-big .a14-ep-thanks { font-size: clamp(30px, 4.2vw, 60px); letter-spacing: -.035em; line-height: 1; max-width: 20ch; }
+  @media (max-width: 640px) { .alt14 .a14-ep-row { flex-direction: column; } .alt14 .a14-ep button { margin: -2px 0 0; padding: 15px; } .alt14 .a14-ep-big button { margin-top: -3px; } }
+</style>

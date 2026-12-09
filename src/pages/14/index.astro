@@ -1,0 +1,378 @@
+---
+import Layout from './_components/Layout.astro';
+import Next from './_components/Next.astro';
+import { ecosystems, installs, sigs, bump } from './_components/data';
+
+// The version instrument. Each part is a strip of the digits it can show; the
+// strip slides to the one the chosen significance gives. Raising a part rolls
+// it up; a reset rolls it down to 0.
+const parts = [
+  { p: 'major', name: 'major', does: 'Breaks something', strip: [1, 2], at: { major: 1, minor: 0, patch: 0 } },
+  { p: 'minor', name: 'minor', does: 'Adds something', strip: [0, 4, 5], at: { major: 0, minor: 2, patch: 1 } },
+  { p: 'patch', name: 'patch', does: 'Fixes something', strip: [0, 1], at: { major: 0, minor: 0, patch: 1 } },
+] as const;
+const stateOf = (col: string, s: string) => {
+  const i = sigs.indexOf(col as never), j = sigs.indexOf(s as never);
+  return i === j ? 'Raised' : i > j ? 'Reset to 0' : 'Kept';
+};
+const messages: Record<string, string> = {
+  major: 'Remove the deprecated options.',
+  minor: 'Add a user-visible capability.',
+  patch: 'Fix a crash on empty input.',
+};
+
+const units = [
+  {
+    kind: 'One manifest.', id: 'sample-cli', named: false,
+    cfg: `sample-cli:
+  projections:
+    - adapter: toml
+      file: crates/cli/Cargo.toml
+      pointer: /package/version
+  tags:
+    primary:
+      template: "{id}@{version}"`,
+  },
+  {
+    kind: 'Several.', id: 'sample-library', named: true,
+    cfg: `sample-library:
+  projections:
+    - adapter: npm
+      file: packages/library/package.json
+    - adapter: yaml
+      file: packages/library/pubspec.yaml
+      pointer: /version
+  tags:
+    primary:
+      template: "{id}@{version}"`,
+  },
+  {
+    kind: 'None.', id: 'sample-module', named: true,
+    cfg: `sample-module:
+  # No projections: the tag is the version.
+  tags:
+    primary:
+      template: "v{version}"`,
+  },
+];
+
+// Rule per ecosystem: show the file whose radio is checked.
+const ecoCss = ecosystems
+  .map((e) => `.alt14 .a14-eco:has(#a14-e-${e.id}:checked) .a14-file[data-eco="${e.id}"]{display:block}`)
+  .join('\n');
+---
+<Layout title="intentional: versions, decided when the change is made" product="cli" description="intentional computes the next version of everything your repository releases, writes it into your manifests and changelogs, and records the release as Git tags.">
+  <div class="a14-cli">
+    <header class="a14-grid a14-hero">
+      <div class="call">
+        <img src="/brand/logo.svg" alt="intentional" class="a14-logo" width="150" height="150" />
+        <h1>Versions, decided when the change is made.</h1>
+        <p class="a14-def"><code>intentional</code> is a command line tool that computes the next version of everything your repository releases, writes it into your manifests and changelogs, and records the release as Git tags.</p>
+      </div>
+      <div class="call a14-quick">
+        <div class="a14-cmdrow">
+          <code><span aria-hidden="true">$ </span>{installs[0].cmd}</code>
+          <button type="button" class="a14-btn" data-a14-copy={installs[0].cmd} aria-label="Copy the Homebrew install command">Copy</button>
+        </div>
+        <p class="a14-small">Needs only Git. <a href="#a14-install-h">Cargo, npm and npx</a> · <a href="/5/docs/">Docs</a> · <a href="https://github.com/wyrd-company/intentional">Source</a></p>
+      </div>
+    </header>
+
+    <!-- The version: the page's instrument and its grid -->
+    <section class="a14-ver" aria-labelledby="a14-ver-h">
+      <div class="a14-grid a14-join" aria-hidden="true"></div>
+      <div class="a14-grid a14-head">
+        <h2 id="a14-ver-h" class="c12">Say what the change does.</h2>
+        <p class="c3 a14-lede"><code>sample-library</code> is at <b>1.4.0</b>, read from its tag. Choose what your change does. intentional raises that part and resets every part to its right.</p>
+      </div>
+      <fieldset class="a14-grid a14-ver-set">
+        <legend class="a14-sr">What does the change do?</legend>
+        <p class="call a14-ver-unit a14-mono" aria-hidden="true">sample-library <span>1.4.0 &rarr;</span></p>
+        {parts.map((pt, k) => (
+          <>
+            {k > 0 && <span class:list={['a14-ver-dot', k === 1 ? 'g1' : 'g2']} aria-hidden="true">.</span>}
+            <div class:list={['a14-part', `c${k + 1}`]} data-p={pt.p} aria-hidden="true">
+              <span class="a14-roll"><span class="a14-strip" style={`--a14-n:${pt.strip.length}`}>{pt.strip.map((d) => <span>{d}</span>)}</span></span>
+            </div>
+          </>
+        ))}
+        {parts.map((pt, k) => (
+          <label class:list={['a14-opt', `c${k + 1}`]} data-p={pt.p}>
+            <input type="radio" name="a14-sig" id={`a14-s-${pt.p}`} value={pt.p} checked={pt.p === 'minor'} />
+            <span class="a14-opt-state" aria-hidden="true">{sigs.map((s) => <span class="a14-nv" data-s={s}>{stateOf(pt.p, s)}</span>)}</span>
+            <span class="a14-opt-name">{pt.name}</span>
+            <span class="a14-opt-does">{pt.does}</span>
+          </label>
+        ))}
+      </fieldset>
+      <div class="a14-grid a14-ver-out">
+        <p class="call a14-ver-cmd"><code><span aria-hidden="true">$ </span>intentional add --release-unit sample-library:<b>{sigs.map((s) => <span class="a14-nv" data-s={s}>{s}</span>)}</b> --message "{sigs.map((s) => <span class="a14-nv" data-s={s}>{messages[s]}</span>)}"</code></p>
+        <p class="call a14-ver-say" aria-live="polite" data-a14-say>
+          {sigs.map((s) => <span class="a14-nv" data-s={s}>{s[0].toUpperCase() + s.slice(1)}: 1.4.0 becomes {bump('1.4.0', s)}. The intent is a small Markdown file you commit with the change; the version is computed from it at release time.</span>)}
+        </p>
+      </div>
+    </section>
+
+    <!-- Eight ecosystems -->
+    <section aria-labelledby="a14-eco-h">
+      <div class="a14-grid a14-join" aria-hidden="true"></div>
+      <div class="a14-grid a14-head">
+        <h2 id="a14-eco-h" class="c12">Eight ecosystems. One decision.</h2>
+        <div class="c3">
+          <p class="a14-lede"><code>apply</code> writes <b><Next from="1.4.0" /></b> into every manifest that carries the version. Pick a file: the version is the only thing that moves. Comments, order and spacing stay as you wrote them.</p>
+        </div>
+      </div>
+      <div class="a14-grid a14-eco">
+        <fieldset class="c1 a14-eco-names">
+          <legend class="a14-sr">Manifest</legend>
+          {ecosystems.map((e, i) => (
+            <label><input type="radio" name="a14-eco" id={`a14-e-${e.id}`} value={e.id} checked={i === 0} /><span>{e.label}</span></label>
+          ))}
+        </fieldset>
+        <div class="c23 a14-files">
+          {ecosystems.map((e) => (
+            <div class="a14-file" data-eco={e.id}>
+              <p class="a14-file-head"><code>{e.file}</code><code aria-hidden="true">$ intentional {e.noFileChange ? 'tag' : 'apply'}</code></p>
+              <pre class="a14-code" aria-label={`${e.file} after intentional apply`}>{e.lines.map((l, i) => {
+                const isV = !e.noFileChange && l.includes('{v}');
+                const [pre, post] = l.split('{v}');
+                return <span class:list={['a14-ln', { 'is-v': isV }]}><span class="a14-no" aria-hidden="true">{i + 1}</span><code>{isV ? <>{pre}<mark><Next from={e.from} /></mark>{post}</> : (l || ' ')}</code>{isV && <span class="a14-was">was {e.from}</span>}</span>;
+              })}</pre>
+              {e.noFileChange && (
+                <p class="a14-gotag"><code>$ intentional tag</code><mark class="a14-mono"><Next from={e.from} /></mark></p>
+              )}
+              <p class="a14-file-note"><b>{e.noFileChange ? <>No line changes. The tag <Next from={e.from} /> is the version.</> : <>{e.from} becomes <Next from={e.from} />.</>}</b> {e.note}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Release units -->
+    <section aria-labelledby="a14-units-h">
+      <div class="a14-grid a14-join" aria-hidden="true"></div>
+      <div class="a14-grid a14-head">
+        <h2 id="a14-units-h" class="c12">A release unit is whatever ships as one.</h2>
+        <p class="c3 a14-lede">Each has its own version, changelog and primary tag, and writes that version into one manifest, several, or none. An intent names the units it affects; the rest keep their versions.</p>
+      </div>
+      <div class="a14-grid">
+        <div class="c1 a14-intent">
+          <p class="a14-file-head"><code>.intentional/intents/</code><code aria-hidden="true">two units</code></p>
+          <pre class="a14-code"><span class="a14-ln"><code>---</code></span><span class="a14-ln"><code>sample-library: <b>{sigs.map((s) => <span class="a14-nv" data-s={s}>{s}</span>)}</b></code></span><span class="a14-ln"><code>sample-module: <b>{sigs.map((s) => <span class="a14-nv" data-s={s}>{s}</span>)}</b></code></span><span class="a14-ln"><code>---</code></span><span class="a14-ln"><code> </code></span><span class="a14-ln"><code>{sigs.map((s) => <span class="a14-nv" data-s={s}>{messages[s]}</span>)}</code></span></pre>
+        </div>
+        <p class="c23 a14-lede a14-units-foot">One intent, two units, one decision. <code>sample-cli</code> is not named, so it is not released. Units are described once, in <code>.intentional/config.yml</code>; <code>intentional init</code> proposes them from your manifests, with the evidence for each.</p>
+      </div>
+      <div class="a14-grid a14-units">
+        {units.map((u, k) => (
+          <article class:list={['a14-unit', `c${k + 1}`, { 'is-kept': !u.named }]}>
+            <h3>{u.kind}</h3>
+            <p class="a14-unit-id a14-mono">{u.id}</p>
+            <p class="a14-unit-v">
+              {u.id === 'sample-cli' && <span>2.0.3</span>}
+              {u.id === 'sample-library' && <mark><Next from="1.4.0" /></mark>}
+              {u.id === 'sample-module' && <mark><Next from="v1.4.0" /></mark>}
+            </p>
+            <p class="a14-unit-say">
+              {u.id === 'sample-cli' && <>No intent names it. It keeps 2.0.3 and gets no new tag.</>}
+              {u.id === 'sample-library' && <>Written into <code>package.json</code> and <code>pubspec.yaml</code>, from the same decision. Tag <code><Next from="1.4.0" prefix="sample-library@" /></code>.</>}
+              {u.id === 'sample-module' && <>A Go module. No file to write: the tag <code><Next from="v1.4.0" /></code> is the version.</>}
+            </p>
+            <pre class="a14-cfg"><code>{u.cfg}</code></pre>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- The commands -->
+    <section aria-labelledby="a14-run-h">
+      <div class="a14-grid a14-join" aria-hidden="true"></div>
+      <div class="a14-grid a14-head">
+        <h2 id="a14-run-h" class="c12">Four commands. The commits stay yours.</h2>
+        <p class="c3 a14-lede">intentional versions and tags. It never commits, pushes, publishes or calls a hosting platform, so it fits whatever release process you already have.</p>
+      </div>
+      <ol class="a14-steps">
+        <li class="a14-grid"><span class="c1 a14-verb">add</span><div class="c2"><code class="a14-cmd">intentional add</code><p>Say what the change means, when you make it. Writes an intent under <code>.intentional/intents/</code>.</p></div><p class="c3 a14-at"><span>1.4.0</span><small>Nothing else is written.</small></p></li>
+        <li class="a14-grid"><span class="c1 a14-verb">status</span><div class="c2"><code class="a14-cmd">intentional status</code><p>Pending intents, current versions read from tags, the next versions they lead to, and any drift.</p></div><p class="c3 a14-at"><span>1.4.0 &rarr; <Next from="1.4.0" /></span><small>A preview. Nothing is written.</small></p></li>
+        <li class="a14-grid"><span class="c1 a14-verb">apply</span><div class="c2"><code class="a14-cmd">intentional apply</code><p>Writes every manifest and changelog in one planned operation and consumes the intents. Preview it with a dry run.</p></div><p class="c3 a14-at"><mark><Next from="1.4.0" /></mark><small>In every manifest.</small></p></li>
+        <li class="a14-grid is-yours"><span class="c1 a14-verb">commit</span><div class="c2"><code class="a14-cmd">git commit -am "chore: apply release"</code><p>Yours. intentional never commits.</p></div><p class="c3 a14-at"><small>Yours.</small></p></li>
+        <li class="a14-grid"><span class="c1 a14-verb">tag</span><div class="c2"><code class="a14-cmd">intentional tag</code><p>Annotated tags that bind each version, its commit and the plan digest. They are the record of what was released.</p></div><p class="c3 a14-at"><mark class="a14-at-tag"><Next from="1.4.0" prefix="sample-library@" /></mark><small>Verifiable from Git alone.</small></p></li>
+        <li class="a14-grid is-yours"><span class="c1 a14-verb">push</span><div class="c2"><code class="a14-cmd">git push --follow-tags</code><p>Yours too, and so are building and publishing, with the CI you already have.</p></div><p class="c3 a14-at"><small>Yours.</small></p></li>
+      </ol>
+      <div class="a14-grid a14-around">
+        <h3 class="call">And around it</h3>
+        <div class="c1"><code class="a14-cmd">intentional check</code><p>In CI: fails on a release problem before it ships.</p></div>
+        <div class="c2"><code class="a14-cmd">intentional verify <Next from="1.4.0" prefix="sample-library@" /></code><p>Anyone, later: checks the release offline, from Git history alone.</p></div>
+        <div class="c3"><code class="a14-cmd">intentional skill</code><p>Prints a <code>SKILL.md</code> for your coding agent that matches the installed version.</p></div>
+      </div>
+    </section>
+
+    <!-- Install -->
+    <section aria-labelledby="a14-install-h" id="install">
+      <div class="a14-grid a14-join" aria-hidden="true"></div>
+      <div class="a14-grid a14-head">
+        <h2 id="a14-install-h" class="c12">Install it where you get your tools.</h2>
+        <p class="c3 a14-lede">One native executable. Prebuilt for Linux (x64, arm64), macOS (arm64) and Windows (x64); anywhere else, Cargo builds it from source.</p>
+      </div>
+      <ul class="a14-inst">
+        {installs.map((t) => (
+          <li class="a14-grid">
+            <p class="c1"><b>{t.label}</b><span>{t.hint}</span></p>
+            <div class="c23 a14-cmdrow"><code>{t.cmd}</code><button type="button" class="a14-btn" data-a14-copy={t.cmd} aria-label={`Copy the ${t.label} command`}>Copy</button></div>
+          </li>
+        ))}
+      </ul>
+      <div class="a14-grid">
+        <p class="c23 a14-lede a14-then">Then run <code>intentional init</code>. It finds your manifests and proposes release units for you to confirm. <a href="/5/docs/">Get started in the docs</a>.</p>
+      </div>
+    </section>
+
+    <!-- Onward -->
+    <section aria-labelledby="a14-onward-h">
+      <div class="a14-grid a14-join" aria-hidden="true"></div>
+      <div class="a14-grid">
+        <h2 id="a14-onward-h" class="a14-sr">Intentional Release</h2>
+        <a href="/14/release/" class="call a14-onward">Take each version further: Intentional Release <span class="a14-badge">Early preview</span></a>
+        <p class="c12 a14-lede">It carries each tag through build, staging, approval and publication, to everywhere your users get it.</p>
+      </div>
+    </section>
+  </div>
+</Layout>
+<style is:inline set:html={ecoCss}></style>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-a14-copy]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.a14Copy ?? ''); b.textContent = 'Copied'; }
+      catch { b.textContent = 'Select it'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+    });
+  });
+</script>
+<style is:global>
+  /* Which significance is chosen: every computed version follows it. */
+  .alt14:has(#a14-s-major:checked) .a14-nv:not([data-s=major]),
+  .alt14:has(#a14-s-minor:checked) .a14-nv:not([data-s=minor]),
+  .alt14:has(#a14-s-patch:checked) .a14-nv:not([data-s=patch]) { display: none; }
+  /* Changed: black field, white figure. The page's only emphasis besides size. */
+  .alt14 mark { background: #000; color: #fff; padding: 0 .12em; }
+
+  .alt14 .a14-hero { padding-top: clamp(24px, 4vw, 48px); }
+  .alt14 .a14-quick { margin-top: clamp(32px, 5vw, 64px); max-width: 860px; }
+  .alt14 .a14-quick .a14-small { margin: 12px 0 0; }
+  .alt14 .a14-cmdrow { display: flex; align-items: stretch; border: 2px solid #000; min-width: 0; }
+  .alt14 .a14-cmdrow code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 14px 18px; font-size: clamp(14px, 1.5vw, 20px); align-self: center; }
+  .alt14 .a14-cmdrow .a14-btn { border-width: 0 0 0 2px; flex-shrink: 0; }
+
+  .alt14 .a14-head { align-items: end; row-gap: 20px; margin-bottom: clamp(32px, 4.5vw, 64px); }
+
+  /* The instrument */
+  .alt14 .a14-ver-set { border: 0; margin: 0 auto; min-inline-size: 0; }
+  .alt14 .a14-ver-unit { margin: 0 0 8px; font-size: clamp(14px, 1.4vw, 19px); }
+  .alt14 .a14-ver-unit span { margin-left: .6em; }
+  /* Cap-height boxes: a line-height of .72em puts the baseline on the box's bottom edge (Instrument Sans). */
+  .alt14 .a14-ver-set { --a14-fs: clamp(96px, 30vw, 340px); }
+  .alt14 .a14-part { grid-row: 2; justify-self: start; font-size: var(--a14-fs); font-weight: 700; letter-spacing: -.04em; font-variant-numeric: proportional-nums; padding: .07em .09em; transition: background-color .35s ease, color .35s ease; }
+  .alt14 .a14-roll { display: block; height: .78em; overflow-x: visible; overflow-y: clip; }
+  .alt14 .a14-strip { display: block; transform: translateY(calc(var(--a14-i, 0) * -.78em)); transition: transform .7s cubic-bezier(.2, .9, .25, 1); }
+  .alt14 .a14-strip > span { display: block; text-align: center; height: .78em; padding-top: .02em; line-height: .72em; }
+  .alt14 .a14-ver-dot { grid-row: 2; justify-self: start; align-self: end; width: calc(var(--a14-fs) * .15); height: calc(var(--a14-fs) * .15); background: #000; margin-bottom: calc(var(--a14-fs) * .11); font-size: 0; }
+  .alt14:has(#a14-s-major:checked) .a14-part[data-p=major] .a14-strip { --a14-i: 1; }
+  .alt14:has(#a14-s-minor:checked) .a14-part[data-p=minor] .a14-strip { --a14-i: 2; }
+  .alt14:has(#a14-s-patch:checked) .a14-part[data-p=minor] .a14-strip { --a14-i: 1; }
+  .alt14:has(#a14-s-patch:checked) .a14-part[data-p=patch] .a14-strip { --a14-i: 1; }
+  .alt14:has(#a14-s-major:checked) .a14-part[data-p=major],
+  .alt14:has(#a14-s-minor:checked) .a14-part[data-p=minor],
+  .alt14:has(#a14-s-patch:checked) .a14-part[data-p=patch] { background: #000; color: #fff; }
+
+  .alt14 .a14-opt { grid-row: 3; display: flex; flex-direction: column; gap: 2px; padding: 16px 0 0; cursor: pointer; position: relative; }
+  .alt14 .a14-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .alt14 .a14-opt-state { font-size: 14px; font-weight: 600; min-height: 1.5em; }
+  .alt14 .a14-opt-name { font-size: clamp(26px, 3.4vw, 48px); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; border-bottom: 4px solid transparent; align-self: flex-start; }
+  .alt14 .a14-opt-does { font-size: clamp(15px, 1.4vw, 20px); }
+  .alt14 .a14-opt:hover .a14-opt-name { border-bottom-color: #000; }
+  .alt14 .a14-opt:has(input:checked) .a14-opt-name { border-bottom-color: #000; }
+  .alt14 .a14-opt:has(input:focus-visible) { outline: 3px solid #000; outline-offset: 6px; }
+  .alt14 .a14-ver-out { margin-top: clamp(24px, 3vw, 40px); }
+  .alt14 .a14-ver-cmd { margin: 0; border: 2px solid #000; padding: 14px 18px; overflow-x: auto; white-space: nowrap; font-size: clamp(13px, 1.3vw, 18px); }
+  .alt14 .a14-ver-say { margin: 14px 0 0; font-size: 16px; max-width: 52em; }
+
+  /* Ecosystems: names as type in the major column, the file across minor and patch */
+  .alt14 .a14-eco-names { border: 0; margin: 0; padding: 0; min-inline-size: 0; display: flex; flex-direction: column; }
+  .alt14 .a14-eco-names label { cursor: pointer; font-size: clamp(26px, 3.2vw, 46px); font-weight: 700; letter-spacing: -.035em; line-height: 1.12; position: relative; }
+  .alt14 .a14-eco-names input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .alt14 .a14-eco-names span { display: inline-block; padding: 0 .12em; margin-left: -.12em; }
+  .alt14 .a14-eco-names label:hover span { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .12em; }
+  .alt14 .a14-eco-names input:checked + span { background: #000; color: #fff; }
+  .alt14 .a14-eco-names input:focus-visible + span { outline: 3px solid #000; outline-offset: 3px; }
+  .alt14 .a14-file { display: none; }
+  .alt14 .a14-file-head { display: flex; justify-content: space-between; gap: 16px; margin: 0; padding: 10px 16px; border: 2px solid #000; border-bottom: 0; font-size: 14px; flex-wrap: wrap; }
+  .alt14 .a14-code { margin: 0; border: 2px solid #000; padding: 16px 0; font-size: clamp(14px, 1.35vw, 19px); line-height: 1.7; overflow-x: auto; }
+  .alt14 .a14-ln { display: grid; grid-template-columns: 3.2em max-content 1fr; align-items: baseline; padding-right: 16px; }
+  .alt14 .a14-intent .a14-ln { grid-template-columns: max-content; padding-left: 16px; }
+  .alt14 .a14-no { text-align: right; padding-right: 1.2em; font-size: .8em; }
+  .alt14 .a14-ln code { white-space: pre; }
+  .alt14 .a14-was { font-size: .8em; padding-left: 1.5em; text-decoration: line-through; text-decoration-thickness: 2px; }
+  .alt14 .a14-gotag { display: flex; gap: 16px; align-items: baseline; justify-content: space-between; border: 2px solid #000; border-top: 0; margin: 0; padding: 14px 16px; font-size: clamp(16px, 1.6vw, 22px); }
+  .alt14 .a14-gotag mark { font-weight: 700; }
+  .alt14 .a14-file-note { margin: 16px 0 0; max-width: 44em; }
+
+  /* Release units */
+  .alt14 .a14-intent .a14-code { font-size: clamp(14px, 1.4vw, 19px); }
+  .alt14 .a14-units { margin-top: clamp(40px, 5vw, 72px); row-gap: 48px; }
+  .alt14 .a14-unit h3 { font-size: clamp(26px, 2.8vw, 40px); }
+  .alt14 .a14-unit-id { margin: 6px 0 0; font-size: 16px; }
+  .alt14 .a14-unit-v { margin: 18px 0 0; font-size: clamp(56px, 7.4vw, 116px); font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+  .alt14 .a14-unit-v mark { padding: 0 .06em; }
+  .alt14 .a14-unit-say { margin: 16px 0 0; font-size: 17px; min-height: 4.5em; }
+  .alt14 .a14-cfg { margin: 20px 0 0; font-size: 13.5px; line-height: 1.6; border-left: 2px solid #000; padding: 4px 0 4px 14px; overflow-x: auto; }
+  .alt14 .a14-units-foot { margin: 0; align-self: end; }
+  .alt14 .a14-unit-say code { white-space: nowrap; }
+
+  /* Commands */
+  .alt14 .a14-steps { list-style: none; margin: 0; padding: 0; }
+  .alt14 .a14-steps > li { align-items: baseline; padding-top: 22px; padding-bottom: 22px; row-gap: 8px; }
+  .alt14 .a14-steps > li + li { border-top: 0; }
+  .alt14 .a14-verb { font-size: clamp(44px, 6.4vw, 96px); font-weight: 700; letter-spacing: -.045em; line-height: .9; }
+  .alt14 .is-yours .a14-verb { font-weight: 400; }
+  .alt14 .a14-cmd { font-size: 15px; font-weight: 500; display: inline-block; }
+  .alt14 .a14-steps p, .alt14 .a14-around p { margin: 6px 0 0; font-size: 17px; }
+  .alt14 .a14-at { display: flex; flex-direction: column; gap: 4px; margin: 0 !important; }
+  .alt14 .a14-at > span, .alt14 .a14-at > mark { font-size: clamp(28px, 3.2vw, 48px); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; align-self: flex-start; }
+  .alt14 .a14-at .a14-at-tag { font-size: clamp(18px, 1.9vw, 28px); font-family: 'JetBrains Mono', monospace; font-weight: 700; letter-spacing: -.01em; padding: .1em .25em; }
+  .alt14 .a14-at small { font-size: 15px; }
+  .alt14 .a14-around { margin-top: clamp(32px, 4vw, 56px); row-gap: 20px; }
+  .alt14 .a14-around h3 { font-size: 15px; letter-spacing: .01em; }
+
+  /* Install */
+  .alt14 .a14-inst { list-style: none; margin: 0; padding: 0; }
+  .alt14 .a14-inst li { align-items: center; padding-top: 10px; padding-bottom: 10px; }
+  .alt14 .a14-inst li p { margin: 0; display: flex; flex-direction: column; }
+  .alt14 .a14-inst li b { font-size: clamp(24px, 2.6vw, 36px); letter-spacing: -.03em; line-height: 1.1; }
+  .alt14 .a14-inst li p span { font-size: 15px; }
+  .alt14 .a14-then { margin-top: 24px; }
+
+  .alt14 .a14-onward { font-size: clamp(36px, 5.6vw, 84px); font-weight: 700; letter-spacing: -.04em; line-height: 1; text-decoration: none; max-width: 16ch; }
+  .alt14 .a14-onward:hover { text-decoration: underline; text-decoration-thickness: .06em; }
+  .alt14 .a14-onward .a14-badge { font-size: 15px; vertical-align: .9em; }
+  .alt14 .a14-onward + p { margin-top: 20px; }
+
+  @media (max-width: 860px) {
+    .alt14 .a14-head > * { grid-column: 1 / -1; }
+    .alt14 .a14-eco .c1, .alt14 .a14-eco .c23 { grid-column: 1 / -1; }
+    .alt14 .a14-eco-names { flex-direction: row; flex-wrap: wrap; gap: 0 18px; margin-bottom: 20px; }
+    .alt14 .a14-eco-names label { font-size: 24px; }
+    .alt14 .a14-units .a14-unit, .alt14 .a14-intent, .alt14 .a14-units-foot { grid-column: 1 / -1; }
+    .alt14 .a14-units-foot { margin-top: 20px; }
+    .alt14 .a14-unit-say { min-height: 0; }
+    .alt14 .a14-steps > li > .c2, .alt14 .a14-steps > li > .c3 { grid-column: 1 / -1; }
+    .alt14 .a14-around > div { grid-column: 1 / -1; }
+    .alt14 .a14-inst li > * { grid-column: 1 / -1; }
+    .alt14 .a14-inst li { padding-top: 14px; padding-bottom: 14px; row-gap: 8px; }
+  }
+  @media (max-width: 560px) {
+    .alt14 .a14-opt-does { font-size: 13px; line-height: 1.3; }
+    .alt14 .a14-opt-state { font-size: 12px; }
+    .alt14 .a14-opt-name { font-size: 22px; }
+    .alt14 .a14-cmdrow .a14-btn { padding: 10px 14px; }
+    .alt14 .a14-cmdrow code, .alt14 .a14-ver-cmd { white-space: normal; overflow-wrap: anywhere; }
+  }
+</style>
