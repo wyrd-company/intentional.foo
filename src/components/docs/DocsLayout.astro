@@ -6,6 +6,7 @@
 // and heading as filled nodes. Centred in a box up to 1440px wide, the room a
 // three-column docs page needs.
 import '../../styles/tailwind.css';
+import Head from '../Head.astro';
 import Sidebar from './Sidebar.astro';
 import { sections, firstBuilt, reading, type Section } from './sections';
 
@@ -30,11 +31,7 @@ const next = reading[at + 1];
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} · intentional docs</title>
-    <meta name="description" content={description} />
-    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <Head title={`${title} · intentional docs`} description={description} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />

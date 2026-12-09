@@ -4,18 +4,14 @@
 // The page's only divider and connector is the logo's own cut: one stroke at
 // the logo's weight and its 2:3 angle, with round commit nodes. Every measure below is a multiple of that stroke, --sw.
 import '../../styles/tailwind.css';
+import Head from '../Head.astro';
 interface Props { title: string; product: 'cli' | 'release'; description?: string; noindex?: boolean }
 const { title, product, description, noindex } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    {description && <meta name="description" content={description} />}
-    {noindex && <meta name="robots" content="noindex" />}
-    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <Head title={title} description={description} noindex={noindex} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
