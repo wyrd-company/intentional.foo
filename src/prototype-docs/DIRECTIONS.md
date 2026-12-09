@@ -103,3 +103,7 @@ The winning candidate (B), with the best lines of the others grafted in and ever
 ## 17. Show users what an upgrade will change
 
 16 with an upgrade-first opening and the polyglot reason as the ecosystem heading, so the runner-up framing (D) can be seen whole.
+
+## 18. The operator's picks
+
+16's CLI hero with 17's ecosystem and release-unit headings; Release leads with "Stop writing release glue for every repository."; the interview shows the release template's own questions; the Approve button is raised, rounded and ringed so it reads as the thing to press.

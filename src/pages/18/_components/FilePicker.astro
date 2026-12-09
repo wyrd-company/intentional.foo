@@ -1,0 +1,99 @@
+---
+// From alternative 13: the files of the apply commit, each a node to choose
+// it, beside the diff of the chosen file. Redrawn in 12's language: the list is
+// a branch off the page's line, its files are nodes on that branch at the
+// line's stroke, and the chosen one is filled. Radios and CSS choose the file,
+// so it works without JavaScript and with the arrow keys; the script only
+// replays the change when the reader picks another file.
+import { ecosystems, unitOf } from './data';
+const show = ecosystems.map((e) => `.alt15 .a15-fp:has(#a15-f-${e.id}:checked) .a15-blob[data-f="${e.id}"]{display:block}`).join('');
+---
+<div class="a15-fp" data-a15-fp>
+  <fieldset class="a15-fp-list">
+    <legend>One release commit <span>Choose a file to see its diff.</span></legend>
+    <div class="a15-fp-rows">
+      <span class="a15-spur" aria-hidden="true"></span>
+      {ecosystems.map((e, i) => (
+        <label>
+          <input type="radio" name="a15-f" id={`a15-f-${e.id}`} value={e.id} checked={i === 0} />
+          <span class="a15-fp-name">{e.label}</span>
+          <span class="a15-fp-stat">{e.noFileChange ? 'unchanged' : <><span aria-hidden="true">+1 −1</span><span class="a15-sr">, one line changed</span></>}</span>
+          <span class="a15-fp-path">{e.file}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <div class="a15-fp-blobs">
+    {ecosystems.map((e) => (
+      <figure class="a15-blob" data-f={e.id}>
+        <figcaption><code>{e.file}</code><span>release unit <b>{unitOf[e.id]}</b></span></figcaption>
+        <pre><code>{e.lines.map((l) => {
+          if (!l.includes('{v}')) return <span class="a15-dl">{l || ' '}</span>;
+          const [a, b] = l.split('{v}');
+          if (e.noFileChange) return <span class="a15-dl">{a}{e.to}{b}</span>;
+          return (
+            <>
+              <span class="a15-dl is-del"><span class="a15-mk" aria-hidden="true">−</span><span class="a15-sr">Removed: </span><del>{a}{e.from}{b}</del></span>
+              <span class="a15-dl is-add"><span class="a15-mk" aria-hidden="true">+</span><span class="a15-sr">Added: </span><ins>{a}<b>{e.to}</b>{b}</ins></span>
+            </>
+          );
+        })}</code></pre>
+        <p><strong>{e.noFileChange ? 'No line changes.' : `${e.from} becomes ${e.to}.`}</strong> {e.note}</p>
+      </figure>
+    ))}
+  </div>
+</div>
+<style is:inline set:html={show}></style>
+<script>
+  // Replay the change: once when the demonstrator comes into view, and each
+  // time another file is chosen.
+  const fp = document.querySelector<HTMLElement>('[data-a15-fp]');
+  if (fp && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const play = () => { fp.classList.remove('is-anim'); void fp.offsetWidth; fp.classList.add('is-anim'); };
+    fp.addEventListener('change', play);
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { play(); io.disconnect(); } }, { threshold: 0.4 });
+    io.observe(fp);
+  }
+</script>
+<style is:global>
+  .alt15 .a15-fp { --fn:clamp(21px,2vw,28px); --fpad:clamp(8px,.9vw,12px); display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(40px,4vw,56px); margin-top:clamp(36px,4.5vw,64px); align-items:start; }
+  @media (min-width:900px) { .alt15 .a15-fp { grid-template-columns:minmax(0,.78fr) minmax(0,1.5fr); } }
+
+  /* The list: a branch off the line, one node per file. */
+  .alt15 .a15-fp-list { border:0; margin:0; padding:0; min-width:0; }
+  .alt15 .a15-fp-list legend { padding:0 0 0 calc(var(--nd) + 14px); font-size:clamp(15px,1.2vw,17px); font-weight:700; }
+  .alt15 .a15-fp-list legend span { display:block; font-weight:400; }
+  .alt15 .a15-fp-rows { position:relative; margin-top:calc(var(--lane) * .66667 + 8px); }
+  /* The spur leaves the page's line and lands on the first file's node. */
+  .alt15 .a15-fp-rows .a15-spur { top:calc(var(--fpad) + var(--fn) * .55 - var(--lane) * .66667 - var(--sw) / 2); }
+  .alt15 .a15-fp-list label { display:grid; grid-template-columns:var(--nd) minmax(0,1fr) auto; column-gap:14px; align-items:baseline; padding:var(--fpad) 0; cursor:pointer; position:relative; }
+  /* Each node's stroke runs down to the next node. */
+  .alt15 .a15-fp-list label:not(:last-child)::before { content:''; position:absolute; left:calc(var(--nd) / 2 - var(--sw) / 2); top:calc(var(--fpad) + var(--fn) * .55); height:100%; width:var(--sw); background:var(--ink); }
+  .alt15 .a15-fp-list input { appearance:none; position:relative; z-index:1; margin:calc(var(--fn) * .55 - var(--nd) / 2) 0 0; width:var(--nd); height:var(--nd); border-radius:50%; background:#fff; box-shadow:inset 0 0 0 calc(var(--sw) * .6) var(--ink); align-self:start; grid-row:1 / span 2; cursor:pointer; transition:background-color .2s; }
+  .alt15 .a15-fp-list input:checked { background:var(--ink); }
+  .alt15 .a15-fp-list input:focus-visible { outline:3px solid #000; outline-offset:4px; }
+  .alt15 .a15-fp-name { font-size:var(--fn); font-weight:500; letter-spacing:-.035em; line-height:1.1; }
+  .alt15 .a15-fp-stat { font:500 13px/1.3 'JetBrains Mono',monospace; white-space:nowrap; }
+  .alt15 .a15-fp-path { grid-column:2 / 4; font:400 13px/1.4 'JetBrains Mono',monospace; overflow-wrap:anywhere; }
+  .alt15 .a15-fp-list label:has(input:checked) .a15-fp-name { font-weight:700; }
+  .alt15 .a15-fp-list label:hover .a15-fp-name { text-decoration:underline; text-decoration-thickness:.06em; text-underline-offset:.16em; }
+
+  /* The diff of the chosen file: the old line struck, the new one inverted. */
+  .alt15 .a15-blob { display:none; margin:0; min-width:0; }
+  .alt15 .a15-blob figcaption { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 16px; font:700 clamp(14px,1.3vw,18px)/1.4 'JetBrains Mono',monospace; }
+  .alt15 .a15-blob figcaption span { font:400 15px/1.4 'Instrument Sans',sans-serif; }
+  .alt15 .a15-blob figcaption b { font:700 14px 'JetBrains Mono',monospace; }
+  .alt15 .a15-blob pre { white-space:normal; margin:clamp(14px,1.6vw,22px) 0 0; font-size:clamp(13px,1.35vw,18px); line-height:1.7; overflow-x:auto; }
+  .alt15 .a15-blob pre code { font-size:1em; }
+  .alt15 .a15-dl { display:block; white-space:pre; padding:0 .6em 0 1.8em; position:relative; }
+  .alt15 .a15-mk { position:absolute; left:.5em; font-weight:700; }
+  .alt15 .a15-dl del { text-decoration:line-through; text-decoration-thickness:2px; }
+  .alt15 .a15-dl ins { text-decoration:none; }
+  .alt15 .a15-dl.is-add { background:var(--ink); color:#fff; }
+  .alt15 .a15-dl.is-add b { font-weight:700; }
+  .alt15 .a15-blob p { margin:clamp(16px,2vw,26px) 0 0; font-size:clamp(17px,1.4vw,20px); line-height:1.42; max-width:34em; }
+  .alt15 .a15-fp.is-anim .a15-dl.is-add { animation:a15-wipe .5s cubic-bezier(.3,.7,.2,1) .25s both; }
+  .alt15 .a15-fp.is-anim .a15-dl.is-del del { animation:a15-strike .35s ease-out both; }
+  @keyframes a15-wipe { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0 0 0); } }
+  @keyframes a15-strike { from { text-decoration-color:transparent; } }
+</style>
