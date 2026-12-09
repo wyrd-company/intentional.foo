@@ -1,0 +1,316 @@
+---
+import Layout from './_components/Layout.astro';
+import Hero from './_components/Hero.astro';
+import { ecosystems, installs } from './_components/data';
+
+const units = [
+  {
+    kind: 'One manifest.',
+    text: 'A Rust crate. One version, written into its Cargo.toml.',
+    cfg: `sample-cli:
+  projections:
+    - adapter: toml
+      file: crates/cli/Cargo.toml
+      pointer: /package/version
+  tags:
+    primary:
+      template: "{id}@{version}"`,
+    tag: 'sample-cli@2.0.3',
+  },
+  {
+    kind: 'Several.',
+    text: 'One library on npm and Pub. Both files get the same number from the same decision.',
+    cfg: `sample-library:
+  projections:
+    - adapter: npm
+      file: packages/library/package.json
+    - adapter: yaml
+      file: packages/library/pubspec.yaml
+      pointer: /version
+  tags:
+    primary:
+      template: "{id}@{version}"`,
+    tag: 'sample-library@1.5.0',
+  },
+  {
+    kind: 'None.',
+    text: 'A Go module. There is no file to write; the tag carries the version.',
+    cfg: `sample-module:
+  # No projections: the tag is the version.
+  tags:
+    primary:
+      template: "v{version}"`,
+    tag: 'v1.5.0',
+  },
+];
+
+const session = [
+  { verb: 'add', cmd: 'intentional add --release-unit sample-library:minor --message "Add a user-visible capability."', note: 'Say what the change means, when you make it. Writes a small Markdown intent under .intentional/intents/ to commit with the change.' },
+  { verb: 'status', cmd: 'intentional status', note: 'Pending intents, the current versions read from tags, the next versions they lead to, and any drift. Nothing is written.' },
+  { verb: 'apply', cmd: 'intentional apply', note: 'Writes every manifest and changelog in one planned operation, and consumes the intents. Preview it first with a dry run.' },
+  { verb: 'commit', cmd: 'git commit -am "chore: apply release"', note: 'Yours. Intentional never commits.', yours: true },
+  { verb: 'tag', cmd: 'intentional tag', note: 'Annotated tags that bind each version, its commit and the plan digest. They are the record of what was released.' },
+  { verb: 'push', cmd: 'git push --follow-tags', note: 'Yours too, and so are building and publishing, with the CI you already have.', yours: true },
+];
+const around = [
+  { cmd: 'intentional check', note: 'In CI: fails on a release problem before it ships.' },
+  { cmd: 'intentional verify sample-library@1.5.0', note: 'Anyone, later: checks the release offline, from Git history alone.' },
+  { cmd: 'intentional skill', note: 'Prints a SKILL.md for your coding agent that matches the installed version.' },
+];
+---
+<Layout title="intentional: versions, decided when the change is made" product="cli" description="intentional computes the next version of everything your repository releases, writes it into your manifests and changelogs, and records the release as Git tags.">
+  <Hero>
+    <h1><span class="a12-node" data-reach aria-hidden="true"></span>Versions, decided when the change is made.</h1>
+    <p class="a12-lede"><code>intentional</code> is a command line tool that computes the next version of everything your repository releases, writes it into your manifests and changelogs, and records the release as Git tags.</p>
+    <div class="a12-inst">
+      <code class="a12-inst-cmd"><span aria-hidden="true">$ </span>{installs[0].cmd}</code>
+      <button type="button" class="a12-btn" data-a12-copy={installs[0].cmd} aria-label="Copy the Homebrew install command">Copy</button>
+    </div>
+    <p class="a12-herolinks"><a href="#install">Cargo, npm or npx</a><a href="/5/docs/">Read the docs</a><a href="https://github.com/wyrd-company/intentional">Source on GitHub</a><span>Needs only Git.</span></p>
+    <figure class="a12-demo">
+      <img src="/brand/demo.gif" alt="Terminal recording: intentional add declares a change, then intentional status shows the next version." width="1280" height="800" />
+    </figure>
+  </Hero>
+
+  <section class="a12-sec" aria-labelledby="a12-eco-h">
+    <h2 id="a12-eco-h"><span class="a12-node" data-reach aria-hidden="true"></span>One decision. Eight ecosystems.</h2>
+    <p class="a12-body">Declare a change once, as a minor. <code>intentional apply</code> writes the next version into every manifest that carries it. Pick a file: the version is the only thing that moves, and the line marks where. Comments, order and spacing stay as you wrote them.</p>
+    <div class="a12-eco" data-a12-eco>
+      <div class="a12-eco-tabs" role="tablist" aria-label="Package ecosystem" hidden>
+        {ecosystems.map((e, i) => (
+          <button type="button" role="tab" id={`a12-tab-${e.id}`} aria-controls={`a12-pan-${e.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{e.label}</button>
+        ))}
+      </div>
+      {ecosystems.map((e) => (
+        <div class="a12-file" id={`a12-pan-${e.id}`} data-eco={e.id} data-from={e.from} data-to={e.to}>
+          <h3 class="a12-file-head"><span class="a12-file-eco">{e.label}</span> <code>{e.file}</code></h3>
+          <pre class="a12-code" aria-label={`${e.file} after intentional apply`}>{e.lines.map((l) => {
+            const isV = !e.noFileChange && l.includes('{v}');
+            if (!isV) return <span class="a12-ln">{l || ' '}</span>;
+            const [pre, post] = l.split('{v}');
+            return <span class="a12-ln is-v"><span class="a12-node" data-vnode aria-hidden="true"></span>{pre}<b class="a12-v">{e.to}</b>{post}<span class="a12-was">was {e.from}</span></span>;
+          })}</pre>
+          {e.noFileChange && (
+            <p class="a12-gotag"><span class="a12-node" data-vnode aria-hidden="true"></span><code>$ intentional tag</code> <span>creates</span> <code class="a12-v">{e.to}</code></p>
+          )}
+          <p class="a12-file-note"><strong>{e.noFileChange ? `No line changes. The tag ${e.to} is the version.` : `${e.from} becomes ${e.to}.`}</strong> {e.note}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="a12-sec" aria-labelledby="a12-units-h">
+    <h2 id="a12-units-h"><span class="a12-node" data-reach aria-hidden="true"></span>A release unit is whatever ships as one.</h2>
+    <p class="a12-body">Each has one version, one changelog and one primary tag, and writes that version into one manifest, several, or none. You describe them once, in <code>.intentional/config.yml</code>. One <code>apply</code>, one <code>tag</code>, and each unit gets its own tag.</p>
+    <div class="a12-units">
+      {units.map((u) => (
+        <div class="a12-br a12-unit">
+          <span class="a12-spur" aria-hidden="true"></span>
+          <h3 class="a12-unit-kind">{u.kind}</h3>
+          <p class="a12-unit-text">{u.text}</p>
+          <pre class="a12-unit-cfg" aria-label={`Release unit configuration in .intentional/config.yml`}><code>{u.cfg}</code></pre>
+          <p class="a12-unit-tag"><span class="a12-node on-branch" data-reach aria-hidden="true"></span><span class="a12-sr">Creates the tag </span><code>{u.tag}</code></p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="a12-sec" aria-labelledby="a12-run-h">
+    <h2 id="a12-run-h"><span class="a12-node" data-reach aria-hidden="true"></span>Four commands. The commits stay yours.</h2>
+    <p class="a12-body">Intentional versions and tags. It never commits, pushes, publishes or calls a hosting platform, so it fits whatever release process you already have. Its steps are the filled nodes; the open ones are yours.</p>
+    <ol class="a12-run">
+      {session.map((s) => (
+        <li class:list={['a12-run-row', { 'is-yours': s.yours }]}>
+          <span class="a12-run-verb" aria-hidden="true">{s.yours ? <span class="a12-node is-open"></span> : <span class="a12-node" data-reach></span>}{s.verb}</span>
+          <div class="a12-run-body">
+            <code class="a12-run-cmd"><span aria-hidden="true">$ </span>{s.cmd}</code>
+            <p>{s.note}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="a12-around">
+      <h3>And around it</h3>
+      <ul>
+        {around.map((l) => <li><code><span aria-hidden="true">$ </span>{l.cmd}</code><p>{l.note}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="a12-sec" id="install" aria-labelledby="a12-inst-h">
+    <h2 id="a12-inst-h"><span class="a12-node" data-reach aria-hidden="true"></span>Install it where you get your tools.</h2>
+    <p class="a12-body">One native executable that needs only Git. Prebuilt for Linux (x64, arm64), macOS (arm64) and Windows (x64); anywhere else, Cargo builds it from source.</p>
+    <ul class="a12-inst-list">
+      {installs.map((t) => (
+        <li>
+          <span class="a12-inst-k">{t.label}<span>{t.hint}</span></span>
+          <code>{t.cmd}</code>
+          <button type="button" class="a12-btn" data-a12-copy={t.cmd} aria-label={`Copy the ${t.label} command`}>Copy</button>
+        </li>
+      ))}
+    </ul>
+    <p class="a12-body">Then run <code>intentional init</code>. It finds your manifests and proposes release units, with the evidence for each, for you to confirm. <a href="/5/docs/">Get started in the docs</a>.</p>
+  </section>
+
+  <section class="a12-sec is-end a12-onward" aria-labelledby="a12-onward-h">
+    <h2 id="a12-onward-h"><span class="a12-node" data-reach aria-hidden="true"></span><a href="/12/release/">Take each version further: Intentional Release</a></h2>
+    <p class="a12-onward-p"><span class="a12-label">Early preview</span> It carries each tag through build, staging, approval and publication, to everywhere your users get it.</p>
+  </section>
+</Layout>
+<script>
+  // Copy buttons.
+  document.querySelectorAll<HTMLButtonElement>('[data-a12-copy]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.a12Copy ?? ''); b.textContent = 'Copied'; }
+      catch { b.textContent = 'Select and copy'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+    });
+  });
+
+  // The ecosystem picker. Without script every manifest is shown, already applied.
+  // With it, one shows at a time, and apply runs on it: the version line's node
+  // opens, the old version shows, then the new one lands and the node fills.
+  const root = document.querySelector<HTMLElement>('[data-a12-eco]');
+  if (root) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('.a12-file')];
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let timer = 0;
+    let seen = false;
+    root.classList.add('is-live');
+    root.querySelector<HTMLElement>('[role=tablist]')!.hidden = false;
+    panels.forEach((p, i) => {
+      p.setAttribute('role', 'tabpanel');
+      p.tabIndex = 0;
+      p.setAttribute('aria-labelledby', tabs[i].id);
+      p.hidden = i !== 0;
+    });
+
+    const run = (p: HTMLElement) => {
+      window.clearTimeout(timer);
+      const vs = p.querySelectorAll<HTMLElement>('.a12-v');
+      const nodes = p.querySelectorAll<HTMLElement>('[data-vnode]');
+      const isGo = !!p.querySelector('.a12-gotag');
+      const set = (applied: boolean) => {
+        vs.forEach((v) => { v.textContent = applied ? p.dataset.to! : isGo ? '…' : p.dataset.from!; });
+        nodes.forEach((n) => n.classList.toggle('is-open', !applied));
+        p.classList.toggle('is-applied', applied);
+      };
+      if (reduce.matches) { set(true); return; }
+      set(false);
+      timer = window.setTimeout(() => set(true), 700);
+    };
+
+    const pick = (i: number, focus = false) => {
+      tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+      panels.forEach((p, j) => { p.hidden = i !== j; });
+      if (focus) tabs[i].focus();
+      if (seen) run(panels[i]);
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => pick(i));
+      t.addEventListener('keydown', (e) => {
+        let n = -1;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') n = 0;
+        else if (e.key === 'End') n = tabs.length - 1;
+        if (n < 0) return;
+        e.preventDefault();
+        pick(n, true);
+      });
+    });
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { seen = true; io.disconnect(); run(panels[tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true')]); }
+    }, { threshold: 0.4 });
+    io.observe(root);
+  }
+</script>
+<style is:global>
+  .alt12 .a12-inst { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; margin-top:clamp(32px,4vw,56px); }
+  .alt12 .a12-inst-cmd { font-size:clamp(15px,1.9vw,28px); font-weight:500; letter-spacing:-.01em; overflow-wrap:anywhere; }
+  .alt12 .a12-herolinks { display:flex; flex-wrap:wrap; gap:8px 28px; margin:18px 0 0; font-weight:600; }
+  .alt12 .a12-herolinks span { font-weight:400; }
+  .alt12 .a12-demo { margin:clamp(48px,6vw,88px) 0 0; max-width:1040px; }
+  .alt12 .a12-demo img { display:block; width:100%; height:auto; }
+
+  /* Ecosystems: the names are type; the selected one carries the node. */
+  .alt12 .a12-eco { margin-top:clamp(36px,4.5vw,64px); }
+  .alt12 .a12-eco-tabs { display:flex; flex-wrap:wrap; gap:4px clamp(18px,2.4vw,40px); margin-bottom:clamp(28px,3.5vw,52px); max-width:1180px; }
+  .alt12 .a12-eco-tabs button { display:inline-flex; align-items:center; gap:0; font:700 clamp(26px,3.6vw,56px)/1.12 'Instrument Sans',sans-serif; letter-spacing:-.045em; background:none; color:#000; border:0; padding:0; cursor:pointer; }
+  .alt12 .a12-eco-tabs button::before { content:''; width:0; height:var(--nd); border-radius:50%; background:#000; margin-right:0; transition:width .25s cubic-bezier(.2,.8,.2,1), margin-right .25s cubic-bezier(.2,.8,.2,1); flex-shrink:0; }
+  .alt12 .a12-eco-tabs button[aria-selected=true]::before { width:var(--nd); margin-right:.28em; }
+  .alt12 .a12-eco-tabs button[aria-selected=false] { font-weight:500; }
+  .alt12 .a12-eco-tabs button:hover { text-decoration:underline; text-decoration-thickness:.06em; text-underline-offset:.14em; }
+  .alt12 .a12-file + .a12-file { margin-top:clamp(56px,6vw,96px); }
+  .alt12 .a12-eco.is-live .a12-file + .a12-file { margin-top:0; }
+  .alt12 .a12-file-head { margin:0 0 clamp(14px,1.6vw,22px); font-size:clamp(15px,1.3vw,19px); font-weight:500; display:flex; flex-wrap:wrap; gap:4px 14px; align-items:baseline; }
+  .alt12 .a12-file-eco { font-weight:700; font-size:1.5em; letter-spacing:-.03em; }
+  .alt12 .a12-eco.is-live .a12-file-eco { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .alt12 .a12-code { margin:0; font-size:clamp(14px,2vw,30px); line-height:1.55; overflow-x:auto; }
+  .alt12 .a12-ln { display:block; white-space:pre; color:#000; }
+  .alt12 .a12-ln:not(.is-v) { font-weight:400; }
+  .alt12 .a12-ln.is-v { font-weight:400; }
+  .alt12 .a12-v { font-weight:700; display:inline-block; }
+  .alt12 .a12-file.is-applied .a12-v { animation:a12-land .42s cubic-bezier(.2,.8,.2,1); }
+  @keyframes a12-land { from { transform:translateY(-.5em); opacity:0; } to { transform:none; opacity:1; } }
+  .alt12 .a12-was { font:600 .62em 'Instrument Sans',sans-serif; padding-left:1.4em; letter-spacing:0; }
+  .alt12 .a12-eco.is-live .a12-file:not(.is-applied) .a12-was { visibility:hidden; }
+  .alt12 .a12-gotag { margin:.6em 0 0; font-size:clamp(14px,2vw,30px); line-height:1.55; font-weight:700; }
+  .alt12 .a12-gotag span:not(.a12-node) { font-weight:400; font-family:'Instrument Sans',sans-serif; }
+  .alt12 .a12-file-note { font-size:clamp(17px,1.5vw,21px); line-height:1.42; max-width:40em; margin:clamp(20px,2.4vw,32px) 0 0; }
+  @media (prefers-reduced-motion:reduce) { .alt12 .a12-file.is-applied .a12-v { animation:none; } .alt12 .a12-eco-tabs button::before { transition:none; } }
+
+  /* Release units: one branch each, from the line to the unit's tag. */
+  .alt12 .a12-units { margin-top:clamp(20px,3vw,40px); }
+  .alt12 .a12-unit { --tagf:clamp(26px,4.6vw,72px); padding-top:calc(var(--lane) * .66667 + clamp(14px,1.6vw,24px)); margin-top:clamp(40px,5vw,80px); display:grid; grid-template-columns:minmax(0,1fr); column-gap:clamp(24px,4vw,72px); }
+  .alt12 .a12-unit .a12-spur { top:calc(var(--sw) / -2); }
+  .alt12 .a12-unit::before { content:''; position:absolute; left:calc(var(--nd) / 2 - var(--sw) / 2); top:calc(var(--lane) * .66667); bottom:calc(var(--tagf) * .5); width:var(--sw); background:var(--ink); }
+  .alt12 .a12-unit-kind { margin:0; font-size:clamp(26px,3vw,46px); line-height:1.05; letter-spacing:-.035em; font-weight:700; }
+  .alt12 .a12-unit-text { margin:.5em 0 0; font-size:clamp(18px,1.6vw,23px); line-height:1.4; max-width:24em; }
+  .alt12 .a12-unit-cfg { margin:clamp(18px,2vw,28px) 0 0; font-size:clamp(13px,1.25vw,18px); line-height:1.6; overflow-x:auto; }
+  .alt12 .a12-unit-tag { margin:clamp(24px,3vw,44px) 0 0; font-size:var(--tagf); line-height:1; font-weight:700; letter-spacing:-.05em; overflow-wrap:anywhere; }
+  .alt12 .a12-unit-tag code { font-size:1em; }
+  @media (min-width:960px) {
+    .alt12 .a12-unit { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); grid-template-areas:"kind cfg" "text cfg" "tag tag"; grid-template-rows:auto 1fr auto; align-items:start; }
+    .alt12 .a12-unit-kind { grid-area:kind; }
+    .alt12 .a12-unit-text { grid-area:text; }
+    .alt12 .a12-unit-cfg { grid-area:cfg; margin-top:.3em; }
+    .alt12 .a12-unit-tag { grid-area:tag; }
+  }
+
+  /* The session: each command a node on the line. */
+  .alt12 .a12-run { list-style:none; margin:clamp(36px,4.5vw,64px) 0 0; padding:0; }
+  .alt12 .a12-run-row { display:grid; grid-template-columns:minmax(0,1fr); gap:10px clamp(16px,3vw,48px); align-items:baseline; padding:clamp(14px,1.8vw,26px) 0; }
+  .alt12 .a12-run-verb { font-size:clamp(46px,7.6vw,120px); font-weight:700; letter-spacing:-.055em; line-height:1; }
+  .alt12 .a12-run-row.is-yours .a12-run-verb { font-weight:400; }
+  .alt12 .a12-run-cmd { display:block; font-size:clamp(15px,1.55vw,22px); line-height:1.45; font-weight:700; overflow-wrap:anywhere; }
+  .alt12 .a12-run-row.is-yours .a12-run-cmd { font-weight:400; }
+  .alt12 .a12-run-body p { margin:.45em 0 0; font-size:clamp(17px,1.45vw,21px); line-height:1.42; max-width:32em; }
+  .alt12 .a12-run-row.is-yours .a12-run-body p { font-weight:600; }
+  @media (min-width:860px) { .alt12 .a12-run-row { grid-template-columns:minmax(0,.55fr) minmax(0,1fr); } }
+  .alt12 .a12-around { margin-top:clamp(48px,6vw,96px); display:grid; grid-template-columns:minmax(0,1fr); gap:18px clamp(16px,3vw,48px); }
+  .alt12 .a12-around h3 { margin:0; font-size:clamp(26px,3vw,44px); letter-spacing:-.035em; line-height:1; font-weight:700; }
+  .alt12 .a12-around ul { list-style:none; margin:0; padding:0; display:grid; gap:clamp(18px,2vw,28px); }
+  .alt12 .a12-around code { font-size:clamp(15px,1.5vw,21px); font-weight:700; overflow-wrap:anywhere; }
+  .alt12 .a12-around p { margin:.3em 0 0; font-size:17px; }
+  @media (min-width:860px) { .alt12 .a12-around { grid-template-columns:minmax(0,.55fr) minmax(0,1fr); } }
+
+  /* Install: all four at once. */
+  .alt12 .a12-inst-list { list-style:none; margin:clamp(32px,4vw,56px) 0 0; padding:0; display:grid; gap:clamp(22px,2.6vw,36px); }
+  .alt12 .a12-inst-list li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 20px; align-items:center; }
+  .alt12 .a12-inst-k { font-size:clamp(24px,2.6vw,38px); font-weight:700; letter-spacing:-.035em; line-height:1.05; }
+  .alt12 .a12-inst-k span { display:block; font-size:15px; font-weight:500; letter-spacing:0; margin-top:4px; }
+  .alt12 .a12-inst-list code { grid-column:1 / -1; grid-row:2; font-size:clamp(14px,1.6vw,23px); overflow-wrap:anywhere; }
+  .alt12 .a12-inst-list .a12-btn { padding:10px 18px; }
+  @media (min-width:960px) {
+    .alt12 .a12-inst-list li { grid-template-columns:minmax(220px,.3fr) minmax(0,1fr) auto; }
+    .alt12 .a12-inst-list code { grid-column:auto; grid-row:auto; }
+  }
+
+  .alt12 .a12-onward h2 { max-width:18ch; }
+  .alt12 .a12-onward h2 a { text-decoration-thickness:.06em; text-underline-offset:.1em; }
+  .alt12 .a12-onward h2 a:hover { text-decoration-thickness:.11em; }
+  .alt12 .a12-onward-p { font-size:clamp(20px,2vw,28px); line-height:1.3; letter-spacing:-.015em; max-width:28em; margin:clamp(18px,2vw,28px) 0 0; }
+  .alt12 .a12-onward-p .a12-label { margin-right:.6em; vertical-align:.12em; }
+</style>

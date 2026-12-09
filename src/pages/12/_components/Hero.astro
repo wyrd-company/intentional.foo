@@ -1,0 +1,22 @@
+---
+// The first screen: the logo, and its cut carried out onto the page. The cut
+// leaves the stem's lower left edge at the logo's angle and becomes the line
+// the whole page hangs from; its upper end leaves the stem and runs off the
+// top of the page, the history before this version.
+---
+<header class="a12-sec a12-hero">
+  <span class="a12-cut a12-cut-hi" aria-hidden="true"></span>
+  <span class="a12-cut a12-cut-lo" aria-hidden="true"></span>
+  <img src="/brand/logo.svg" alt="intentional" class="a12-logo" width="160" height="160" />
+  <slot />
+</header>
+<style is:global>
+  .alt12 .a12-sec.a12-hero { --pt:clamp(56px,6.5vw,96px); padding-top:var(--pt); }
+  /* Where the cut leaves the stem, in strokes from the logo's top left: lower (6.886, 15.859), upper (13.136, 8.977). */
+  .alt12 .a12-hero { --dxh:calc(var(--nd) / 2 + var(--gap) + var(--sw) * 6.886); --bend:calc(var(--pt) + var(--sw) * 15.859 + var(--dxh) * .66667); }
+  .alt12 .a12-sec.a12-hero::before { top:var(--bend); }
+  .alt12 .a12-logo { display:block; width:calc(var(--sw) * 20); height:calc(var(--sw) * 20); position:relative; }
+  .alt12 .a12-cut { position:absolute; height:var(--sw); background:var(--ink); z-index:2; }
+  .alt12 .a12-cut-lo { left:calc(var(--tx) - var(--sw) / 2); top:calc(var(--bend) - var(--sw) / 2); width:calc(var(--dxh) * 1.20185 + var(--sw) * .8333); transform-origin:calc(var(--sw) / 2) 50%; transform:rotate(-33.69deg); border-radius:var(--sw) 0 0 var(--sw); clip-path:polygon(0 0, 100% 0, calc(100% - var(--sw) * .6667) 100%, 0 100%); }
+  .alt12 .a12-cut-hi { left:calc(var(--cl) + var(--sw) * 13.136 - var(--sw) / 3); top:calc(var(--pt) + var(--sw) * 8.977 - var(--sw) / 2); width:calc((var(--pt) + var(--sw) * 9 + 8px) * 1.8028 + var(--sw)); transform-origin:calc(var(--sw) / 3) 50%; transform:rotate(-33.69deg); clip-path:polygon(calc(var(--sw) * .6667) 0, 100% 0, 100% 100%, 0 100%); }
+</style>

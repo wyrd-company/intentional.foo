@@ -1,0 +1,243 @@
+---
+import Layout from '../_components/Layout.astro';
+import Hero from '../_components/Hero.astro';
+import PreviewForm from '../_components/PreviewForm.astro';
+
+const TAG = 'sample-cli@2.0.3';
+const steps = [
+  'Built once, by your own workflows.',
+  'Staged and tested: each package from the very file that will be published.',
+];
+const dests = [
+  { id: 'gh', label: 'GitHub Releases', note: `The staged build is attached to the release for ${TAG}.` },
+  { id: 'crates', label: 'crates.io', note: 'Published, then held until the crate is really available to install.' },
+  { id: 'npm', label: 'npm', note: 'Published, then held until the package is really available to install.' },
+  { id: 'brew', label: 'Homebrew tap', note: 'The same build goes to your tap, so brew install gets what staging tested.' },
+  { id: 'action', label: 'Action major tag', note: 'The floating major tag v2 of a GitHub Action moves to this release.' },
+];
+// Top first: each level adds to the one below it.
+const ladder = [
+  { n: 4, id: 'gated', name: 'Gated.', text: 'Production waits for a person you trust to approve the staged build, with one press in GitHub.' },
+  { n: 3, id: 'proven', name: 'Proven.', text: 'A record of who released what, from which commit and workflow, and what was checked.' },
+  { n: 2, id: 'tracked', name: 'Tracked.', text: 'Every step followed from tag to publication, held and retried when it fails.' },
+  { n: 1, id: 'versioned', name: 'Versioned.', text: 'Versions, changelogs and verifiable tags from intentional.' },
+];
+const questions = [
+  'Where do people get what you release?',
+  'How is each file built, and which of your own workflows run as release hooks?',
+  'What could a bad release reach, and what level do you choose?',
+];
+---
+<Layout title="Intentional Release: one tag, everywhere your users get it" product="release" description="Intentional Release takes a tagged version through build, staging, approval and publication, to everywhere your users get it. Early preview.">
+  <Hero>
+    <p class="a12-product">Intentional Release <span class="a12-label">Early preview</span></p>
+    <h1><span class="a12-node" data-reach aria-hidden="true"></span>One tag. Everywhere your users get it.</h1>
+    <p class="a12-lede">Intentional Release takes each tagged version through build, staging, approval and publication, with as much accountability as you choose.</p>
+    <div class="a12-hero-form"><PreviewForm id="a12-ep-hero" /></div>
+    <p class="a12-herolinks"><a href="/5/docs/release/">Read how to adopt a repository</a><a href="/12/">It builds on the intentional CLI</a></p>
+  </Hero>
+
+  <section class="a12-sec" aria-labelledby="a12-route-h">
+    <h2 id="a12-route-h"><span class="a12-node" data-reach aria-hidden="true"></span>Built once. Shipped everywhere.</h2>
+    <p class="a12-body">Your workflows build the release once. The service stages and tests that build, then sends the same build to every place it ships, starting each next step for you. At the Gated level, the line does not go past approval until a person you trust lets it.</p>
+    <div class="a12-route" data-a12-route>
+      <p class="a12-tag"><span class="a12-node" data-reach aria-hidden="true"></span><span class="a12-sr">The tag </span><code>{TAG}</code></p>
+      <ol class="a12-steps">
+        {steps.map((s) => <li><span class="a12-node" data-reach aria-hidden="true"></span>{s}</li>)}
+        <li class="a12-gate">
+          <span class="a12-node" data-gate aria-hidden="true"></span>
+          <span class="a12-gate-t">Approved for production by a person you trust.</span>
+          <span class="a12-gate-s" data-gate-s>At Gated, the release waits here: the approver presses one button on the commit, in GitHub.</span>
+          <button type="button" class="a12-btn" data-approve hidden>Approve</button>
+        </li>
+      </ol>
+      <ul class="a12-dests" aria-label="Where the same build goes">
+        {dests.map((d) => (
+          <li class="a12-br a12-dest" data-dest={d.id}>
+            <p class="a12-dest-name"><span class="a12-spur" data-spur aria-hidden="true"></span><span class="a12-node on-branch" data-dnode aria-hidden="true"></span>{d.label}</p>
+            <p class="a12-dest-note">{d.note}</p>
+            <p class="a12-dest-state" data-state hidden></p>
+            {d.id === 'crates' && <button type="button" class="a12-btn" data-rerun hidden>Re-run this step</button>}
+          </li>
+        ))}
+      </ul>
+      <div class="a12-route-foot" data-foot hidden>
+        <p role="status" aria-live="polite" data-status></p>
+        <button type="button" class="a12-btn" data-restart hidden>Start again</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="a12-sec" aria-labelledby="a12-gh-h">
+    <h2 id="a12-gh-h"><span class="a12-node" data-reach aria-hidden="true"></span>Approval and recovery, in GitHub.</h2>
+    <p class="a12-lede">Progress, approval and recovery show on the commit, where you already work. Approvers have nothing new to learn.</p>
+    <p class="a12-lede">A failed step or a slow registry holds the release where you can see it. Re-run that step, and the release goes on without starting over.</p>
+    <p class="a12-body">Approval gates work for private repositories on any GitHub plan, and can use GitHub's own environment reviewers where your plan has them. Release commits and tags are made by Intentional Release, or by your own GitHub App with its key kept where you keep it.</p>
+  </section>
+
+  <section class="a12-sec" aria-labelledby="a12-ladder-h">
+    <h2 id="a12-ladder-h"><span class="a12-node" data-reach aria-hidden="true"></span>You choose how much each release carries.</h2>
+    <p class="a12-body">Four levels, each adding to the one below. The adoption interview suggests one; you pick any level for each repository, and Release provides it. Choose a level: what it includes fills in.</p>
+    <fieldset class="a12-ladder">
+      <legend class="a12-sr">Accountability level for one repository, highest first</legend>
+      {ladder.map((l) => (
+        <label class="a12-lv" data-l={l.n}>
+          <input type="radio" name="a12-level" value={l.id} checked={l.id === 'gated'} />
+          <span class="a12-lv-name"><span class="a12-node" aria-hidden="true"></span>{l.name}</span>
+          <span class="a12-lv-text">{l.n > 1 && <b>Adds: </b>}{l.text}</span>
+        </label>
+      ))}
+    </fieldset>
+  </section>
+
+  <section class="a12-sec" aria-labelledby="a12-adopt-h">
+    <h2 id="a12-adopt-h"><span class="a12-node" data-reach aria-hidden="true"></span>Adopt it from an interview.</h2>
+    <p class="a12-body">Run one command in the repository. The interview writes a short chain of small workflows, one for each step, and lists the setup your answers call for. Commit them and install the Intentional Release GitHub App. Your own workflows still build, sign and upload.</p>
+    <code class="a12-adopt-cmd"><span aria-hidden="true">$ </span>toha apply gh:wyrd-company/intentional-release#templates/release-chain .</code>
+    <ol class="a12-qs" aria-label="What the interview asks">
+      {questions.map((q) => <li>{q}</li>)}
+    </ol>
+  </section>
+
+  <section class="a12-sec is-end a12-join" aria-labelledby="a12-join-h">
+    <h2 id="a12-join-h"><span class="a12-node is-open" data-a12-join aria-hidden="true"></span>Join the early preview.</h2>
+    <p class="a12-lede">Intentional Release is in early preview. Leave your email and we will write to you about it.</p>
+    <div class="a12-join-form"><PreviewForm id="a12-ep-end" /></div>
+    <p class="a12-back"><a href="/12/">It builds on <code>intentional</code>, the CLI that versions and tags. Install that first.</a></p>
+  </section>
+</Layout>
+<script>
+  // The route. Without script it is drawn complete. With it, the line waits at
+  // the approval node; approving sends it down each branch in turn, and one
+  // destination fails and is held until its step is re-run.
+  const root = document.querySelector<HTMLElement>('[data-a12-route]');
+  if (root) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const gate = root.querySelector<HTMLElement>('[data-gate]')!;
+    const gateS = root.querySelector<HTMLElement>('[data-gate-s]')!;
+    const approve = root.querySelector<HTMLButtonElement>('[data-approve]')!;
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-dest]')];
+    const rerun = root.querySelector<HTMLButtonElement>('[data-rerun]')!;
+    const foot = root.querySelector<HTMLElement>('[data-foot]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const restart = root.querySelector<HTMLButtonElement>('[data-restart]')!;
+    const name = (r: HTMLElement) => r.querySelector('.a12-dest-name')!.textContent!.trim();
+    let failedOnce = false;
+    let timers: number[] = [];
+    const later = (fn: () => void, ms: number) => { timers.push(window.setTimeout(fn, reduce.matches ? 60 : ms)); };
+    const setRow = (r: HTMLElement, s: 'wait' | 'go' | 'up' | 'fail') => {
+      r.querySelector('[data-spur]')!.classList.toggle('is-undrawn', s === 'wait');
+      r.querySelector('[data-dnode]')!.classList.toggle('is-open', s !== 'up');
+      const st = r.querySelector<HTMLElement>('[data-state]')!;
+      st.hidden = false;
+      st.textContent = { wait: 'Not started', go: 'Publishing. Waiting until it is really available.', up: 'Available', fail: 'Failed. Held here.' }[s];
+      r.classList.toggle('is-failed', s === 'fail');
+      r.dataset.s = s;
+    };
+    const reset = () => {
+      timers.forEach((t) => window.clearTimeout(t)); timers = [];
+      failedOnce = false;
+      gate.classList.add('is-open');
+      gateS.textContent = 'Staged and tested. Waiting for a person you trust to approve production.';
+      approve.hidden = false;
+      rows.forEach((r) => setRow(r, 'wait'));
+      rerun.hidden = true; restart.hidden = true;
+      foot.hidden = false;
+      status.textContent = 'Waiting for approval.';
+    };
+    const from = (i: number) => {
+      if (i >= rows.length) {
+        status.textContent = 'Released. The same build, everywhere, from one tag.';
+        restart.hidden = false;
+        return;
+      }
+      const r = rows[i];
+      setRow(r, 'go');
+      status.textContent = `${name(r)}: publishing.`;
+      later(() => {
+        if (r.dataset.dest === 'crates' && !failedOnce) {
+          failedOnce = true;
+          setRow(r, 'fail');
+          status.textContent = `${name(r)} failed. The release is held there; nothing else starts over.`;
+          rerun.hidden = false;
+          return;
+        }
+        setRow(r, 'up');
+        later(() => from(i + 1), 260);
+      }, 950);
+    };
+    approve.addEventListener('click', () => {
+      gate.classList.remove('is-open');
+      gateS.textContent = 'Approved, with one press on the commit.';
+      approve.hidden = true;
+      later(() => from(0), 300);
+    });
+    rerun.addEventListener('click', () => {
+      rerun.hidden = true;
+      const i = rows.findIndex((r) => r.dataset.s === 'fail');
+      status.textContent = 'Re-running that step only.';
+      later(() => from(i), 200);
+    });
+    restart.addEventListener('click', () => { reset(); approve.focus(); });
+    reset();
+  }
+</script>
+<style is:global>
+  .alt12 .a12-product { margin:clamp(28px,3.5vw,48px) 0 0; font-size:clamp(22px,2.4vw,34px); font-weight:700; letter-spacing:-.025em; display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; }
+  .alt12 .a12-release h1 { margin-top:clamp(12px,2vw,24px); }
+  .alt12 .a12-product + h1 { margin-top:clamp(14px,2vw,28px); }
+  .alt12 .a12-hero-form { margin-top:clamp(40px,5vw,72px); }
+  .alt12 .a12-herolinks { display:flex; flex-wrap:wrap; gap:8px 28px; margin:14px 0 0; font-weight:600; }
+
+  /* The route: the tag, two nodes, the gate, then five branches. */
+  .alt12 .a12-route { margin-top:clamp(48px,6vw,96px); }
+  .alt12 .a12-tag { margin:0; font-size:clamp(34px,7.4vw,116px); line-height:1; font-weight:700; letter-spacing:-.06em; overflow-wrap:anywhere; }
+  .alt12 .a12-tag code { font-size:1em; }
+  .alt12 .a12-steps { list-style:none; margin:clamp(40px,5vw,72px) 0 0; padding:0; display:grid; gap:clamp(28px,3.4vw,52px); }
+  .alt12 .a12-steps li { font-size:clamp(21px,2.3vw,34px); line-height:1.2; letter-spacing:-.02em; max-width:26em; }
+  .alt12 .a12-gate { display:flex; flex-direction:column; align-items:flex-start; gap:12px; }
+  .alt12 .a12-gate-t { font-weight:700; font-size:1.25em; letter-spacing:-.035em; line-height:1.08; }
+  .alt12 .a12-gate-s { font-size:clamp(17px,1.5vw,21px); line-height:1.4; letter-spacing:0; max-width:32em; }
+  .alt12 .a12-gate .a12-btn { font-size:clamp(19px,1.8vw,26px); padding:14px 36px; margin-top:4px; }
+  .alt12 .a12-dests { list-style:none; margin:clamp(40px,5vw,72px) 0 0; padding:0; display:grid; gap:clamp(36px,4vw,60px); }
+  .alt12 .a12-dest { display:grid; grid-template-columns:minmax(0,1fr); gap:6px clamp(20px,3vw,48px); align-items:baseline; }
+  .alt12 .a12-dest-name { margin:0; font-size:clamp(32px,4.8vw,74px); line-height:1; font-weight:700; letter-spacing:-.048em; }
+  .alt12 .a12-dest-name .a12-spur { margin-top:calc(.5lh - var(--lane) * .66667 - var(--sw) / 2); }
+  .alt12 .a12-dest-note { margin:0; font-size:clamp(17px,1.5vw,21px); line-height:1.4; max-width:30em; }
+  .alt12 .a12-dest-state { margin:0; font:700 clamp(13px,1vw,15px)/1.4 'JetBrains Mono',monospace; text-transform:uppercase; letter-spacing:.02em; }
+  .alt12 .a12-dest.is-failed .a12-dest-state { background:#000; color:#fff; padding:2px 8px; justify-self:start; }
+  .alt12 .a12-dest .a12-btn { justify-self:start; }
+  @media (min-width:960px) {
+    .alt12 .a12-dest { grid-template-columns:minmax(0,.95fr) minmax(0,1fr); }
+    .alt12 .a12-dest-name { grid-row:span 3; }
+  }
+  .alt12 .a12-route-foot { margin-top:clamp(36px,4vw,56px); display:flex; flex-wrap:wrap; gap:16px 28px; align-items:center; }
+  .alt12 .a12-route-foot p { margin:0; font-size:clamp(20px,2vw,28px); font-weight:700; letter-spacing:-.02em; line-height:1.25; }
+
+  .alt12 .a12-lede + .a12-lede { margin-top:.7em; }
+
+  /* The ladder: choose a level and the nodes it includes fill. */
+  .alt12 .a12-ladder { border:0; margin:clamp(36px,4.5vw,64px) 0 0; padding:0; min-width:0; display:grid; gap:clamp(20px,2.6vw,40px); }
+  .alt12 .a12-lv { display:grid; grid-template-columns:minmax(0,1fr); gap:4px clamp(20px,3vw,48px); align-items:baseline; cursor:pointer; position:static; }
+  .alt12 .a12-lv input { position:absolute; opacity:0; width:1px; height:1px; margin:0; }
+  .alt12 .a12-lv-name { font-size:clamp(40px,6.6vw,104px); line-height:1; font-weight:700; letter-spacing:-.055em; }
+  .alt12 .a12-lv-text { font-size:clamp(17px,1.5vw,21px); line-height:1.4; max-width:30em; }
+  .alt12 .a12-lv:hover .a12-lv-name { text-decoration:underline; text-decoration-thickness:.05em; text-underline-offset:.1em; }
+  .alt12 .a12-lv:has(input:focus-visible) .a12-lv-name { outline:3px solid #000; outline-offset:6px; }
+  .alt12 .a12-ladder:has([value=proven]:checked) .a12-lv[data-l="4"] .a12-node::after,
+  .alt12 .a12-ladder:has([value=tracked]:checked) .a12-lv:is([data-l="3"],[data-l="4"]) .a12-node::after,
+  .alt12 .a12-ladder:has([value=versioned]:checked) .a12-lv:is([data-l="2"],[data-l="3"],[data-l="4"]) .a12-node::after { transform:scale(0); }
+  .alt12 .a12-ladder:has([value=proven]:checked) .a12-lv[data-l="4"] .a12-lv-name,
+  .alt12 .a12-ladder:has([value=tracked]:checked) .a12-lv:is([data-l="3"],[data-l="4"]) .a12-lv-name,
+  .alt12 .a12-ladder:has([value=versioned]:checked) .a12-lv:is([data-l="2"],[data-l="3"],[data-l="4"]) .a12-lv-name { font-weight:400; }
+  .alt12 .a12-lv:has(input:checked) .a12-lv-name::after { content:'Chosen'; display:inline-block; margin-left:.9em; vertical-align:.55em; font:700 clamp(12px,1vw,14px)/1 'JetBrains Mono',monospace; letter-spacing:.04em; text-transform:uppercase; background:#000; color:#fff; padding:6px 8px; }
+  @media (min-width:960px) { .alt12 .a12-lv { grid-template-columns:minmax(0,.95fr) minmax(0,1fr); } }
+
+  .alt12 .a12-adopt-cmd { display:block; margin:clamp(32px,4vw,56px) 0 0; font-size:clamp(14px,1.6vw,23px); font-weight:700; overflow-wrap:anywhere; }
+  .alt12 .a12-qs { list-style:none; margin:clamp(28px,3.4vw,48px) 0 0; padding:0; display:grid; gap:clamp(16px,2vw,28px); }
+  .alt12 .a12-qs li { font-size:clamp(24px,3.2vw,48px); font-weight:700; letter-spacing:-.035em; line-height:1.08; max-width:24ch; }
+
+  .alt12 .a12-join h2 { font-size:var(--h2); }
+  .alt12 .a12-join-form { margin-top:clamp(32px,4vw,56px); }
+  .alt12 .a12-back { margin:clamp(40px,5vw,72px) 0 0; font-size:clamp(19px,1.8vw,25px); font-weight:600; letter-spacing:-.015em; line-height:1.3; max-width:34em; }
+</style>
