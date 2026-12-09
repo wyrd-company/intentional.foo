@@ -289,23 +289,23 @@ const questions = [
   .site .s-static { font-weight:600; }
   .site [data-js=on] .s-static { display:none; }
   .site .s-r:is([data-st=waiting],[data-st=queued],[data-st=running],[data-st=failed]) .s-rn::after { transform:scale(0); }
-  .site .s-r[data-st=queued] :is(h3, p) { color:#6b6b6b; }
-  .site .s-r:is([data-st=waiting],[data-st=failed]) .s-r-state { display:inline-block; background:#000; color:#fff; padding:2px 8px; }
+  .site .s-r[data-st=queued] :is(h3, p) { color:var(--subdued); }
+  .site .s-r:is([data-st=waiting],[data-st=failed]) .s-r-state { display:inline-block; background:var(--ink); color:var(--canvas); padding:2px 8px; }
   .site .s-r[data-st=failed] h3 { text-decoration:line-through; text-decoration-thickness:.07em; }
   .site .s-r[data-st=running] .s-rn { animation:s-beat .9s ease-in-out infinite; }
   @keyframes s-beat { 50% { transform:scale(1.3); } }
   .site .s-act { margin-top:clamp(16px,2vw,24px); }
   .site .s-act-say { margin:0 0 14px; font-size:clamp(20px,2vw,28px); font-weight:700; letter-spacing:-.025em; line-height:1.15; max-width:20em; }
   .site .s-r-gate .s-btn { font-size:clamp(19px,1.8vw,26px); padding:14px 36px; }
-  .site .s-btn.is-call { position:relative; border-radius:999px; box-shadow:0 6px 0 #4a4a4a, 0 12px 28px rgba(0,0,0,.28); transform:translateY(-3px); transition:transform .12s, box-shadow .12s; }
-  .site .s-btn.is-call:hover { text-decoration:none; transform:translateY(-5px); box-shadow:0 8px 0 #4a4a4a, 0 16px 34px rgba(0,0,0,.32); }
-  .site .s-btn.is-call:active { transform:translateY(3px); box-shadow:0 0 0 #4a4a4a, 0 3px 8px rgba(0,0,0,.2); }
-  .site .s-btn.is-call:focus-visible { outline:3px solid #000; outline-offset:8px; }
-  .site .s-btn.is-call::after { content:''; position:absolute; inset:-7px; border-radius:inherit; border:3px solid #000; opacity:0; pointer-events:none; animation:s-ring 1.8s ease-out infinite; }
+  .site .s-btn.is-call { position:relative; border-radius:999px; box-shadow:0 6px 0 var(--edge), 0 12px 28px var(--shade-rest); transform:translateY(-3px); transition:transform .12s, box-shadow .12s; }
+  .site .s-btn.is-call:hover { text-decoration:none; transform:translateY(-5px); box-shadow:0 8px 0 var(--edge), 0 16px 34px var(--shade-lift); }
+  .site .s-btn.is-call:active { transform:translateY(3px); box-shadow:0 0 0 var(--edge), 0 3px 8px var(--shade-press); }
+  .site .s-btn.is-call:focus-visible { outline:3px solid var(--ink); outline-offset:8px; }
+  .site .s-btn.is-call::after { content:''; position:absolute; inset:-7px; border-radius:inherit; border:3px solid var(--ink); opacity:0; pointer-events:none; animation:s-ring 1.8s ease-out infinite; }
   .site .s-btn.is-call.is-still::after { animation-play-state:paused; }
   @keyframes s-ring { 0% { opacity:.55; transform:scale(.97); } 100% { opacity:0; transform:scale(1.16); } }
   @media (prefers-reduced-motion: reduce) { .site .s-btn.is-call { transition:none; } .site .s-btn.is-call::after { animation:none; opacity:.3; } }
-  .site .s-btn.is-quiet { background:#fff; color:#000; box-shadow:inset 0 0 0 calc(var(--sw) * .6) #000; }
+  .site .s-btn.is-quiet { background:var(--canvas); color:var(--ink); box-shadow:inset 0 0 0 calc(var(--sw) * .6) var(--ink); }
   @media (prefers-reduced-motion:reduce) { .site [data-armed] :is(.s-lane, .s-diag) { transition:none; } .site .s-r[data-st=running] .s-rn { animation:none; } }
 
   /* ---- Set up once: three steps on the line ---- */
@@ -323,18 +323,18 @@ const questions = [
   .site .s-lv-name { font-size:clamp(38px,5.6vw,84px); line-height:1; font-weight:700; letter-spacing:-.055em; }
   .site .s-lv-text { font-size:clamp(17px,1.5vw,21px); line-height:1.4; max-width:30em; }
   .site .s-lv:hover .s-lv-name { text-decoration:underline; text-decoration-thickness:.05em; text-underline-offset:.1em; }
-  .site .s-lv:has(input:focus-visible) .s-lv-name { outline:3px solid #000; outline-offset:6px; }
+  .site .s-lv:has(input:focus-visible) .s-lv-name { outline:3px solid var(--ink); outline-offset:6px; }
   .site .s-ladder:has([value=proven]:checked) .s-lv[data-l="4"] .s-node::after,
   .site .s-ladder:has([value=tracked]:checked) .s-lv:is([data-l="3"],[data-l="4"]) .s-node::after,
   .site .s-ladder:has([value=versioned]:checked) .s-lv:is([data-l="2"],[data-l="3"],[data-l="4"]) .s-node::after { transform:scale(0); }
-  /* Levels above the chosen one are greyed out (#757575 keeps 4.6:1 on white). */
+  /* Levels above the chosen one are greyed out (var(--inactive) keeps 4.6:1 on white). */
   .site .s-ladder:has([value=proven]:checked) .s-lv[data-l="4"] :is(.s-lv-name,.s-lv-text),
   .site .s-ladder:has([value=tracked]:checked) .s-lv:is([data-l="3"],[data-l="4"]) :is(.s-lv-name,.s-lv-text),
-  .site .s-ladder:has([value=versioned]:checked) .s-lv:is([data-l="2"],[data-l="3"],[data-l="4"]) :is(.s-lv-name,.s-lv-text) { color:#757575; }
+  .site .s-ladder:has([value=versioned]:checked) .s-lv:is([data-l="2"],[data-l="3"],[data-l="4"]) :is(.s-lv-name,.s-lv-text) { color:var(--inactive); }
   .site .s-ladder:has([value=proven]:checked) .s-lv[data-l="4"] .s-node,
   .site .s-ladder:has([value=tracked]:checked) .s-lv:is([data-l="3"],[data-l="4"]) .s-node,
-  .site .s-ladder:has([value=versioned]:checked) .s-lv:is([data-l="2"],[data-l="3"],[data-l="4"]) .s-node { box-shadow:inset 0 0 0 calc(var(--sw) * .6) #757575; }
-  .site .s-lv:has(input:checked) .s-lv-name::after { content:'Chosen'; display:inline-block; margin-left:.9em; vertical-align:.55em; font:700 14px/1 var(--font-mono); letter-spacing:.04em; text-transform:uppercase; background:#000; color:#fff; padding:6px 8px; }
+  .site .s-ladder:has([value=versioned]:checked) .s-lv:is([data-l="2"],[data-l="3"],[data-l="4"]) .s-node { box-shadow:inset 0 0 0 calc(var(--sw) * .6) var(--inactive); }
+  .site .s-lv:has(input:checked) .s-lv-name::after { content:'Chosen'; display:inline-block; margin-left:.9em; vertical-align:.55em; font:700 14px/1 var(--font-mono); letter-spacing:.04em; text-transform:uppercase; background:var(--ink); color:var(--canvas); padding:6px 8px; }
   @media (min-width:960px) { .site .s-lv { grid-template-columns:minmax(0,.9fr) minmax(0,1fr); } }
 
   .site .s-join-form { margin-top:clamp(32px,4vw,56px); }
