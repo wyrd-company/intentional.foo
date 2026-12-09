@@ -70,8 +70,37 @@ const around = [
     </div>
     <p class="s-herolinks"><a href="#install">Cargo, npm or npx</a><a href="/docs/">Read the docs</a><a href="https://github.com/wyrd-company/intentional">Source on GitHub</a></p>
     <figure class="s-demo">
-      <img src="/brand/demo.gif" alt="Terminal recording: intentional add declares a change, then intentional status shows the next version." width="1280" height="800" />
+      <video class="s-demo-video" data-s-demo muted loop playsinline controls preload="metadata" poster="/brand/demo-poster.webp" width="1280" height="800" aria-label="Terminal recording: intentional add declares a change, then intentional status shows the next version.">
+        <source src="/brand/demo.webm" type="video/webm" />
+        <source src="/brand/demo.mp4" type="video/mp4" />
+      </video>
+      <button type="button" class="s-demo-ctl" data-s-demo-ctl hidden><span class="s-demo-dot" aria-hidden="true"></span><span data-s-demo-label>Pause the demo</span></button>
     </figure>
+    <script is:inline>
+      // The demo loops for half a minute, so it has a pause control. It starts
+      // unless the reader prefers reduced motion (then the poster, the finished
+      // frame, stays until they press play), and it holds still while it is off
+      // screen or the tab is hidden. Without script, the poster and the
+      // browser's own controls remain.
+      (() => {
+        const v = document.querySelector('[data-s-demo]');
+        const b = document.querySelector('[data-s-demo-ctl]');
+        const label = b.querySelector('[data-s-demo-label]');
+        const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let want = !mq.matches, seen = true;
+        v.controls = false; b.hidden = false;
+        const sync = () => {
+          label.textContent = want ? 'Pause the demo' : 'Play the demo';
+          if (want && seen && !document.hidden) v.play().catch((e) => { if (e.name === 'NotAllowedError') { want = false; sync(); } });
+          else v.pause();
+        };
+        b.addEventListener('click', () => { want = !want; sync(); });
+        document.addEventListener('visibilitychange', sync);
+        mq.addEventListener('change', () => { want = !mq.matches; sync(); });
+        if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; sync(); }).observe(v);
+        sync();
+      })();
+    </script>
   </Hero>
 
   <section class="s-sec" aria-labelledby="s-eco-h">
@@ -154,7 +183,11 @@ const around = [
   .site .s-herolinks { display:flex; flex-wrap:wrap; gap:8px 28px; margin:18px 0 0; font-weight:600; }
   .site .s-herolinks span { font-weight:400; }
   .site .s-demo { margin:clamp(48px,6vw,88px) 0 0; max-width:1040px; }
-  .site .s-demo img { display:block; width:100%; height:auto; }
+  .site .s-demo-video { display:block; width:100%; height:auto; }
+  .site .s-demo-ctl { display:inline-flex; align-items:center; gap:12px; margin-top:12px; padding:10px 0; font:600 17px/1.2 'Instrument Sans',sans-serif; background:none; color:inherit; border:0; border-radius:0; cursor:pointer; text-decoration:underline; text-decoration-thickness:.07em; text-underline-offset:.2em; }
+  .site .s-demo-ctl:hover { text-decoration-thickness:.14em; }
+  .site .s-demo-dot { width:var(--nd); height:var(--nd); border-radius:50%; box-shadow:inset 0 0 0 calc(var(--sw) * .6) #000; flex-shrink:0; transition:background-color .2s; }
+  .site .s-demo-ctl:hover .s-demo-dot, .site .s-demo-ctl:focus-visible .s-demo-dot { background:#000; }
 
   /* Release units: one branch each, from the line to the unit's tag. */
   .site .s-units { margin-top:clamp(20px,3vw,40px); }
