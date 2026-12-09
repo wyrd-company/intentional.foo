@@ -76,7 +76,7 @@ const next = reading[at + 1];
     </details>
 
     <div class="d-box d-grid">
-      <aside class="d-aside">
+      <aside class="d-aside" aria-label="Documentation pages">
         <nav aria-label={`${here.title} pages`}>
           <Sidebar section={section} current={current} />
         </nav>
@@ -110,7 +110,7 @@ const next = reading[at + 1];
       </main>
 
       {toc.length > 0 && (
-        <aside class="d-toc">
+        <aside class="d-toc" aria-label="On this page">
           <nav aria-labelledby="d-toc-h">
             <p class="d-group-h" id="d-toc-h">On this page</p>
             <ul class="d-rail" data-d-toc>
