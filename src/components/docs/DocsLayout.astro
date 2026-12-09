@@ -184,7 +184,7 @@ const next = reading[at + 1];
   .docs .d-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0 18px; }
   .docs .d-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
   .docs .d-brand img { display: block; width: 30px; height: 30px; }
-  .docs .d-brand-docs { font: 500 13px 'JetBrains Mono', monospace; letter-spacing: 0; color: var(--mute); margin-left: 2px; }
+  .docs .d-brand-docs { font: 500 14px 'JetBrains Mono', monospace; letter-spacing: 0; color: var(--mute); margin-left: 2px; }
   .docs .d-products { display: flex; gap: clamp(14px, 2vw, 28px); font-weight: 600; font-size: 16px; }
   .docs .d-products a { text-decoration: none; }
   .docs .d-products a:hover { text-decoration: underline; }
@@ -209,7 +209,7 @@ const next = reading[at + 1];
   /* The thin line: a rail of nodes. Written pages are open nodes; the current one is filled. */
   .docs .d-group { margin-top: 26px; }
   .docs .d-group:first-of-type { margin-top: 14px; }
-  .docs .d-group-h { margin: 0 0 8px; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .docs .d-group-h { margin: 0 0 8px; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
   .docs .d-side-title { margin: 0; font-weight: 700; font-size: 16px; letter-spacing: -.01em; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
   .docs .d-rail { list-style: none; margin: 0; padding: 0; position: relative; }
   .docs .d-rail::before { content: ''; position: absolute; left: calc(var(--dot) / 2 - var(--thin) / 2); top: .8em; bottom: .8em; width: var(--thin); background: var(--ink); }
@@ -224,14 +224,14 @@ const next = reading[at + 1];
   .docs .d-soon { color: var(--mute); cursor: default; }
   .docs .d-side-sec.is-tail { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--rule); }
   .docs .d-side-sec.is-tail .d-side-title { color: var(--mute); }
-  .docs .d-soon-note { font-size: 12.5px; font-weight: 500; }
+  .docs .d-soon-note { font-size: 14px; font-weight: 500; }
   .docs .d-side-sec.is-tail .d-rail::before { background: var(--rule); }
 
-  .docs .d-badge { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; line-height: 1; padding: 5px 8px 4px; border: 1.5px solid var(--ink); white-space: nowrap; }
+  .docs .d-badge { display: inline-block; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; line-height: 1; padding: 5px 8px 4px; border: 1.5px solid var(--ink); white-space: nowrap; }
   .docs .d-badge-eb { margin-left: 12px; font-family: 'Instrument Sans', sans-serif; color: var(--ink); vertical-align: 1px; }
 
   /* The page. */
-  .docs .d-eyebrow { margin: 0 0 14px; font: 500 13px 'JetBrains Mono', monospace; color: var(--mute); }
+  .docs .d-eyebrow { margin: 0 0 14px; font: 500 14px 'JetBrains Mono', monospace; color: var(--mute); }
   .docs h1 { margin: 0; font-size: clamp(36px, 4.2vw, 54px); line-height: 1.04; letter-spacing: -.04em; font-weight: 700; }
   .docs .d-lede { margin: 16px 0 0; font-size: clamp(19px, 1.6vw, 22px); line-height: 1.4; letter-spacing: -.012em; max-width: 34em; }
   .docs .d-prose { margin-top: 36px; }
@@ -244,7 +244,7 @@ const next = reading[at + 1];
   .docs .d-prose ol { list-style: decimal; }
   .docs .d-prose li { margin: 6px 0; padding-left: 4px; }
   .docs .d-prose li::marker { font-weight: 700; }
-  .docs .d-prose :not(pre) > code { font-size: .86em; background: var(--wash); padding: 2px 5px; }
+  .docs .d-prose :not(pre) > code { font-size: max(14px, .86em); background: var(--wash); padding: 2px 5px; }
   .docs .d-prose pre { margin: 0 0 20px; padding: 16px 20px; background: #000 !important; color: #fff !important; font-size: 14.5px; line-height: 1.6; overflow-x: auto; border-radius: 0; }
   .docs .d-prose pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
   .docs .d-prose pre span { color: inherit !important; }
@@ -264,7 +264,7 @@ const next = reading[at + 1];
   .docs .d-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 72px; }
   .docs .d-pager a { display: block; padding: 14px 0 0; border-top: 2px solid var(--ink); text-decoration: none; }
   .docs .d-pager a.is-next { text-align: right; }
-  .docs .d-pager small { display: block; font-size: 13px; color: var(--mute); font-weight: 500; }
+  .docs .d-pager small { display: block; font-size: 14px; color: var(--mute); font-weight: 500; }
   .docs .d-pager a span { font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
   .docs .d-pager a:hover span { text-decoration: underline; text-underline-offset: .18em; }
   .docs .d-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin-top: 72px; padding: 18px 0 64px; border-top: 1px solid var(--rule); font-size: 14px; font-weight: 600; }
@@ -293,7 +293,7 @@ const next = reading[at + 1];
   @media (max-width: 480px) {
     .docs .d-brand { font-size: 18px; }
     .docs .d-products { font-size: 15px; }
-    .docs .d-prose pre { margin-left: calc(var(--pad) * -1); margin-right: calc(var(--pad) * -1); padding-left: var(--pad); padding-right: var(--pad); font-size: 13.5px; }
+    .docs .d-prose pre { margin-left: calc(var(--pad) * -1); margin-right: calc(var(--pad) * -1); padding-left: var(--pad); padding-right: var(--pad); font-size: 14px; }
     .docs .d-pager { grid-template-columns: 1fr; }
     .docs .d-pager a.is-next { text-align: left; }
   }
