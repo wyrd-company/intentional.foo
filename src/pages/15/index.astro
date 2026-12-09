@@ -16,7 +16,7 @@ const units = [
   tags:
     primary:
       template: "{id}@{version}"`,
-    tag: 'sample-cli@2.0.3',
+    tag: 'sample-cli@2.0.3', prev: 'sample-cli@2.0.2',
   },
   {
     kind: 'Several.',
@@ -32,7 +32,7 @@ const units = [
   tags:
     primary:
       template: "{id}@{version}"`,
-    tag: 'sample-library@1.5.0',
+    tag: 'sample-library@1.5.0', prev: 'sample-library@1.4.0',
   },
   {
     kind: 'None.',
@@ -42,7 +42,7 @@ const units = [
   tags:
     primary:
       template: "v{version}"`,
-    tag: 'v1.5.0',
+    tag: 'v1.5.0', prev: 'v1.4.0',
   },
 ];
 
@@ -90,7 +90,7 @@ const around = [
           <h3 class="a15-unit-kind">{u.kind}</h3>
           <p class="a15-unit-text">{u.text}</p>
           <pre class="a15-unit-cfg" aria-label={`Release unit configuration in .intentional/config.yml`}><code>{u.cfg}</code></pre>
-          <p class="a15-unit-tag"><span class="a15-node on-branch" data-reach aria-hidden="true"></span><span class="a15-sr">Creates the tag </span><code>{u.tag}</code></p>
+          <p class="a15-unit-tag"><del class="a15-unit-prev"><span class="a15-sr">Previous tag </span><code>{u.prev}</code></del><ins class="a15-unit-new"><span class="a15-node on-branch" data-reach aria-hidden="true"></span><span class="a15-sr">, now creates the tag </span><code>{u.tag}</code></ins></p>
         </div>
       ))}
     </div>
@@ -166,6 +166,10 @@ const around = [
   .alt15 .a15-unit-cfg { margin:clamp(18px,2vw,28px) 0 0; font-size:clamp(13px,1.25vw,18px); line-height:1.6; overflow-x:auto; }
   .alt15 .a15-unit-tag { margin:clamp(24px,3vw,44px) 0 0; font-size:var(--tagf); line-height:1; font-weight:700; letter-spacing:-.05em; overflow-wrap:anywhere; }
   .alt15 .a15-unit-tag code { font-size:1em; }
+  .alt15 .a15-unit-tag del, .alt15 .a15-unit-tag ins { display:block; text-decoration:none; }
+  .alt15 .a15-unit-prev { font-size:max(15px,.42em); font-weight:500; letter-spacing:-.02em; margin-bottom:.35em; }
+  .alt15 .a15-unit-prev code { text-decoration:line-through; text-decoration-thickness:.08em; }
+  .alt15 .a15-unit-new code { background:var(--ink); color:#fff; padding:.04em .18em; margin-left:-.18em; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
   @media (min-width:960px) {
     .alt15 .a15-unit { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); grid-template-areas:"kind cfg" "text cfg" "tag tag"; grid-template-rows:auto 1fr auto; align-items:start; }
     .alt15 .a15-unit-kind { grid-area:kind; }
