@@ -1,6 +1,8 @@
 # intentional.foo
 
-An Astro website.
+The website for `intentional`, the release CLI, and Intentional Release, the release service: the product pages (`/` and `/release/`), the docs (`/docs/`) and the early preview signup for Intentional Release. `DESIGN.md` describes its visual language, and `docs/` holds the product concept, jobs and personas the copy is written from.
+
+The early preview form posts to Static Forms, which emails each address and sends the reader to `/waitlist-confirmed/`.
 
 ## Develop
 

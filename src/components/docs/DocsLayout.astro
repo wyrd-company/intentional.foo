@@ -1,0 +1,303 @@
+---
+// The docs: a calm reading version of the product pages' look. Black and white,
+// Instrument Sans and JetBrains Mono, the logo, and its cut kept as structure:
+// one heavy line under the section tabs, with the current section's node on
+// it, and thin lines in the sidebar and "On this page" with the current page
+// and heading as filled nodes. Centred in a box up to 1440px wide, the room a
+// three-column docs page needs.
+import '../../styles/tailwind.css';
+import Sidebar from './Sidebar.astro';
+import { sections, firstBuilt, reading, type Section } from './sections';
+
+interface Heading { depth: number; slug: string; text: string }
+interface Props {
+  title: string;
+  description: string;
+  section: Section['id'];
+  /** The current page's slug in nav.ts. */
+  current: string;
+  headings: Heading[];
+  badge?: string;
+}
+const { title, description, section, current, headings, badge } = Astro.props;
+const here = sections.find((s) => s.id === section)!;
+const group = here.groups.find((g) => g.pages.some((p) => p.slug === current));
+const toc = headings.filter((h) => h.depth === 2);
+const at = reading.findIndex((p) => p.slug === current);
+const prev = reading[at - 1];
+const next = reading[at + 1];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · intentional docs</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="d15">
+    <a class="d15-skip" href="#main">Skip to content</a>
+    <div class="d15-box d15-top">
+      <header class="d15-head">
+        <a class="d15-brand" href="/docs/">
+          <img src="/brand/logo.svg" alt="" width="30" height="30" />
+          <span>intentional</span><span class="d15-brand-docs">Docs</span>
+        </a>
+        <nav class="d15-products" aria-label="Products">
+          <a href="/">intentional</a>
+          <a href="/release/">Release</a>
+          <a class="d15-wide" href="https://github.com/wyrd-company/intentional">Source</a>
+        </nav>
+      </header>
+      <nav class="d15-tabs" aria-label="Documentation sections">
+        <ul>
+          {sections.map((s) => {
+            const first = firstBuilt(s);
+            return (
+              <li class:list={{ 'is-here': s.id === section }}>
+                {first ? (
+                  <a href={first.href} aria-current={s.id === section ? 'true' : undefined}>{s.tab}</a>
+                ) : (
+                  <span class="d15-soon" title="Not written yet">{s.tab}<span class="d15-sr"> (not written yet)</span></span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </div>
+
+    <details class="d15-mnav" data-d15-mnav>
+      <summary><span>{here.title}</span><span class="d15-mnav-at">{title}</span></summary>
+      <nav aria-label={`${here.title} pages`}>
+        <Sidebar section={section} current={current} />
+      </nav>
+    </details>
+
+    <div class="d15-box d15-grid">
+      <aside class="d15-aside">
+        <nav aria-label={`${here.title} pages`}>
+          <Sidebar section={section} current={current} />
+        </nav>
+      </aside>
+
+      <main id="main" class="d15-main">
+        <article>
+          <p class="d15-eyebrow">{here.title}{group && <> <span aria-hidden="true">/</span> {group.title}</>}{badge && <span class="d15-badge d15-badge-eb">{badge}</span>}</p>
+          <h1>{title}</h1>
+          <p class="d15-lede">{description}</p>
+          {toc.length > 0 && (
+            <details class="d15-otp-m">
+              <summary>On this page</summary>
+              <ul class="d15-rail">
+                {toc.map((h) => <li class="is-built"><a href={`#${h.slug}`}>{h.text}</a></li>)}
+              </ul>
+            </details>
+          )}
+          <div class="d15-prose">
+            <slot />
+          </div>
+        </article>
+        <nav class="d15-pager" aria-label="Previous and next page">
+          {prev ? <a href={prev.href} rel="prev"><small>Previous</small><span>{prev.title}</span></a> : <span></span>}
+          {next ? <a href={next.href} rel="next" class="is-next"><small>Next</small><span>{next.title}</span></a> : <span></span>}
+        </nav>
+        <footer class="d15-foot">
+          <span>Made by <a href="https://wyrd.company">Wyrd Company</a></span>
+          <a href="https://github.com/wyrd-company/intentional">Source on GitHub</a>
+        </footer>
+      </main>
+
+      {toc.length > 0 && (
+        <aside class="d15-toc">
+          <nav aria-labelledby="d15-toc-h">
+            <p class="d15-group-h" id="d15-toc-h">On this page</p>
+            <ul class="d15-rail" data-d15-toc>
+              {toc.map((h) => <li class="is-built"><a href={`#${h.slug}`} data-slug={h.slug}>{h.text}</a></li>)}
+            </ul>
+          </nav>
+        </aside>
+      )}
+    </div>
+  </body>
+</html>
+
+<script>
+  // "On this page": the heading you are reading is the filled node.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-d15-toc] a')];
+  const heads = links.map((a) => document.getElementById(a.dataset.slug!)).filter((h): h is HTMLElement => !!h);
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const line = window.innerHeight * 0.3;
+    let on = -1;
+    heads.forEach((h, i) => { if (h.getBoundingClientRect().top <= line) on = i; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) on = heads.length - 1;
+    links.forEach((a, i) => {
+      a.parentElement!.classList.toggle('is-here', i === on);
+      if (i === on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+    });
+  };
+  if (heads.length) {
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+  // The phone navigation closes with Escape, and returns focus to its toggle.
+  document.querySelectorAll<HTMLDetailsElement>('[data-d15-mnav], .d15-otp-m').forEach((d) => {
+    d.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary')!.focus(); }
+    });
+    d.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', () => { d.open = false; }));
+  });
+</script>
+
+<style is:global>
+  .d15 {
+    /* The product pages' stroke, held still for reading: the heavy line is the logo's cut at its smaller size. */
+    --sw: 5px;
+    --nd: calc(var(--sw) * 2.36);
+    --thin: 2px;
+    --dot: 11px;
+    --ink: #000;
+    --mute: #5f5f5f;
+    --rule: #dcdcdc;
+    --wash: #f3f3f3;
+    --pad: clamp(20px, 3vw, 40px);
+    margin: 0; background: #fff; color: var(--ink);
+    font: 400 17px/1.65 'Instrument Sans', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .d15 *, .d15 *::before, .d15 *::after { box-sizing: border-box; }
+  .d15 a { color: inherit; text-decoration-line: underline; text-underline-offset: .18em; text-decoration-thickness: .07em; }
+  .d15 a:hover { text-decoration-thickness: .14em; }
+  .d15 :is(a, button, input, summary):focus-visible { outline: 3px solid #000; outline-offset: 3px; }
+  .d15 code, .d15 pre { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .d15 .d15-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .d15 .d15-skip { position: absolute; left: -9999px; top: 0; background: #000; color: #fff; padding: 8px 14px; z-index: 30; }
+  .d15 .d15-skip:focus { left: 12px; top: 12px; }
+  .d15 [hidden] { display: none !important; }
+
+  .d15 .d15-box { max-width: 1440px; margin: 0 auto; padding: 0 var(--pad); }
+
+  /* Header: the logo and the way back to each product's page. */
+  .d15 .d15-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0 18px; }
+  .d15 .d15-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
+  .d15 .d15-brand img { display: block; width: 30px; height: 30px; }
+  .d15 .d15-brand-docs { font: 500 13px 'JetBrains Mono', monospace; letter-spacing: 0; color: var(--mute); margin-left: 2px; }
+  .d15 .d15-products { display: flex; gap: clamp(14px, 2vw, 28px); font-weight: 600; font-size: 16px; }
+  .d15 .d15-products a { text-decoration: none; }
+  .d15 .d15-products a:hover { text-decoration: underline; }
+
+  /* Section tabs on the one heavy line. The current section is a node on it. */
+  .d15 .d15-tabs { position: relative; }
+  .d15 .d15-tabs::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--sw); background: var(--ink); border-radius: var(--sw); }
+  .d15 .d15-tabs ul { list-style: none; margin: 0 0 0 -8px; padding: 0; display: flex; flex-wrap: wrap; gap: clamp(0px, 1vw, 12px); }
+  .d15 .d15-tabs li { position: relative; flex-shrink: 0; }
+  .d15 .d15-tabs a, .d15 .d15-tabs .d15-soon { display: block; padding: 8px 8px calc(18px + var(--sw)); font-weight: 600; font-size: 17px; text-decoration: none; }
+  .d15 .d15-tabs a:hover { text-decoration: underline; }
+  .d15 .d15-tabs a:focus-visible { outline-offset: -3px; }
+  .d15 .d15-tabs .d15-soon { color: var(--mute); font-weight: 500; cursor: default; }
+  .d15 .d15-tabs li.is-here a { font-weight: 700; }
+  .d15 .d15-tabs li.is-here::after { content: ''; position: absolute; left: 50%; bottom: calc(var(--sw) / 2); width: var(--nd); height: var(--nd); margin: 0 0 calc(var(--nd) / -2) calc(var(--nd) / -2); border-radius: 50%; background: var(--ink); z-index: 1; }
+
+  /* Three columns: sections' pages, the page, and its headings. */
+  .d15 .d15-grid { display: grid; grid-template-columns: 236px minmax(0, 1fr) 208px; gap: 56px; align-items: start; }
+  .d15 .d15-aside, .d15 .d15-toc { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 36px 4px 40px; }
+  .d15 .d15-main { min-width: 0; max-width: 760px; padding: 40px 0 48px; }
+
+  /* The thin line: a rail of nodes. Written pages are open nodes; the current one is filled. */
+  .d15 .d15-group { margin-top: 26px; }
+  .d15 .d15-group:first-of-type { margin-top: 14px; }
+  .d15 .d15-group-h { margin: 0 0 8px; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .d15 .d15-side-title { margin: 0; font-weight: 700; font-size: 16px; letter-spacing: -.01em; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .d15 .d15-rail { list-style: none; margin: 0; padding: 0; position: relative; }
+  .d15 .d15-rail::before { content: ''; position: absolute; left: calc(var(--dot) / 2 - var(--thin) / 2); top: .8em; bottom: .8em; width: var(--thin); background: var(--ink); }
+  .d15 .d15-rail li { position: relative; padding-left: calc(var(--dot) + 12px); }
+  .d15 .d15-rail li > a, .d15 .d15-rail li > .d15-soon { display: block; padding: 4px 0; font-size: 15px; line-height: 1.45; }
+  .d15 .d15-rail li > a { text-decoration: none; }
+  .d15 .d15-rail li > a:hover { text-decoration: underline; }
+  .d15 .d15-rail li.is-built::before { content: ''; position: absolute; left: 0; top: calc(4px + .725em - var(--dot) / 2); width: var(--dot); height: var(--dot); border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 var(--thin) var(--ink); }
+  .d15 .d15-rail li.is-here::before { background: var(--ink); }
+  .d15 .d15-rail li.is-here > a { font-weight: 700; }
+  .d15 .d15-rail:has(> li:only-child)::before { display: none; }
+  .d15 .d15-soon { color: var(--mute); cursor: default; }
+  .d15 .d15-side-sec.is-tail { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--rule); }
+  .d15 .d15-side-sec.is-tail .d15-side-title { color: var(--mute); }
+  .d15 .d15-soon-note { font-size: 12.5px; font-weight: 500; }
+  .d15 .d15-side-sec.is-tail .d15-rail::before { background: var(--rule); }
+
+  .d15 .d15-badge { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; line-height: 1; padding: 5px 8px 4px; border: 1.5px solid var(--ink); white-space: nowrap; }
+  .d15 .d15-badge-eb { margin-left: 12px; font-family: 'Instrument Sans', sans-serif; color: var(--ink); vertical-align: 1px; }
+
+  /* The page. */
+  .d15 .d15-eyebrow { margin: 0 0 14px; font: 500 13px 'JetBrains Mono', monospace; color: var(--mute); }
+  .d15 h1 { margin: 0; font-size: clamp(36px, 4.2vw, 54px); line-height: 1.04; letter-spacing: -.04em; font-weight: 700; }
+  .d15 .d15-lede { margin: 16px 0 0; font-size: clamp(19px, 1.6vw, 22px); line-height: 1.4; letter-spacing: -.012em; max-width: 34em; }
+  .d15 .d15-prose { margin-top: 36px; }
+  .d15 .d15-prose > :first-child { margin-top: 0; }
+  .d15 .d15-prose h2 { margin: 56px 0 14px; font-size: clamp(25px, 2.2vw, 30px); line-height: 1.15; letter-spacing: -.028em; font-weight: 700; scroll-margin-top: 24px; }
+  .d15 .d15-prose h3 { margin: 32px 0 10px; font-size: 19px; font-weight: 700; }
+  .d15 .d15-prose p { margin: 0 0 16px; max-width: 68ch; }
+  .d15 .d15-prose ul, .d15 .d15-prose ol { margin: 0 0 18px; padding-left: 22px; max-width: 68ch; }
+  .d15 .d15-prose ul { list-style: disc; }
+  .d15 .d15-prose ol { list-style: decimal; }
+  .d15 .d15-prose li { margin: 6px 0; padding-left: 4px; }
+  .d15 .d15-prose li::marker { font-weight: 700; }
+  .d15 .d15-prose :not(pre) > code { font-size: .86em; background: var(--wash); padding: 2px 5px; }
+  .d15 .d15-prose pre { margin: 0 0 20px; padding: 16px 20px; background: #000 !important; color: #fff !important; font-size: 14.5px; line-height: 1.6; overflow-x: auto; border-radius: 0; }
+  .d15 .d15-prose pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+  .d15 .d15-prose pre span { color: inherit !important; }
+  .d15 .d15-prose table { width: 100%; border-collapse: collapse; font-size: 15.5px; margin: 4px 0 22px; display: block; overflow-x: auto; }
+  .d15 .d15-prose th { text-align: left; font-weight: 700; padding: 0 16px 10px 0; border-bottom: 2px solid var(--ink); white-space: nowrap; }
+  .d15 .d15-prose td { padding: 11px 16px 11px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .d15 .d15-prose td:first-child { white-space: nowrap; font-weight: 600; }
+
+  /* "On this page" inside the page, where there is no third column. */
+  .d15 .d15-otp-m { display: none; margin-top: 28px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .d15 .d15-otp-m summary, .d15 .d15-mnav summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 12px; padding: 12px 0; font-weight: 700; font-size: 15px; }
+  .d15 .d15-otp-m summary::-webkit-details-marker, .d15 .d15-mnav summary::-webkit-details-marker { display: none; }
+  .d15 .d15-otp-m summary::after, .d15 .d15-mnav summary::after { content: '+'; margin-left: auto; font: 500 18px/1 'JetBrains Mono', monospace; }
+  .d15 .d15-otp-m[open] summary::after, .d15 .d15-mnav[open] summary::after { content: '\2013'; }
+  .d15 .d15-otp-m .d15-rail { margin: 0 0 14px; }
+
+  .d15 .d15-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 72px; }
+  .d15 .d15-pager a { display: block; padding: 14px 0 0; border-top: 2px solid var(--ink); text-decoration: none; }
+  .d15 .d15-pager a.is-next { text-align: right; }
+  .d15 .d15-pager small { display: block; font-size: 13px; color: var(--mute); font-weight: 500; }
+  .d15 .d15-pager a span { font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
+  .d15 .d15-pager a:hover span { text-decoration: underline; text-underline-offset: .18em; }
+  .d15 .d15-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin-top: 72px; padding: 18px 0 64px; border-top: 1px solid var(--rule); font-size: 14px; font-weight: 600; }
+
+  /* The phone navigation: the section's pages behind one toggle. */
+  .d15 .d15-mnav { display: none; }
+
+  @media (max-width: 1179px) {
+    .d15 .d15-grid { grid-template-columns: 220px minmax(0, 1fr); gap: 44px; }
+    .d15 .d15-toc { display: none; }
+    .d15 .d15-otp-m { display: block; }
+  }
+  @media (max-width: 859px) {
+    .d15 .d15-grid { display: block; }
+    .d15 .d15-aside { display: none; }
+    .d15 .d15-mnav { display: block; position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid var(--rule); padding: 0 var(--pad); }
+    .d15 .d15-mnav summary { padding: 13px 0; }
+    .d15 .d15-mnav-at { font-weight: 500; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .d15 .d15-mnav > nav { max-height: 70vh; overflow-y: auto; padding: 0 0 20px; }
+    .d15 .d15-mnav .d15-side-sec:not(.is-tail) > .d15-side-title { display: none; }
+    .d15 .d15-mnav .d15-group:first-of-type { margin-top: 4px; }
+    .d15 .d15-main { padding-top: 30px; }
+    .d15 .d15-prose h2 { scroll-margin-top: 64px; }
+    .d15 .d15-wide { display: none; }
+  }
+  @media (max-width: 480px) {
+    .d15 .d15-brand { font-size: 18px; }
+    .d15 .d15-products { font-size: 15px; }
+    .d15 .d15-prose pre { margin-left: calc(var(--pad) * -1); margin-right: calc(var(--pad) * -1); padding-left: var(--pad); padding-right: var(--pad); font-size: 13.5px; }
+    .d15 .d15-pager { grid-template-columns: 1fr; }
+    .d15 .d15-pager a.is-next { text-align: left; }
+  }
+</style>
