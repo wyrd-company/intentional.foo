@@ -1,0 +1,52 @@
+---
+// The early preview form, in the docs' quieter type. It submits nowhere: the
+// script stops the submission and shows the thank-you in place.
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<div class="d15-ep" data-d15-ep>
+  <form data-d15-ep-form novalidate>
+    <label for={`${id}-email`}>Email address</label>
+    <div class="d15-ep-row">
+      <input id={`${id}-email`} name="email" type="email" required autocomplete="email" placeholder="you@example.com" aria-describedby={`${id}-err`} />
+      <button type="submit">Join the early preview</button>
+    </div>
+    <p class="d15-ep-err" id={`${id}-err`} data-d15-ep-err aria-live="polite"></p>
+  </form>
+  <p class="d15-ep-thanks" data-d15-ep-thanks role="status" tabindex="-1" hidden>Thank you. You are on the list, and we will write to you about the early preview.</p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-d15-ep]').forEach((box) => {
+    const form = box.querySelector<HTMLFormElement>('[data-d15-ep-form]')!;
+    const input = form.querySelector<HTMLInputElement>('input')!;
+    const err = box.querySelector<HTMLElement>('[data-d15-ep-err]')!;
+    const thanks = box.querySelector<HTMLElement>('[data-d15-ep-thanks]')!;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!input.checkValidity()) {
+        err.textContent = 'Enter an email address, such as you@example.com.';
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        return;
+      }
+      form.hidden = true;
+      thanks.hidden = false;
+      thanks.focus();
+    });
+    input.addEventListener('input', () => { err.textContent = ''; input.removeAttribute('aria-invalid'); });
+  });
+</script>
+<style is:global>
+  .d15 .d15-ep { margin-top: 8px; max-width: 620px; }
+  .d15 .d15-ep label { display: block; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .d15 .d15-ep-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .d15 .d15-ep input { flex: 1 1 15em; min-width: 0; font: 500 17px/1.3 'Instrument Sans', sans-serif; border: 2px solid #000; border-radius: 0; padding: 12px 14px; background: #fff; color: #000; }
+  .d15 .d15-ep input::placeholder { color: #6b6b6b; opacity: 1; }
+  .d15 .d15-ep input[aria-invalid=true] { border-width: 3px; }
+  .d15 .d15-ep button { font: 700 17px/1.3 'Instrument Sans', sans-serif; background: #000; color: #fff; border: 2px solid #000; border-radius: 0; padding: 12px 20px; cursor: pointer; }
+  .d15 .d15-ep button:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .d15 .d15-ep-err { margin: 8px 0 0; font-weight: 600; min-height: 1.5em; font-size: 15px; }
+  .d15 .d15-ep-thanks { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.015em; line-height: 1.3; }
+  .d15 .d15-ep-thanks:focus { outline: none; }
+  @media (max-width: 480px) { .d15 .d15-ep button { flex: 1 1 100%; } }
+</style>

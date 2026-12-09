@@ -1,0 +1,7 @@
+---
+import DocsLayout from './_components/DocsLayout.astro';
+import { Content, frontmatter, getHeadings } from '../../../prototype-docs/verify.md';
+---
+<DocsLayout title={frontmatter.title} description={frontmatter.description} section="cli" current="verify" headings={getHeadings()}>
+  <Content />
+</DocsLayout>
