@@ -75,3 +75,19 @@ All three open with alternative 8's stark first screen and carry alternative 5's
 ## 11. One control
 - **Below the hero:** each page is driven by a single, obvious control and shows the whole system answering it. CLI page: choose patch, minor or major (and optionally which release unit), and all eight manifests, shown together at once in a tight, stark grid, rewrite their version lines, the changelog entry appears, and the tags that `tag` would create are listed. Release page: choose a ladder level (Versioned, Tracked, Proven, Gated), and the release path drawn below gains or loses its steps (tracking, the provenance record, the approval gate) between the one tag and the five destinations.
 - **Rhythm:** the control and its result are the centre of the page; short plain text around them explains what you are seeing. Install and the form sit directly after, in the same stark language.
+
+# Round 4
+
+Stark, and each look built from one piece of the product's own material. Same pages and content as round 3.
+
+## 12. The branch line
+- **Material:** the logo's own cut: one stroke with two round commit nodes, leaving the stem of the "i" at an angle.
+- **How it shapes the page:** a single continuous line, drawn in the logo's stroke weight and angle, runs down the page and is its only divider and connector. Sections hang off it at nodes. It forks where the product forks: on the CLI page, at release units (one decision, several manifests, several tags); on the Release page, from one tag into the five destinations, with the approval gate as a node the line must pass. Nodes fill in as the reader reaches or acts on them. Everything else is type on white.
+
+## 13. The history
+- **Material:** Git's own record: the commit graph, short hashes, annotated tags pointing at commits, refs. What `git log --graph --decorate` shows, but never as a terminal screenshot.
+- **How it shapes the page:** the page is a history read top to bottom. A narrow rail on the left carries the graph; each section is a commit, with its short hash and subject line as the section's label, and the content as its body. Tags hang off commits as labels set in the heavy type; they are the page's emphasis. On the CLI page the history is the change being made, versioned, committed and tagged. On the Release page, the tag is the root and the destinations, approval and recovery are recorded against it, each step a record that points back at the same tag and commit.
+
+## 14. The version number
+- **Material:** the semantic version itself: MAJOR.MINOR.PATCH, three numbers and two dots, and the rule that raising one resets those to its right.
+- **How it shapes the page:** the grid has three columns that are the three parts of a version, and the page uses them as structure: what breaks (major), what's added (minor), what's fixed (patch). Numbers are the dominant typographic element, set very large and tabular, and change in place when the reader acts (1.4.0 to 1.5.0, the patch resetting to 0). The dot is the only ornament. On the Release page, the same three-part discipline orders the ladder and the path from one version to its destinations; the version stays fixed and huge while everything around it moves toward release.
