@@ -69,7 +69,8 @@ const { title, product, description, noindex } = Astro.props;
     margin:0; background:#fff; color:#000; font-family:'Instrument Sans',system-ui,sans-serif; font-size:18px; line-height:1.5; -webkit-font-smoothing:antialiased; overflow-x:hidden; position:relative;
   }
   /* The box: everything, line included, is centred and at most 1200px wide. */
-  .site .s-box { position:relative; max-width:1200px; margin:0 auto; }
+  /* overflow-x:clip keeps the Approve button's pulsing ring, which swells past the button, from widening the page on a phone. */
+  .site .s-box { position:relative; max-width:1200px; margin:0 auto; overflow-x:clip; }
   @media (min-width:760px) { .site { --gap: calc(var(--sw) * 7); } }
   .site *, .site *::before, .site *::after { box-sizing:border-box; }
   .site a { color:inherit; text-decoration-line:underline; text-underline-offset:.18em; text-decoration-thickness:.07em; }
