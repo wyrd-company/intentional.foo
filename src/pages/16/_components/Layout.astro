@@ -1,0 +1,132 @@
+---
+// Alternative 16: alternative 15's design with the copy arena's synthesised copy (see src/prototype-docs/copy-arena/).
+// The page sits in a centred 1200px box;
+// the line and everything hanging off it live inside the box.
+// The page's only divider and connector is the logo's own cut: one stroke at
+// the logo's weight and its 2:3 angle, with round commit nodes. Every measure below is a multiple of that stroke, --sw.
+import '../../../styles/tailwind.css';
+import AlternativeSwitcher from '../../../components/AlternativeSwitcher.astro';
+interface Props { title: string; product: 'cli' | 'release'; description?: string }
+const { title, product, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+    <script is:inline>document.documentElement.classList.add('js15');</script>
+  </head>
+  <body class="alt15">
+    <a class="a15-skip" href="#main">Skip to content</a>
+    <div class="a15-box">
+    <nav class="a15-top" aria-label="Products">
+      <a href="/16/" aria-current={product === 'cli' ? 'page' : undefined}>intentional</a>
+      <a href="/16/release/" aria-current={product === 'release' ? 'page' : undefined}>Release</a>
+      <a href={product === 'cli' ? '/15/docs/' : '/15/docs/release/'}>Docs</a>
+    </nav>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="a15-foot">
+      <span>Made by <a href="https://wyrd.company">Wyrd</a></span>
+      <span class="a15-foot-links">
+        <a href={product === 'cli' ? '/15/docs/' : '/15/docs/release/'}>Docs</a>
+        <a href="https://github.com/wyrd-company/intentional">Source</a>
+      </span>
+    </footer>
+    </div>
+    <AlternativeSwitcher />
+  </body>
+</html>
+<script>
+  // Nodes marked data-reach fill in as the reader reaches them. Without script
+  // they are drawn filled; the hollow state exists only when this runs.
+  const nodes = [...document.querySelectorAll<HTMLElement>('[data-reach]')];
+  const mark = (el: Element) => el.classList.add('is-on');
+  if (!('IntersectionObserver' in window)) nodes.forEach(mark);
+  else {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting || e.boundingClientRect.top < 0) { mark(e.target); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -30% 0px' });
+    nodes.forEach((n) => io.observe(n));
+  }
+</script>
+<style is:global>
+  .alt15 {
+    /* The stroke: the logo's cut is 44 units in 880, so the logo is always 20 strokes wide. */
+    --sw: clamp(5px, calc(.4vw + 4.2px), 10px);
+    --nd: calc(var(--sw) * 2.36);          /* node: 104 units across, against the stroke's 44 */
+    --gap: calc(var(--sw) * 4);
+    --m: clamp(14px, 3.6vw, 56px);
+    --tx: calc(var(--m) + var(--nd) / 2);  /* the line's centre */
+    --cl: calc(var(--m) + var(--nd) + var(--gap)); /* where content starts */
+    --lane: calc(var(--nd) + var(--gap));  /* how far a branch steps off the line */
+    --sp: clamp(104px, 13vw, 216px);       /* the run of line between sections */
+    --h2: clamp(38px, 6.4vw, 100px);
+    --ink: #000;
+    margin:0; background:#fff; color:#000; font-family:'Instrument Sans',system-ui,sans-serif; font-size:18px; line-height:1.5; -webkit-font-smoothing:antialiased; overflow-x:hidden; position:relative;
+  }
+  /* The box: everything, line included, is centred and at most 1200px wide. */
+  .alt15 .a15-box { position:relative; max-width:1200px; margin:0 auto; }
+  @media (min-width:760px) { .alt15 { --gap: calc(var(--sw) * 7); } }
+  .alt15 *, .alt15 *::before, .alt15 *::after { box-sizing:border-box; }
+  .alt15 a { color:inherit; text-decoration-line:underline; text-underline-offset:.18em; text-decoration-thickness:.07em; }
+  .alt15 a:hover { text-decoration-thickness:.14em; }
+  .alt15 :is(a, button, input, summary):focus-visible { outline:3px solid #000; outline-offset:4px; }
+  .alt15 code, .alt15 pre, .alt15 .a15-mono { font-family:'JetBrains Mono',ui-monospace,monospace; }
+  .alt15 .a15-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .alt15 .a15-skip { position:absolute; left:-9999px; top:0; background:#000; color:#fff; padding:8px 14px; z-index:10; }
+  .alt15 .a15-skip:focus { left:12px; top:12px; }
+  .alt15 [hidden] { display:none !important; }
+
+  /* Product switch: three words, top right. The current product carries a node. */
+  .alt15 .a15-top { position:absolute; top:clamp(14px,3vw,40px); right:var(--m); display:flex; gap:clamp(14px,2vw,28px); z-index:3; font-weight:600; font-size:clamp(15px,1.2vw,17px); }
+  .alt15 .a15-top a { text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+  .alt15 .a15-top a:hover { text-decoration:underline; }
+  @media (max-width:700px) { .alt15 .a15-top { top:104px; } }
+  .alt15 .a15-top a[aria-current=page]::before { content:''; width:10px; height:10px; border-radius:50%; background:#000; }
+
+  .alt15 .a15-foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px 24px; padding:clamp(96px,10vw,160px) var(--m) 28px var(--cl); font-size:15px; font-weight:600; }
+  .alt15 .a15-foot-links { display:flex; gap:24px; }
+
+  /* ---- The line ---- */
+  .alt15 .a15-sec { position:relative; padding:var(--sp) var(--m) 0 var(--cl); }
+  .alt15 .a15-sec::before { content:''; position:absolute; left:calc(var(--tx) - var(--sw) / 2); top:0; bottom:0; width:var(--sw); background:var(--ink); }
+  /* The last section: the line stops at its node, the centre of the heading's first line. */
+  .alt15 .a15-sec.is-end::before { bottom:auto; height:calc(var(--sp) + var(--h2) * .49); border-radius:0 0 var(--sw) var(--sw); }
+
+  /* A node. It sits on the line, level with the first line of whatever holds it. */
+  .alt15 .a15-node { position:absolute; top:auto; left:calc(var(--tx) - var(--nd) / 2); width:var(--nd); height:var(--nd); margin-top:calc(.5lh - var(--nd) / 2); border-radius:50%; background:#fff; box-shadow:inset 0 0 0 calc(var(--sw) * .6) var(--ink); z-index:1; }
+  .alt15 .a15-node::after { content:''; position:absolute; inset:0; border-radius:50%; background:var(--ink); transform:scale(1); transition:transform .38s cubic-bezier(.2,.8,.2,1); }
+  .alt15 .a15-node.is-open::after { transform:scale(0); }
+  html.js15 .alt15 .a15-node[data-reach]:not(.is-on)::after { transform:scale(0); }
+  .alt15 .a15-node.on-branch { left:0; }
+
+  /* A branch steps off the line at the logo's angle: 2 down for every 3 across, 33.69 degrees. */
+  .alt15 .a15-spur { position:absolute; top:auto; left:calc(-1 * (var(--nd) / 2 + var(--gap)) - var(--sw) / 2); width:calc(var(--lane) * 1.20185 + var(--sw)); height:var(--sw); border-radius:var(--sw); background:var(--ink); transform-origin:calc(var(--sw) / 2) 50%; transform:rotate(33.69deg); clip-path:inset(0 0 0 0); transition:clip-path .45s cubic-bezier(.2,.8,.2,1); }
+  .alt15 .a15-spur.is-undrawn { clip-path:inset(0 100% 0 0); }
+  .alt15 .a15-br { position:relative; padding-left:calc(var(--nd) + var(--sw) * 4); }
+
+  .alt15 h1 { font-size:clamp(46px,9.4vw,120px); line-height:.93; letter-spacing:-.05em; font-weight:700; margin:clamp(36px,5vw,72px) 0 0; max-width:11.5ch; position:static; }
+  .alt15 h2 { font-size:var(--h2); line-height:.98; letter-spacing:-.047em; font-weight:700; margin:0; max-width:15ch; }
+  .alt15 .a15-lede { font-size:clamp(20px,2.3vw,33px); line-height:1.24; letter-spacing:-.018em; max-width:27em; margin:clamp(22px,3vw,40px) 0 0; }
+  .alt15 .a15-body { font-size:clamp(18px,1.6vw,23px); line-height:1.42; max-width:34em; margin:clamp(18px,2vw,28px) 0 0; }
+  .alt15 .a15-body code, .alt15 .a15-lede code { font-size:.88em; }
+  .alt15 .a15-label { display:inline-block; font-size:clamp(13px,1vw,15px); font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+
+  .alt15 .a15-btn { font:700 clamp(17px,1.4vw,20px)/1.2 'Instrument Sans',sans-serif; background:#000; color:#fff; border:0; border-radius:0; padding:14px 24px; cursor:pointer; }
+  .alt15 .a15-btn:hover { text-decoration:underline; text-underline-offset:.2em; }
+  .alt15 .a15-btn[aria-disabled=true] { cursor:progress; text-decoration:none; }
+
+  @media (prefers-reduced-motion:reduce) {
+    .alt15 .a15-node::after, .alt15 .a15-spur { transition:none; }
+  }
+</style>

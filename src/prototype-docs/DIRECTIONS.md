@@ -91,3 +91,15 @@ Stark, and each look built from one piece of the product's own material. Same pa
 ## 14. The version number
 - **Material:** the semantic version itself: MAJOR.MINOR.PATCH, three numbers and two dots, and the rule that raising one resets those to its right.
 - **How it shapes the page:** the grid has three columns that are the three parts of a version, and the page uses them as structure: what breaks (major), what's added (minor), what's fixed (patch). Numbers are the dominant typographic element, set very large and tabular, and change in place when the reader acts (1.4.0 to 1.5.0, the patch resetting to 0). The dot is the only ornament. On the Release page, the same three-part discipline orders the ladder and the path from one version to its destinations; the version stays fixed and huge while everything around it moves toward release.
+
+# Round 6: copy
+
+Alternative 15's design, unchanged, with new copy from a copy arena (`src/prototype-docs/copy-arena/`). Four models wrote competing copy from the jobs to be done and personas; a council of three scored it blind.
+
+## 16. Releases that say what they change
+
+The winning candidate (B), with the best lines of the others grafted in and every claim the council or the synthesis found unsupported corrected.
+
+## 17. Show users what an upgrade will change
+
+16 with an upgrade-first opening and the polyglot reason as the ecosystem heading, so the runner-up framing (D) can be seen whole.

@@ -1,0 +1,55 @@
+---
+// The early preview form. It submits nowhere: the script stops the submission
+// and shows the thank-you in place. Joining fills the node it hangs from.
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<div class="a15-ep" data-a15-ep>
+  <form data-a15-ep-form novalidate>
+    <label for={`${id}-email`}>Email address</label>
+    <div class="a15-ep-row">
+      <input id={`${id}-email`} name="email" type="email" required autocomplete="email" placeholder="you@example.com" aria-describedby={`${id}-err`} />
+      <button type="submit"><span class="a15-ep-dot" aria-hidden="true"></span>Join the early preview</button>
+    </div>
+    <p class="a15-ep-err" id={`${id}-err`} data-a15-ep-err aria-live="polite"></p>
+  </form>
+  <p class="a15-ep-thanks" data-a15-ep-thanks role="status" tabindex="-1" hidden>Thank you. You are on the list. Until then, the intentional CLI is ready to use.</p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-a15-ep]').forEach((box) => {
+    const form = box.querySelector<HTMLFormElement>('[data-a15-ep-form]')!;
+    const input = form.querySelector<HTMLInputElement>('input')!;
+    const err = box.querySelector<HTMLElement>('[data-a15-ep-err]')!;
+    const thanks = box.querySelector<HTMLElement>('[data-a15-ep-thanks]')!;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!input.checkValidity()) {
+        err.textContent = 'Enter an email address, such as you@example.com.';
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        return;
+      }
+      form.hidden = true;
+      thanks.hidden = false;
+      thanks.focus();
+      box.closest('.a15-sec')?.querySelector('[data-a15-join]')?.classList.remove('is-open');
+    });
+    input.addEventListener('input', () => { err.textContent = ''; input.removeAttribute('aria-invalid'); });
+  });
+</script>
+<style is:global>
+  .alt15 .a15-ep { max-width:1040px; }
+  .alt15 .a15-ep label { display:block; font-size:15px; font-weight:600; margin-bottom:10px; }
+  .alt15 .a15-ep-row { display:flex; flex-wrap:wrap; align-items:stretch; gap:0; }
+  .alt15 .a15-ep input { flex:1 1 16em; min-width:0; font:500 clamp(20px,2.3vw,34px)/1.2 'Instrument Sans',sans-serif; letter-spacing:-.01em; border:0; border-radius:0; padding:clamp(14px,1.5vw,22px) clamp(16px,1.6vw,24px); background:#000; color:#fff; caret-color:#fff; }
+  .alt15 .a15-ep input::placeholder { color:#b8b8b8; opacity:1; }
+  .alt15 .a15-ep input:focus-visible { outline:3px solid #000; outline-offset:4px; }
+  .alt15 .a15-ep button { display:inline-flex; align-items:center; gap:14px; font:700 clamp(19px,1.9vw,28px)/1.2 'Instrument Sans',sans-serif; letter-spacing:-.02em; background:#fff; color:#000; border:0; border-radius:0; padding:12px clamp(4px,1.4vw,24px) 12px clamp(16px,1.8vw,28px); cursor:pointer; text-decoration:underline; text-decoration-thickness:.08em; text-underline-offset:.2em; white-space:nowrap; }
+  .alt15 .a15-ep button:hover { text-decoration-thickness:.16em; }
+  .alt15 .a15-ep-dot { width:var(--nd); height:var(--nd); border-radius:50%; box-shadow:inset 0 0 0 calc(var(--sw) * .6) #000; flex-shrink:0; transition:background-color .2s; }
+  .alt15 .a15-ep button:hover .a15-ep-dot, .alt15 .a15-ep button:focus-visible .a15-ep-dot { background:#000; }
+  .alt15 .a15-ep-err { margin:10px 0 0; font-weight:600; min-height:1.5em; }
+  .alt15 .a15-ep-thanks { font-size:clamp(28px,3.8vw,58px); font-weight:700; letter-spacing:-.035em; line-height:1.04; margin:0; max-width:19ch; }
+  .alt15 .a15-ep-thanks:focus { outline:none; }
+  @media (max-width:640px) { .alt15 .a15-ep button { padding:16px 0 4px; } }
+</style>
