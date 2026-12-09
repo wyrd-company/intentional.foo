@@ -157,22 +157,18 @@ const next = reading[at + 1];
     --nd: calc(var(--sw) * 2.36);
     --thin: 2px;
     --dot: 11px;
-    --ink: #000;
-    --mute: #5f5f5f;
-    --rule: #dcdcdc;
-    --wash: #f3f3f3;
     --pad: clamp(20px, 3vw, 40px);
-    margin: 0; background: #fff; color: var(--ink);
+    margin: 0; background: var(--canvas); color: var(--ink);
     font: 400 17px/1.65 var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
   .docs *, .docs *::before, .docs *::after { box-sizing: border-box; }
   .docs a { color: inherit; text-decoration-line: underline; text-underline-offset: .18em; text-decoration-thickness: .07em; }
   .docs a:hover { text-decoration-thickness: .14em; }
-  .docs :is(a, button, input, summary):focus-visible { outline: 3px solid #000; outline-offset: 3px; }
+  .docs :is(a, button, input, summary):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   .docs code, .docs pre { font-family: var(--font-mono); }
   .docs .d-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .docs .d-skip { position: absolute; left: -9999px; top: 0; background: #000; color: #fff; padding: 8px 14px; z-index: 30; }
+  .docs .d-skip { position: absolute; left: -9999px; top: 0; background: var(--ink); color: var(--canvas); padding: 8px 14px; z-index: 30; }
   .docs .d-skip:focus { left: 12px; top: 12px; }
   .docs [hidden] { display: none !important; }
 
@@ -215,7 +211,7 @@ const next = reading[at + 1];
   .docs .d-rail li > a, .docs .d-rail li > .d-soon { display: block; padding: 4px 0; font-size: 15px; line-height: 1.45; }
   .docs .d-rail li > a { text-decoration: none; }
   .docs .d-rail li > a:hover { text-decoration: underline; }
-  .docs .d-rail li.is-built::before { content: ''; position: absolute; left: 0; top: calc(4px + .725em - var(--dot) / 2); width: var(--dot); height: var(--dot); border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 var(--thin) var(--ink); }
+  .docs .d-rail li.is-built::before { content: ''; position: absolute; left: 0; top: calc(4px + .725em - var(--dot) / 2); width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--canvas); box-shadow: inset 0 0 0 var(--thin) var(--ink); }
   .docs .d-rail li.is-here::before { background: var(--ink); }
   .docs .d-rail li.is-here > a { font-weight: 700; }
   .docs .d-rail:has(> li:only-child)::before { display: none; }
@@ -243,7 +239,7 @@ const next = reading[at + 1];
   .docs .d-prose li { margin: 6px 0; padding-left: 4px; }
   .docs .d-prose li::marker { font-weight: 700; }
   .docs .d-prose :not(pre) > code { font-size: max(14px, .86em); background: var(--wash); padding: 2px 5px; }
-  .docs .d-prose pre { margin: 0 0 20px; padding: 16px 20px; background: #000 !important; color: #fff !important; font-size: 14.5px; line-height: 1.6; overflow-x: auto; border-radius: 0; }
+  .docs .d-prose pre { margin: 0 0 20px; padding: 16px 20px; background: var(--ink) !important; color: var(--canvas) !important; font-size: 14.5px; line-height: 1.6; overflow-x: auto; border-radius: 0; }
   .docs .d-prose pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
   .docs .d-prose pre span { color: inherit !important; }
   .docs .d-prose table { width: 100%; border-collapse: collapse; font-size: 15.5px; margin: 4px 0 22px; display: block; overflow-x: auto; }
@@ -279,7 +275,7 @@ const next = reading[at + 1];
   @media (max-width: 859px) {
     .docs .d-grid { display: block; }
     .docs .d-aside { display: none; }
-    .docs .d-mnav { display: block; position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid var(--rule); padding: 0 var(--pad); }
+    .docs .d-mnav { display: block; position: sticky; top: 0; z-index: 10; background: var(--canvas); border-bottom: 1px solid var(--rule); padding: 0 var(--pad); }
     .docs .d-mnav summary { padding: 13px 0; }
     .docs .d-mnav-at { font-weight: 500; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
     .docs .d-mnav > nav { max-height: 70vh; overflow-y: auto; padding: 0 0 20px; }

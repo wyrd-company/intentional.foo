@@ -4,3 +4,19 @@
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 }
+
+/* The colour roles, defined once for both layouts. Black on white, and no accent colour. Components use these and never a literal colour. */
+:root {
+  --canvas: #fff;            /* the page, and text on ink */
+  --ink: #000;               /* text, the line, nodes, code and field surfaces */
+  --mute: #5f5f5f;          /* secondary text on the canvas (docs); 6.4:1 */
+  --subdued: #6b6b6b;       /* a step not reached yet, and placeholders on the canvas; 5.3:1 */
+  --inactive: #757575;      /* levels above the chosen one; 4.6:1, the least that holds */
+  --on-ink-mute: #b8b8b8;   /* placeholder text on an ink field */
+  --rule: #dcdcdc;          /* thin dividers in the docs */
+  --wash: #f3f3f3;          /* the docs' inline code background */
+  --edge: #4a4a4a;          /* the raised edge of the Approve button */
+  --shade-press: rgb(0 0 0 / .2);   /* the Approve button's shadow, pressed */
+  --shade-rest: rgb(0 0 0 / .28);   /* at rest */
+  --shade-lift: rgb(0 0 0 / .32);   /* hovered */
+}

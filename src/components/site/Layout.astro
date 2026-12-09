@@ -63,8 +63,7 @@ const { title, product, description, noindex } = Astro.props;
     --lane: calc(var(--nd) + var(--gap));  /* how far a branch steps off the line */
     --sp: clamp(104px, 13vw, 216px);       /* the run of line between sections */
     --h2: clamp(38px, 6.4vw, 100px);
-    --ink: #000;
-    margin:0; background:#fff; color:#000; font-family:var(--font-sans); font-size:18px; line-height:1.5; -webkit-font-smoothing:antialiased; overflow-x:hidden; position:relative;
+    margin:0; background:var(--canvas); color:var(--ink); font-family:var(--font-sans); font-size:18px; line-height:1.5; -webkit-font-smoothing:antialiased; overflow-x:hidden; position:relative;
   }
   /* The box: everything, line included, is centred and at most 1200px wide. */
   /* overflow-x:clip keeps the Approve button's pulsing ring, which swells past the button, from widening the page on a phone. */
@@ -73,10 +72,10 @@ const { title, product, description, noindex } = Astro.props;
   .site *, .site *::before, .site *::after { box-sizing:border-box; }
   .site a { color:inherit; text-decoration-line:underline; text-underline-offset:.18em; text-decoration-thickness:.07em; }
   .site a:hover { text-decoration-thickness:.14em; }
-  .site :is(a, button, input, summary):focus-visible { outline:3px solid #000; outline-offset:4px; }
+  .site :is(a, button, input, summary):focus-visible { outline:3px solid var(--ink); outline-offset:4px; }
   .site code, .site pre, .site .s-mono { font-family:var(--font-mono); }
   .site .s-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-  .site .s-skip { position:absolute; left:-9999px; top:0; background:#000; color:#fff; padding:8px 14px; z-index:10; }
+  .site .s-skip { position:absolute; left:-9999px; top:0; background:var(--ink); color:var(--canvas); padding:8px 14px; z-index:10; }
   .site .s-skip:focus { left:12px; top:12px; }
   .site [hidden] { display:none !important; }
 
@@ -85,7 +84,7 @@ const { title, product, description, noindex } = Astro.props;
   .site .s-top a { text-decoration:none; display:inline-flex; align-items:center; gap:8px; padding:4px 0; margin:-4px 0; /* a 24px+ hit area without moving the words */ }
   .site .s-top a:hover { text-decoration:underline; }
   @media (max-width:700px) { .site .s-top { top:104px; } }
-  .site .s-top a[aria-current=page]::before { content:''; width:10px; height:10px; border-radius:50%; background:#000; }
+  .site .s-top a[aria-current=page]::before { content:''; width:10px; height:10px; border-radius:50%; background:var(--ink); }
 
   .site .s-foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px 24px; padding:clamp(96px,10vw,160px) var(--m) 28px var(--cl); font-size:15px; font-weight:600; }
   .site .s-foot-links { display:flex; gap:24px; }
@@ -98,7 +97,7 @@ const { title, product, description, noindex } = Astro.props;
   .site .s-sec.is-end::before { bottom:auto; height:calc(var(--sp) + var(--h2) * .49); border-radius:0 0 var(--sw) var(--sw); }
 
   /* A node. It sits on the line, level with the first line of whatever holds it. */
-  .site .s-node { position:absolute; top:auto; left:calc(var(--tx) - var(--nd) / 2); width:var(--nd); height:var(--nd); margin-top:calc(.5lh - var(--nd) / 2); border-radius:50%; background:#fff; box-shadow:inset 0 0 0 calc(var(--sw) * .6) var(--ink); z-index:1; }
+  .site .s-node { position:absolute; top:auto; left:calc(var(--tx) - var(--nd) / 2); width:var(--nd); height:var(--nd); margin-top:calc(.5lh - var(--nd) / 2); border-radius:50%; background:var(--canvas); box-shadow:inset 0 0 0 calc(var(--sw) * .6) var(--ink); z-index:1; }
   .site .s-node::after { content:''; position:absolute; inset:0; border-radius:50%; background:var(--ink); transform:scale(1); transition:transform .38s cubic-bezier(.2,.8,.2,1); }
   .site .s-node.is-open::after { transform:scale(0); }
   html.js .site .s-node[data-reach]:not(.is-on)::after { transform:scale(0); }
@@ -116,7 +115,7 @@ const { title, product, description, noindex } = Astro.props;
   .site .s-body code, .site .s-lede code { font-size:.88em; }
   .site .s-label { display:inline-block; font-size:clamp(14px,1vw,15px); font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
 
-  .site .s-btn { font:700 clamp(17px,1.4vw,20px)/1.2 var(--font-sans); background:#000; color:#fff; border:0; border-radius:0; padding:14px 24px; cursor:pointer; }
+  .site .s-btn { font:700 clamp(17px,1.4vw,20px)/1.2 var(--font-sans); background:var(--ink); color:var(--canvas); border:0; border-radius:0; padding:14px 24px; cursor:pointer; }
   .site .s-btn:hover { text-decoration:underline; text-underline-offset:.2em; }
   .site .s-btn[aria-disabled=true] { cursor:progress; text-decoration:none; }
 
