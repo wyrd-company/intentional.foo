@@ -84,13 +84,14 @@ const { title, product, description, noindex } = Astro.props;
 
   /* Product switch: three words, top right. The current product carries a node. */
   .site .s-top { position:absolute; top:clamp(14px,3vw,40px); right:var(--m); display:flex; gap:clamp(14px,2vw,28px); z-index:3; font-weight:600; font-size:clamp(15px,1.2vw,17px); }
-  .site .s-top a { text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+  .site .s-top a { text-decoration:none; display:inline-flex; align-items:center; gap:8px; padding:4px 0; margin:-4px 0; /* a 24px+ hit area without moving the words */ }
   .site .s-top a:hover { text-decoration:underline; }
   @media (max-width:700px) { .site .s-top { top:104px; } }
   .site .s-top a[aria-current=page]::before { content:''; width:10px; height:10px; border-radius:50%; background:#000; }
 
   .site .s-foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px 24px; padding:clamp(96px,10vw,160px) var(--m) 28px var(--cl); font-size:15px; font-weight:600; }
   .site .s-foot-links { display:flex; gap:24px; }
+  .site .s-foot a { display:inline-block; padding:4px 0; margin:-4px 0; }
 
   /* ---- The line ---- */
   .site .s-sec { position:relative; padding:var(--sp) var(--m) 0 var(--cl); }
