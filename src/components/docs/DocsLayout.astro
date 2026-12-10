@@ -9,7 +9,10 @@ import '../../styles/tailwind.css';
 import '../../styles/base.css';
 import Head from '../Head.astro';
 import Sidebar from './Sidebar.astro';
+import Search from './Search.astro';
+import ReportLinks from '../ReportLinks.astro';
 import { docsNav } from './sections';
+import { markdownHref } from '../../lib/site';
 
 interface Heading { depth: number; slug: string; text: string }
 interface Props {
@@ -20,21 +23,30 @@ interface Props {
   /** The page's section; the docs home has none. */
   section?: string;
   headings: Heading[];
+  /** The path of the page's Markdown copy; by default the page's own path with .md. */
+  markdown?: string;
+  /** What the eyebrow says in place of the section's name, for pages outside the sections, such as the release notes. */
+  eyebrow?: string;
+  /** The product whose repository takes "Report a problem" for pages outside the sections. */
+  report?: string;
+  /** Whether the page has Previous and Next, which the sections' pages do. */
+  pager?: boolean;
 }
-const { title, description, section, current, headings } = Astro.props;
+const { title, description, section, current, headings, eyebrow, pager = true } = Astro.props;
+const markdown = Astro.props.markdown ?? markdownHref(current === 'index' ? '/docs/index' : Astro.url.pathname);
 const { sections, reading } = await docsNav();
 const here = sections.find((s) => s.id === section);
 const group = here?.groups.find((g) => g.pages.some((p) => p.id === current));
 const listed = here ? [here] : sections;
 const toc = headings.filter((h) => h.depth === 2);
 const at = reading.findIndex((p) => p.id === current);
-const prev = reading[at - 1];
-const next = reading[at + 1];
+const prev = pager ? reading[at - 1] : undefined;
+const next = pager ? reading[at + 1] : undefined;
 ---
 <!doctype html>
 <html lang="en">
   <head>
-    <Head title={`${title} · intentional docs`} description={description} />
+    <Head title={`${title} · intentional docs`} description={description} markdown={markdown} />
   </head>
   <body class="docs">
     <a class="d-skip" href="#main">Skip to content</a>
@@ -44,6 +56,7 @@ const next = reading[at + 1];
           <img src="/brand/logo.svg" alt="" width="30" height="30" />
           <span>intentional</span><span class="d-brand-docs">Docs</span>
         </a>
+        <Search />
         <nav class="d-products" aria-label="Products">
           <a href="/">intentional</a>
           <a href="/release/">Release</a>
@@ -76,10 +89,11 @@ const next = reading[at + 1];
       </aside>
 
       <main id="main" class="d-main">
-        <article>
-          <p class="d-eyebrow">{here ? here.title : 'Docs'}{group && <> <span aria-hidden="true">/</span> {group.title}</>}{here?.badge && <span class="d-badge d-badge-eb">{here.badge}</span>}</p>
+        <article data-pagefind-body>
+          <p class="d-eyebrow">{eyebrow ?? (here ? here.title : 'Docs')}{group && <> <span aria-hidden="true">/</span> {group.title}</>}{here?.badge && <span class="d-badge d-badge-eb">{here.badge}</span>}</p>
           <h1>{title}</h1>
           <p class="d-lede">{description}</p>
+          <p class="d-md" data-pagefind-ignore><a href={markdown} type="text/markdown">View as Markdown</a></p>
           {toc.length > 0 && (
             <details class="d-otp-m">
               <summary>On this page</summary>
@@ -92,13 +106,19 @@ const next = reading[at + 1];
             <slot />
           </div>
         </article>
-        <nav class="d-pager" aria-label="Previous and next page">
-          {prev ? <a href={prev.href} rel="prev"><small>Previous</small><span>{prev.title}</span></a> : <span></span>}
-          {next ? <a href={next.href} rel="next" class="is-next"><small>Next</small><span>{next.title}</span></a> : <span></span>}
-        </nav>
+        {pager && (
+          <nav class="d-pager" aria-label="Previous and next page">
+            {prev ? <a href={prev.href} rel="prev"><small>Previous</small><span>{prev.title}</span></a> : <span></span>}
+            {next ? <a href={next.href} rel="next" class="is-next"><small>Next</small><span>{next.title}</span></a> : <span></span>}
+          </nav>
+        )}
         <footer class="d-foot">
           <span>Made by <a href="https://wyrd.company">Wyrd Company</a></span>
-          <a href="https://github.com/wyrd-company/intentional">Source on GitHub</a>
+          <span class="d-foot-links">
+            <a href="/releases/">Releases</a>
+            <a href="https://github.com/wyrd-company/intentional">Source on GitHub</a>
+            <ReportLinks title={title} section={Astro.props.report ?? section} />
+          </span>
         </footer>
       </main>
 
@@ -218,6 +238,8 @@ const next = reading[at + 1];
   .docs .d-eyebrow { margin: 0 0 14px; font: 500 14px var(--font-mono); color: var(--mute); }
   .docs h1 { margin: 0; font-size: clamp(36px, 4.2vw, 54px); line-height: 1.04; letter-spacing: -.04em; font-weight: 700; }
   .docs .d-lede { margin: 16px 0 0; font-size: clamp(19px, 1.6vw, 22px); line-height: 1.4; letter-spacing: -.012em; max-width: 34em; }
+  .docs .d-md { margin: 12px 0 0; font: 500 14px var(--font-mono); }
+  .docs .d-md a { display: inline-block; padding: 4px 0; margin: -4px 0; color: var(--mute); }
   .docs .d-prose { margin-top: 36px; }
   .docs .d-prose > :first-child { margin-top: 0; }
   .docs .d-prose h2 { margin: 56px 0 14px; font-size: clamp(25px, 2.2vw, 30px); line-height: 1.15; letter-spacing: -.028em; font-weight: 700; scroll-margin-top: 24px; }
@@ -252,6 +274,7 @@ const next = reading[at + 1];
   .docs .d-pager a span { font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
   .docs .d-pager a:hover span { text-decoration: underline; text-underline-offset: .18em; }
   .docs .d-foot a { display: inline-block; padding: 4px 0; margin: -4px 0; }
+  .docs .d-foot-links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
   .docs .d-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin-top: 72px; padding: 18px 0 64px; border-top: 1px solid var(--rule); font-size: 14px; font-weight: 600; }
 
   /* The phone navigation: the section's pages behind one toggle. */

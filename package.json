@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -26,6 +26,7 @@
   "devDependencies": {
     "@owenlamont/ryl": "^0.30.0",
     "lefthook": "^2.3.1",
+    "pagefind": "^1.6.0",
     "rumdl": "^0.3.11",
     "wrangler": "4.171.1"
   }

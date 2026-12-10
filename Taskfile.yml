@@ -22,9 +22,10 @@ tasks:
       - pnpm exec astro dev
 
   build:
-    desc: Build the site into dist/
+    desc: Build the site into dist/, with the search index
     cmds:
-      - pnpm exec astro build
+      # `pnpm build` is astro build, then pagefind, which writes the docs' static search index into dist/pagefind/.
+      - pnpm build
 
   test:
     desc: Run the full test suite
