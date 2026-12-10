@@ -1,0 +1,34 @@
+$schema: https://intentional.foo/schemas/0.2/config
+contract: contract-2
+settings:
+  internal-dependency-bump: patch
+discovery:
+  managed-paths:
+  - detector: cargo-package
+    path: crates/core/Cargo.toml
+    release-unit: sample-core
+  - detector: npm-package
+    path: package.json
+    release-unit: sample-app
+release-units:
+  sample-app:
+    path: .
+    projections:
+    - adapter: npm
+      file: package.json
+      mode: committed
+    tags:
+      primary:
+        role: primary
+        template: '{id}@{version}'
+  sample-core:
+    path: crates/core
+    projections:
+    - adapter: cargo
+      file: Cargo.toml
+      mode: committed
+    tags:
+      primary:
+        role: primary
+        template: '{id}@{version}'
+unknown-member: true

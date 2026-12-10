@@ -1,0 +1,81 @@
+{
+  "$schema": "https://intentional.foo/schemas/release-model/1",
+  "paths": {
+    "config": ".intentional/config.yml",
+    "intents": ".intentional/intents",
+    "model": ".intentional/release-model.json"
+  },
+  "release_groups": {
+    "fixed": [],
+    "linked": []
+  },
+  "release_units": {
+    "sample-app": {
+      "changelog": "CHANGELOG.md",
+      "depends_on": [],
+      "disposition": "managed",
+      "ecosystems": [
+        "npm"
+      ],
+      "path": ".",
+      "projections": [
+        {
+          "adapter": "npm",
+          "file": "package.json",
+          "generic": false,
+          "mode": "committed",
+          "native_identity": "sample-app",
+          "workspace_file": "package.json"
+        }
+      ],
+      "release_record": "required",
+      "sources": [
+        {
+          "detector": "npm-package",
+          "path": "package.json"
+        }
+      ],
+      "tags": {
+        "primary": {
+          "role": "primary",
+          "tag_after": [],
+          "template": "{id}@{version}"
+        }
+      }
+    },
+    "sample-core": {
+      "changelog": "crates/core/CHANGELOG.md",
+      "depends_on": [],
+      "disposition": "managed",
+      "ecosystems": [
+        "cargo"
+      ],
+      "path": "crates/core",
+      "projections": [
+        {
+          "adapter": "cargo",
+          "file": "Cargo.toml",
+          "generic": false,
+          "mode": "committed",
+          "native_identity": "sample-core",
+          "workspace_file": "crates/core/Cargo.toml"
+        }
+      ],
+      "release_record": "required",
+      "sources": [
+        {
+          "detector": "cargo-package",
+          "path": "crates/core/Cargo.toml"
+        }
+      ],
+      "tags": {
+        "primary": {
+          "role": "primary",
+          "tag_after": [],
+          "template": "{id}@{version}"
+        }
+      }
+    }
+  },
+  "workspace_tags": {}
+}

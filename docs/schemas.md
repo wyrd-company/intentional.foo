@@ -1,6 +1,6 @@
 # Published schemas
 
-`public/schemas/` serves the schemas whose addresses the `intentional` command line tool wrote into users' files. The rule: every `$schema` or `$id` address a released version wrote is served at that exact address, forever, with the content of the latest released tag that wrote it. [CONTRIBUTING.md](../CONTRIBUTING.md) says how a change is checked.
+`public/schemas/` serves the schemas whose addresses the `intentional` command line tool wrote into users' files. The rule: every `$schema` or `$id` address a released version wrote is served at that exact address, forever, and the schema there accepts every document any released version wrote with that address. Where versions shipped different definitions for one address, the served schema accepts what any of them accepts. [CONTRIBUTING.md](../CONTRIBUTING.md) says how a change is checked.
 
 ## How the addresses were found
 
@@ -8,16 +8,31 @@ For each tag `0.1.0` to `0.6.2` in `wyrd-company/intentional-cli` (the tags matc
 
 ## Addresses written, and served
 
-| Address under `https://intentional.foo/schemas/` | Written by | Into | Served from |
-|---|---|---|---|
-| `config.yml` | `0.1.0` to `0.4.1` | `.intentional/config.yml` (`$schema`) | tag `0.4.1`, `schemas/config.yml` |
-| `init-plan.yml` | `0.1.2` to `0.4.1` | `.intentional/init-plan.yml` (`$schema`) | tag `0.4.1`, `schemas/init-plan.yml` |
-| `0.2/config` | `0.5.0` to `0.6.2` | `.intentional/config.yml` (`$schema`, by `init`) | tag `0.6.2`, `docs/specifications/release-workspace.schema.yml` |
-| `0.2/init-plan` | `0.5.0` to `0.6.2` | `.intentional/init-plan.yml` (`$schema`) | tag `0.6.2`, `docs/specifications/initialization-plan.schema.yml` |
-| `0.3/release-plan` | `0.5.0` to `0.6.2` | the release plan JSON (`$schema`) | tag `0.6.2`, `docs/specifications/release-plan.schema.yml` |
-| `release-model/1` | `0.5.0` to `0.6.2` | `.intentional/release-model.json` (`$schema`) | tag `0.6.2`, `docs/specifications/release-model.schema.yml` |
+Each address was traced to every tag whose code writes it, and to the definition each of those tags shipped for it (the blob at that tag). The same blob in a run of tags is one definition.
 
-`0.2/config` changed between `0.6.1` and `0.6.2` (discovery path validation). No version of this site ever served it, so the `0.6.2` content is the first published.
+| Address under `https://intentional.foo/schemas/` | Written by | Into | Definitions those tags shipped | Served schema |
+|---|---|---|---|---|
+| `config.yml` | `0.1.0` to `0.4.1` (by `init`); `0.5.0` to `0.6.2` when `init` upgrades a `contract-1` configuration, which keeps the old address | `.intentional/config.yml` (`$schema`) | none in `0.1.0` and `0.1.1`; `schemas/config.yml` at `0.1.2` (same to `0.2.0`), `0.2.1` (same to `0.3.0`) and `0.4.0` (same to `0.4.1`); from `0.5.0`, `docs/specifications/release-workspace.schema.yml`, whose `$schema` property allows this address | `anyOf` of four definitions under `$defs` (`intentional-0.1.0-to-0.1.1`, `intentional-0.1.2-to-0.2.0`, `intentional-0.2.1-to-0.3.0`, `intentional-0.4.0-to-0.4.1`) and a `$ref` to `0.2/config` for `0.5.0` and later |
+| `init-plan.yml` | `0.1.2` to `0.4.1` | `.intentional/init-plan.yml` (`$schema`) | `schemas/init-plan.yml` at `0.1.2` (same to `0.1.3`), `0.1.4` (same to `0.3.0`) and `0.4.0` (same to `0.4.1`) | `anyOf` of the three, under `$defs` (`intentional-0.1.2-to-0.1.3`, `intentional-0.1.4-to-0.3.0`, `intentional-0.4.0-to-0.4.1`). Their `inferred-config` refers to `config.yml`, so it accepts every configuration that address accepts |
+| `0.2/config` | `0.5.0` to `0.6.2` | `.intentional/config.yml` (`$schema`, by `init`) | `docs/specifications/release-workspace.schema.yml` at `0.5.0` (same to `0.6.1`) and at `0.6.2`, which made discovery paths stricter | `anyOf` of the two, under `$defs` (`intentional-0.5.0-to-0.6.1`, `intentional-0.6.2`) |
+| `0.2/init-plan` | `0.5.0` to `0.6.2` | `.intentional/init-plan.yml` (`$schema`) | `docs/specifications/initialization-plan.schema.yml`, the same blob in every tag | that definition, as it is |
+| `0.3/release-plan` | `0.5.0` to `0.6.2` | the release plan JSON (`$schema`) | `docs/specifications/release-plan.schema.yml`, the same blob in every tag | that definition, as it is |
+| `release-model/1` | `0.5.0` to `0.6.2` | `.intentional/release-model.json` (`$schema`) | `docs/specifications/release-model.schema.yml`, the same blob in every tag | that definition, as it is |
+
+`0.1.0` and `0.1.1` shipped no schema, and their configuration has another shape (`packages` instead of `contract` and `release-units`). The `intentional-0.1.0-to-0.1.1` definition was written for this site from the `Config`, `Settings`, `PackageConfig` and `Projection` types in `crates/core/src/config.rs` and the `Adapter`, `Bump` and `ProjectionMode` types in `crates/core/src/model.rs` at `0.1.0`, which `0.1.1` did not change, and from the checks in `Config::validate`. Its `$comment` says so.
+
+### How a schema with several definitions is assembled
+
+`scripts/merge-schema-versions.mjs` builds it from the definitions, newest first: `node scripts/merge-schema-versions.mjs ADDRESS LABEL=FILE... [LABEL=@URL...]`. Each definition goes under `$defs/<label>`, named for the tags that shipped it, without its own `$schema` and `$id`. Every reference it makes to itself (`#/...` or `ADDRESS#/...`) is rewritten to point inside its label, so it means what it meant on its own; relative references such as `config.yml` still resolve against the address. The top level is an `anyOf` with one `$ref` per definition, plus a `$ref` to another address for versions whose definition is served there. Every name in a definition's `$defs` is also kept at the top level as an `anyOf` of each definition that has it, so a reference from another schema, such as `0.2/config#/$defs/stable-id` from `0.2/init-plan`, keeps working and accepts what any version accepted. The `$id` is the address and the title is the newest definition's.
+
+### Tests
+
+`tests/schema-documents/valid/<address>/` holds documents released versions wrote, each named for the version that wrote it, and `tests/schema-documents.test.mjs` (in `task test`) checks the schema served at that address accepts each one. `tests/schema-documents/invalid/<address>/` holds documents each schema must reject, so a schema that accepts anything fails. The documents come from:
+
+- the release binaries of `wyrd-company/intentional`, checksum-verified against each release's `SHA256SUMS`: `init` in a sample workspace with an npm package and a Cargo crate (`<version>-init`), `init` in a Changesets workspace with one pending changeset (`<version>-changesets`), `init` on the configuration `0.3.0` wrote (`<version>-upgrade-from-0.3.0`), and `plan` after one change intent (`<version>-plan`);
+- the CLI repository's own fixtures: `docs/specifications/fixtures/released-<version>/config.yml` (`<version>-cli-fixture`), and the release plan and Release Model fixtures (`0.5.0-fixture-*`, the same in every later tag).
+
+`0.6.2` has no release binary, so its documents are the fixtures only.
 
 ## Addresses not written by any release
 
@@ -25,8 +40,8 @@ Released versions never wrote these, so they are not required. The first three a
 
 | Address | Why served or not |
 |---|---|
-| `0.2/change-intent`, `0.2/tag-record` | Served. The `$id` of schemas that `0.5.0` and later embed, but no code writes them into a file. |
-| `release-messages/1` | Served. The `$id` of Intentional Release's message schema. |
+| `0.2/change-intent`, `0.2/tag-record` | Served. The `$id` of schemas that `0.5.0` and later embed, but no code writes them into a file. Each is the same blob in every tag from `0.5.0` to `0.6.2`, served as it is. |
+| `release-messages/1` | Served. The `$id` of Intentional Release's message schema, `docs/specifications/release-messages.schema.v1.json` on `main` of `wyrd-company/intentional-release`, served as it is. Intentional Release has no release yet, so no released version wrote it. |
 | `release-plan.yml`, `tag-record.yml` (`0.1.2` to `0.4.1`) | Not served. Only the `$id` of the schema files of those tags, and the code never wrote them. |
 | `change-intent.yml` (`0.5.0` to `0.6.2`) | Not served. An unused constant, and no schema ever had it as `$id`. |
 | `0.2/release-plan`, `0.3/config`, `1/config`, `release-model/2` | Not served. Only in tests, fixtures and design text. |
@@ -34,3 +49,5 @@ Released versions never wrote these, so they are not required. The first three a
 ## Content
 
 The repository YAML is converted to JSON with the key order kept and comments dropped. `config.yml` and `init-plan.yml` are served as JSON too, which is valid YAML. Each file's `$id` equals its address.
+
+A definition at a published address can never change, so a released version that ships a different definition must write a new address.

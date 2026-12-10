@@ -2,280 +2,1117 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://intentional.foo/schemas/config.yml",
   "title": "Intentional workspace configuration",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "contract",
-    "release-units"
-  ],
-  "properties": {
-    "$schema": {
-      "type": "string",
-      "format": "uri"
+  "description": "Accepts every document that a released version wrote with this address. Each branch of anyOf is one definition those versions shipped, kept under $defs by the versions that shipped it.",
+  "anyOf": [
+    {
+      "$ref": "https://intentional.foo/schemas/0.2/config"
     },
-    "contract": {
-      "const": "contract-2"
+    {
+      "$ref": "#/$defs/intentional-0.4.0-to-0.4.1"
     },
-    "settings": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "internal-dependency-bump": {
-          "$ref": "#/$defs/bump",
-          "default": "patch"
-        }
-      }
+    {
+      "$ref": "#/$defs/intentional-0.2.1-to-0.3.0"
     },
-    "fixed": {
-      "$ref": "#/$defs/groups"
+    {
+      "$ref": "#/$defs/intentional-0.1.2-to-0.2.0"
     },
-    "linked": {
-      "$ref": "#/$defs/groups"
-    },
-    "workspace-tags": {
-      "type": "object",
-      "additionalProperties": {
-        "$ref": "#/$defs/workspace-tag"
-      }
-    },
-    "discovery": {
-      "$ref": "#/$defs/discovery"
-    },
-    "release-units": {
-      "type": "object",
-      "minProperties": 1,
-      "additionalProperties": {
-        "$ref": "#/$defs/release-unit"
-      }
+    {
+      "$ref": "#/$defs/intentional-0.1.0-to-0.1.1"
     }
-  },
+  ],
   "$defs": {
-    "bump": {
-      "enum": [
-        "major",
-        "minor",
-        "patch"
-      ]
-    },
-    "groups": {
-      "type": "array",
-      "items": {
-        "type": "array",
-        "minItems": 2,
-        "uniqueItems": true,
-        "items": {
-          "type": "string"
-        }
-      }
-    },
-    "phase": {
-      "enum": [
-        "before-publication",
-        "after-publication"
-      ]
-    },
-    "detector-id": {
-      "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9._-]*$"
-    },
-    "exact-path": {
-      "type": "string",
-      "minLength": 1,
-      "not": {
-        "const": "."
-      },
-      "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*[*?\\[\\]{}])[^/]+(?:/[^/]+)*$"
-    },
-    "discovery": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "managed-paths": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "detector",
-              "path",
-              "release-unit"
-            ],
-            "properties": {
-              "detector": {
-                "$ref": "#/$defs/detector-id"
-              },
-              "path": {
-                "$ref": "#/$defs/exact-path"
-              },
-              "release-unit": {
-                "type": "string",
-                "minLength": 1
-              }
-            }
-          }
-        },
-        "excluded-paths": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "detector",
-              "path",
-              "evidence-digest"
-            ],
-            "properties": {
-              "detector": {
-                "$ref": "#/$defs/detector-id"
-              },
-              "path": {
-                "$ref": "#/$defs/exact-path"
-              },
-              "evidence-digest": {
-                "type": "string",
-                "pattern": "^sha256:[0-9a-f]{64}$"
-              }
-            }
-          }
-        }
-      }
-    },
-    "release-unit": {
+    "intentional-0.4.0-to-0.4.1": {
+      "title": "Intentional workspace configuration",
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "path",
-        "tags"
+        "contract",
+        "release-units"
       ],
       "properties": {
-        "path": {
+        "$schema": {
           "type": "string",
-          "minLength": 1
+          "format": "uri"
         },
-        "disposition": {
-          "enum": [
-            "managed",
-            "suspended"
-          ],
-          "default": "managed"
+        "contract": {
+          "const": "contract-2"
         },
-        "projections": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/projection"
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "internal-dependency-bump": {
+              "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/bump",
+              "default": "patch"
+            }
           }
         },
-        "depends-on": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "type": "string"
+        "fixed": {
+          "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/groups"
+        },
+        "linked": {
+          "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/groups"
+        },
+        "workspace-tags": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/workspace-tag"
           }
         },
-        "tags": {
+        "discovery": {
+          "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/discovery"
+        },
+        "release-units": {
           "type": "object",
           "minProperties": 1,
           "additionalProperties": {
-            "$ref": "#/$defs/release-unit-tag"
+            "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/release-unit"
           }
         }
-      }
-    },
-    "projection": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "adapter",
-        "file",
-        "mode"
-      ],
-      "properties": {
-        "adapter": {
+      },
+      "$defs": {
+        "bump": {
           "enum": [
-            "npm",
-            "cargo",
-            "pub",
-            "python",
-            "msbuild",
-            "go",
-            "json",
-            "toml",
-            "yaml"
+            "major",
+            "minor",
+            "patch"
           ]
         },
-        "file": {
-          "description": "File relative to the release-unit path, with no .. segment and no segment that starts with a drive prefix such as C:. A file that starts with / is relative to the repository root, in one canonical form: no empty, . or .. segment, no segment that starts with a drive prefix such as C:, and no backslash. Only json, toml, and yaml projections may use a root file.",
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "phase": {
+          "enum": [
+            "before-publication",
+            "after-publication"
+          ]
+        },
+        "detector-id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "exact-path": {
           "type": "string",
           "minLength": 1,
-          "pattern": "^(?:(?:[^/\\\\.A-Za-z][^/\\\\]*|[A-Za-z](?:[^/\\\\:][^/\\\\]*)?|\\.|\\.[^/\\\\.][^/\\\\]*|\\.\\.[^/\\\\]+)(?:[/\\\\]+(?:[^/\\\\.A-Za-z][^/\\\\]*|[A-Za-z](?:[^/\\\\:][^/\\\\]*)?|\\.|\\.[^/\\\\.][^/\\\\]*|\\.\\.[^/\\\\]+))*[/\\\\]*|/(?:[^/\\\\.A-Za-z][^/\\\\]*|[A-Za-z](?:[^/\\\\:][^/\\\\]*)?|\\.[^/\\\\.][^/\\\\]*|\\.\\.[^/\\\\]+)(?:/(?:[^/\\\\.A-Za-z][^/\\\\]*|[A-Za-z](?:[^/\\\\:][^/\\\\]*)?|\\.[^/\\\\.][^/\\\\]*|\\.\\.[^/\\\\]+))*)$"
+          "not": {
+            "const": "."
+          },
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*[*?\\[\\]{}])[^/]+(?:/[^/]+)*$"
         },
-        "mode": {
-          "enum": [
-            "committed",
-            "injected",
-            "none"
-          ]
+        "discovery": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "managed-paths": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "detector",
+                  "path",
+                  "release-unit"
+                ],
+                "properties": {
+                  "detector": {
+                    "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/detector-id"
+                  },
+                  "path": {
+                    "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/exact-path"
+                  },
+                  "release-unit": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "excluded-paths": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "detector",
+                  "path",
+                  "evidence-digest"
+                ],
+                "properties": {
+                  "detector": {
+                    "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/detector-id"
+                  },
+                  "path": {
+                    "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/exact-path"
+                  },
+                  "evidence-digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          }
         },
-        "pointer": {
-          "type": "string",
-          "minLength": 1
+        "release-unit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "tags"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "disposition": {
+              "enum": [
+                "managed",
+                "suspended"
+              ],
+              "default": "managed"
+            },
+            "projections": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/projection"
+              }
+            },
+            "depends-on": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "tags": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/release-unit-tag"
+              }
+            }
+          }
+        },
+        "projection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "adapter",
+            "file",
+            "mode"
+          ],
+          "properties": {
+            "adapter": {
+              "enum": [
+                "npm",
+                "cargo",
+                "pub",
+                "python",
+                "msbuild",
+                "go",
+                "json",
+                "toml",
+                "yaml"
+              ]
+            },
+            "file": {
+              "description": "File relative to the release-unit path, with no .. segment and no segment that starts with a drive prefix such as C:. A file that starts with / is relative to the repository root, in one canonical form: no empty, . or .. segment, no segment that starts with a drive prefix such as C:, and no backslash. Only json, toml, and yaml projections may use a root file.",
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?:(?:[^/\\\\.A-Za-z][^/\\\\]*|[A-Za-z](?:[^/\\\\:][^/\\\\]*)?|\\.|\\.[^/\\\\.][^/\\\\]*|\\.\\.[^/\\\\]+)(?:[/\\\\]+(?:[^/\\\\.A-Za-z][^/\\\\]*|[A-Za-z](?:[^/\\\\:][^/\\\\]*)?|\\.|\\.[^/\\\\.][^/\\\\]*|\\.\\.[^/\\\\]+))*[/\\\\]*|/(?:[^/\\\\.A-Za-z][^/\\\\]*|[A-Za-z](?:[^/\\\\:][^/\\\\]*)?|\\.[^/\\\\.][^/\\\\]*|\\.\\.[^/\\\\]+)(?:/(?:[^/\\\\.A-Za-z][^/\\\\]*|[A-Za-z](?:[^/\\\\:][^/\\\\]*)?|\\.[^/\\\\.][^/\\\\]*|\\.\\.[^/\\\\]+))*)$"
+            },
+            "mode": {
+              "enum": [
+                "committed",
+                "injected",
+                "none"
+              ]
+            },
+            "pointer": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "release-unit-tag": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "template"
+          ],
+          "properties": {
+            "role": {
+              "enum": [
+                "primary",
+                "projection"
+              ]
+            },
+            "template": {
+              "type": "string",
+              "pattern": "\\{version\\}"
+            },
+            "require-phase": {
+              "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/phase"
+            },
+            "tag-after": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "workspace-tag": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "template"
+          ],
+          "properties": {
+            "template": {
+              "type": "string",
+              "pattern": "\\{version\\}"
+            },
+            "require-phase": {
+              "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/phase"
+            },
+            "tag-after": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
+    },
+    "intentional-0.2.1-to-0.3.0": {
+      "title": "Intentional workspace configuration",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "release-units"
+      ],
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "format": "uri"
+        },
+        "contract": {
+          "const": "contract-1"
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "internal-dependency-bump": {
+              "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/bump",
+              "default": "patch"
+            },
+            "pre-1-0-bump-mapping": {
+              "enum": [
+                "component",
+                "compatibility"
+              ],
+              "default": "compatibility"
+            }
+          }
+        },
+        "fixed": {
+          "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/groups"
+        },
+        "linked": {
+          "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/groups"
+        },
+        "workspace-tags": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/workspace-tag"
+          }
+        },
+        "discovery": {
+          "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/discovery"
+        },
+        "release-units": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/release-unit"
+          }
+        }
+      },
+      "$defs": {
+        "bump": {
+          "enum": [
+            "major",
+            "minor",
+            "patch"
+          ]
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "phase": {
+          "enum": [
+            "before-publication",
+            "after-publication"
+          ]
+        },
+        "detector-id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "exact-path": {
+          "type": "string",
+          "minLength": 1,
+          "not": {
+            "const": "."
+          },
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*[*?\\[\\]{}])[^/]+(?:/[^/]+)*$"
+        },
+        "discovery": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "managed-paths": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "detector",
+                  "path",
+                  "release-unit"
+                ],
+                "properties": {
+                  "detector": {
+                    "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/detector-id"
+                  },
+                  "path": {
+                    "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/exact-path"
+                  },
+                  "release-unit": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "excluded-paths": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "detector",
+                  "path",
+                  "evidence-digest"
+                ],
+                "properties": {
+                  "detector": {
+                    "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/detector-id"
+                  },
+                  "path": {
+                    "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/exact-path"
+                  },
+                  "evidence-digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "release-unit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "tags"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "disposition": {
+              "enum": [
+                "managed",
+                "suspended"
+              ],
+              "default": "managed"
+            },
+            "projections": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/projection"
+              }
+            },
+            "depends-on": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "tags": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/release-unit-tag"
+              }
+            }
+          }
+        },
+        "projection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "adapter",
+            "file",
+            "mode"
+          ],
+          "properties": {
+            "adapter": {
+              "enum": [
+                "npm",
+                "cargo",
+                "pub",
+                "python",
+                "msbuild",
+                "go",
+                "json",
+                "toml",
+                "yaml"
+              ]
+            },
+            "file": {
+              "description": "File relative to the release-unit path, with no .. segment and no segment that starts with a drive prefix such as C:. A file that starts with / is relative to the repository root, in one canonical form: no empty, . or .. segment, no segment that starts with a drive prefix such as C:, and no backslash. Only json, toml, and yaml projections may use a root file.",
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^(?:(?:[^/\\\\.A-Za-z][^/\\\\]*|[A-Za-z](?:[^/\\\\:][^/\\\\]*)?|\\.|\\.[^/\\\\.][^/\\\\]*|\\.\\.[^/\\\\]+)(?:[/\\\\]+(?:[^/\\\\.A-Za-z][^/\\\\]*|[A-Za-z](?:[^/\\\\:][^/\\\\]*)?|\\.|\\.[^/\\\\.][^/\\\\]*|\\.\\.[^/\\\\]+))*[/\\\\]*|/(?:[^/\\\\.A-Za-z][^/\\\\]*|[A-Za-z](?:[^/\\\\:][^/\\\\]*)?|\\.[^/\\\\.][^/\\\\]*|\\.\\.[^/\\\\]+)(?:/(?:[^/\\\\.A-Za-z][^/\\\\]*|[A-Za-z](?:[^/\\\\:][^/\\\\]*)?|\\.[^/\\\\.][^/\\\\]*|\\.\\.[^/\\\\]+))*)$"
+            },
+            "mode": {
+              "enum": [
+                "committed",
+                "injected",
+                "none"
+              ]
+            },
+            "pointer": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "release-unit-tag": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "template"
+          ],
+          "properties": {
+            "role": {
+              "enum": [
+                "primary",
+                "projection"
+              ]
+            },
+            "template": {
+              "type": "string",
+              "pattern": "\\{version\\}"
+            },
+            "require-phase": {
+              "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/phase"
+            },
+            "tag-after": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "workspace-tag": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "template"
+          ],
+          "properties": {
+            "template": {
+              "type": "string",
+              "pattern": "\\{version\\}"
+            },
+            "require-phase": {
+              "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/phase"
+            },
+            "tag-after": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "intentional-0.1.2-to-0.2.0": {
+      "title": "Intentional workspace configuration",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "release-units"
+      ],
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "format": "uri"
+        },
+        "contract": {
+          "const": "contract-1"
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "internal-dependency-bump": {
+              "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/bump",
+              "default": "patch"
+            },
+            "pre-1-0-bump-mapping": {
+              "enum": [
+                "component",
+                "compatibility"
+              ],
+              "default": "compatibility"
+            }
+          }
+        },
+        "fixed": {
+          "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/groups"
+        },
+        "linked": {
+          "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/groups"
+        },
+        "workspace-tags": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/workspace-tag"
+          }
+        },
+        "discovery": {
+          "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/discovery"
+        },
+        "release-units": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/release-unit"
+          }
+        }
+      },
+      "$defs": {
+        "bump": {
+          "enum": [
+            "major",
+            "minor",
+            "patch"
+          ]
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "phase": {
+          "enum": [
+            "before-publication",
+            "after-publication"
+          ]
+        },
+        "detector-id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "exact-path": {
+          "type": "string",
+          "minLength": 1,
+          "not": {
+            "const": "."
+          },
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*[*?\\[\\]{}])[^/]+(?:/[^/]+)*$"
+        },
+        "discovery": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "managed-paths": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "detector",
+                  "path",
+                  "release-unit"
+                ],
+                "properties": {
+                  "detector": {
+                    "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/detector-id"
+                  },
+                  "path": {
+                    "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/exact-path"
+                  },
+                  "release-unit": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "excluded-paths": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "detector",
+                  "path",
+                  "evidence-digest"
+                ],
+                "properties": {
+                  "detector": {
+                    "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/detector-id"
+                  },
+                  "path": {
+                    "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/exact-path"
+                  },
+                  "evidence-digest": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "release-unit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "tags"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "disposition": {
+              "enum": [
+                "managed",
+                "suspended"
+              ],
+              "default": "managed"
+            },
+            "projections": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/projection"
+              }
+            },
+            "depends-on": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "tags": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/release-unit-tag"
+              }
+            }
+          }
+        },
+        "projection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "adapter",
+            "file",
+            "mode"
+          ],
+          "properties": {
+            "adapter": {
+              "enum": [
+                "npm",
+                "cargo",
+                "pub",
+                "python",
+                "msbuild",
+                "go",
+                "json",
+                "toml",
+                "yaml"
+              ]
+            },
+            "file": {
+              "type": "string",
+              "minLength": 1
+            },
+            "mode": {
+              "enum": [
+                "committed",
+                "injected",
+                "none"
+              ]
+            },
+            "pointer": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "release-unit-tag": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "role",
+            "template"
+          ],
+          "properties": {
+            "role": {
+              "enum": [
+                "primary",
+                "projection"
+              ]
+            },
+            "template": {
+              "type": "string",
+              "pattern": "\\{version\\}"
+            },
+            "require-phase": {
+              "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/phase"
+            },
+            "tag-after": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "workspace-tag": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "template"
+          ],
+          "properties": {
+            "template": {
+              "type": "string",
+              "pattern": "\\{version\\}"
+            },
+            "require-phase": {
+              "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/phase"
+            },
+            "tag-after": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "intentional-0.1.0-to-0.1.1": {
+      "title": "Intentional workspace configuration",
+      "$comment": "intentional 0.1.0 and 0.1.1 shipped no schema. This definition follows the Config, Settings, PackageConfig and Projection types in crates/core/src/config.rs and the Adapter, Bump and ProjectionMode types in crates/core/src/model.rs at tag 0.1.0, which 0.1.1 did not change, and the checks in Config::validate.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packages"
+      ],
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "settings": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "global-tag": {
+              "type": "boolean",
+              "default": false
+            },
+            "internal-dependency-bump": {
+              "enum": [
+                "patch",
+                "minor",
+                "major"
+              ],
+              "default": "patch"
+            }
+          }
+        },
+        "packages": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/intentional-0.1.0-to-0.1.1/$defs/package"
+          }
+        }
+      },
+      "$defs": {
+        "package": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "projections"
+          ],
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "projections": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/intentional-0.1.0-to-0.1.1/$defs/projection"
+              }
+            },
+            "tag": {
+              "type": "string",
+              "default": "{id}@{version}"
+            },
+            "depends-on": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "projection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "adapter",
+            "file",
+            "mode"
+          ],
+          "properties": {
+            "adapter": {
+              "enum": [
+                "npm",
+                "cargo",
+                "pub",
+                "python",
+                "msbuild",
+                "go",
+                "json",
+                "toml",
+                "yaml"
+              ]
+            },
+            "file": {
+              "type": "string"
+            },
+            "mode": {
+              "enum": [
+                "committed",
+                "injected",
+                "none"
+              ]
+            },
+            "pointer": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "bump": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/bump"
+        },
+        {
+          "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/bump"
+        },
+        {
+          "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/bump"
+        }
+      ]
+    },
+    "groups": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/groups"
+        },
+        {
+          "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/groups"
+        },
+        {
+          "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/groups"
+        }
+      ]
+    },
+    "phase": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/phase"
+        },
+        {
+          "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/phase"
+        },
+        {
+          "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/phase"
+        }
+      ]
+    },
+    "detector-id": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/detector-id"
+        },
+        {
+          "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/detector-id"
+        },
+        {
+          "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/detector-id"
+        }
+      ]
+    },
+    "exact-path": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/exact-path"
+        },
+        {
+          "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/exact-path"
+        },
+        {
+          "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/exact-path"
+        }
+      ]
+    },
+    "discovery": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/discovery"
+        },
+        {
+          "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/discovery"
+        },
+        {
+          "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/discovery"
+        }
+      ]
+    },
+    "release-unit": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/release-unit"
+        },
+        {
+          "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/release-unit"
+        },
+        {
+          "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/release-unit"
+        }
+      ]
+    },
+    "projection": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/projection"
+        },
+        {
+          "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/projection"
+        },
+        {
+          "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/projection"
+        },
+        {
+          "$ref": "#/$defs/intentional-0.1.0-to-0.1.1/$defs/projection"
+        }
+      ]
     },
     "release-unit-tag": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "role",
-        "template"
-      ],
-      "properties": {
-        "role": {
-          "enum": [
-            "primary",
-            "projection"
-          ]
+      "anyOf": [
+        {
+          "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/release-unit-tag"
         },
-        "template": {
-          "type": "string",
-          "pattern": "\\{version\\}"
+        {
+          "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/release-unit-tag"
         },
-        "require-phase": {
-          "$ref": "#/$defs/phase"
-        },
-        "tag-after": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "type": "string"
-          }
+        {
+          "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/release-unit-tag"
         }
-      }
+      ]
     },
     "workspace-tag": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "template"
-      ],
-      "properties": {
-        "template": {
-          "type": "string",
-          "pattern": "\\{version\\}"
+      "anyOf": [
+        {
+          "$ref": "#/$defs/intentional-0.4.0-to-0.4.1/$defs/workspace-tag"
         },
-        "require-phase": {
-          "$ref": "#/$defs/phase"
+        {
+          "$ref": "#/$defs/intentional-0.2.1-to-0.3.0/$defs/workspace-tag"
         },
-        "tag-after": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "type": "string"
-          }
+        {
+          "$ref": "#/$defs/intentional-0.1.2-to-0.2.0/$defs/workspace-tag"
         }
-      }
+      ]
+    },
+    "package": {
+      "$ref": "#/$defs/intentional-0.1.0-to-0.1.1/$defs/package"
     }
   }
 }

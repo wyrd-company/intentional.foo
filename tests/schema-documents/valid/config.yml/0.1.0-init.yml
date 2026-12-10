@@ -1,0 +1,19 @@
+$schema: https://intentional.foo/schemas/config.yml
+settings:
+  global-tag: false
+  internal-dependency-bump: patch
+packages:
+  core:
+    path: crates/core
+    projections:
+    - adapter: cargo
+      file: Cargo.toml
+      mode: committed
+    tag: '{id}@{version}'
+  root:
+    path: .
+    projections:
+    - adapter: npm
+      file: package.json
+      mode: committed
+    tag: '{id}@{version}'

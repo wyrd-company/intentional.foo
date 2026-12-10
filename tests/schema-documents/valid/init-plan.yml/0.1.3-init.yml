@@ -1,0 +1,42 @@
+$schema: https://intentional.foo/schemas/init-plan.yml
+state: needs-input
+source-kind: workspace
+source-fingerprint: sha256:ed8ed73fa07251976a9fae7bcd048035e34c932e495690381c071cf25fd1e5d0
+inferred-config:
+  $schema: https://intentional.foo/schemas/config.yml
+  contract: contract-1
+  settings:
+    internal-dependency-bump: patch
+    pre-1-0-bump-mapping: compatibility
+  release-units: {}
+discovery-candidates:
+- id: candidate:e19d95a24a23a0d1a0df5335b1aeaab61e91412e7e665a68fe518a38b3d4c164
+  detector: npm-package
+  path: package.json
+  evidence:
+  - path: package.json
+    digest: sha256:8484e49338bfe226dbd81f6ca47c513c5a527ded1561ac132b852c45f300ada7
+  native-identity: sample-app
+  raw-version:
+    value: 1.2.3
+    evidence:
+    - path: package.json
+      digest: sha256:8484e49338bfe226dbd81f6ca47c513c5a527ded1561ac132b852c45f300ada7
+  projection:
+    adapter: npm
+    path: package.json
+    mode: committed
+  tag:
+    id: primary
+    role: primary
+    template: '{id}@{version}'
+diagnostics: []
+converted-intents: []
+parity:
+  status: equivalent
+  release-units: []
+planned-operations:
+- write .intentional/config.yml
+- create .intentional/intents
+- delete .intentional/init-plan.yml
+post-commit-action: ''
