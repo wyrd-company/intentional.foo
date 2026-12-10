@@ -73,7 +73,7 @@ Toha writes the workflows and records your answers in `.toha.json`, and the temp
 - For Homebrew, add a deploy key with write access to the tap, and save its private key in the repository as the Actions secret `HOMEBREW_TAP_DEPLOY_KEY`.
 - On the release pull request route, turn on Allow GitHub Actions to create and approve pull requests, under Actions, General, in the repository's settings.
 - With the up-to-date wait, require branches to be up to date before they merge in the default branch's rules, and make the check `Release contents` required.
-- With a release pull request or the Action's floating tag, let GitHub Actions create, force-push and delete branches matching `intentional-release/**/*` in your branch protection rules and rulesets.
+- On either route, let GitHub Actions create, force-push and delete branches matching `intentional-release/**/*` in your branch protection rules and rulesets. Each cut that tags a release pushes a record branch under `intentional-release/cut/` together with its tags, so a rule that blocks the record also refuses the tags. See [Branches](release-chain.md#branches).
 - For each release hook, change its workflow as [Run your workflows as release hooks](hooks.md#change-the-hooks-workflow) describes.
 
 ## What happens on release

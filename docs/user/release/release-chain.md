@@ -29,8 +29,9 @@ A release names only the publish targets and release hooks for the release units
 
 ## Branches
 
-The chain reserves branches under `intentional-release/`: `intentional-release/next`, `intentional-release/candidate` and the branches under `intentional-release/anchor/`. With a release pull request or the Action's floating tag, let GitHub Actions create, force-push and delete branches matching `intentional-release/**/*` in your branch protection rules and rulesets.
+The chain reserves branches under `intentional-release/`: the cut records under `intentional-release/cut/`, `intentional-release/next`, `intentional-release/candidate` and the branches under `intentional-release/anchor/`. On either route, the default branch or the release pull request, let GitHub Actions create, force-push and delete branches matching `intentional-release/**/*` in your branch protection rules and rulesets.
 
+- Each cut that tags a release pushes a record branch under `intentional-release/cut/` in one atomic push with its tags, so a rule that blocks the record branch also refuses the tags. The report job of `version.yml` deletes the record once Intentional Release accepts the release event. Leave a record that was not reported in place while its run can still be re-run.
 - The release pull request merges `intentional-release/next`.
 - Its candidate marker, `intentional-release/candidate`, keeps the workflow files GitHub needs to authorize the tag push after the pull request merges. With the `Release contents` check, the merge preview must have that same workflow tree and leave no intent pending. You can delete the marker once no release pull request is open and the latest release on the default branch is tagged.
 - If the release has an Action floating tag, an anchor branch keeps the tagged commit's workflow files available until the publisher moves the floating tag. You can delete an anchor once its release has ended and no major-tag publish run for it is queued or in progress.
