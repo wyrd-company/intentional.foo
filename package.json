@@ -1,7 +1,7 @@
 {
   "name": "intentional-foo",
   "type": "module",
-  "version": "0.0.1",
+  "version": "0.0.0",
   "private": true,
   "license": "UNLICENSED",
   "packageManager": "pnpm@11.15.0",
@@ -25,6 +25,7 @@
   },
   "devDependencies": {
     "@owenlamont/ryl": "^0.30.0",
+    "@wyrd-company/intentional": "0.6.1",
     "ajv": "8.20.0",
     "fast-xml-parser": "5.12.1",
     "lefthook": "^2.3.1",

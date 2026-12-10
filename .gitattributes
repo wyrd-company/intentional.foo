@@ -13,3 +13,4 @@ pnpm-lock.yaml linguist-generated=true
 *.ico binary
 *.mp4 binary
 *.webm binary
+.intentional/release-model.json text eol=lf
