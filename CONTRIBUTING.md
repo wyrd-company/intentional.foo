@@ -36,3 +36,9 @@ The GIF on the CLI overview page is recorded from [docs/user/cli/assets/demo.tap
 `task lint` and `task format` run the linters and the formatter on their own, and `task build` builds the site into `dist/`.
 
 Every page also has a Markdown copy beside it (`/docs/cli/install/` is `/docs/cli/install.md`), listed in `/llms.txt`, and the docs and release notes are searchable from the index that `task build` writes with Pagefind (`dist/pagefind/`, so search works in `task preview` and not in `task dev`). To publish a release, add its notes as `docs/user/releases/<component>/<version>.md` with `component` (`intentional` or `intentional-release`), `version`, `date` and `title` in its front matter, and the component's whole changelog as `docs/user/changelogs/<component>.md`. Start notes at `##`, so the page's headings stay in order. They appear at `/releases/` and in `/releases.xml`.
+
+## Published schemas
+
+`public/schemas/` holds the JSON schemas the `intentional` command line tool and Intentional Release write into users' files, each at the path of its URL: `public/schemas/0.2/config` is `https://intentional.foo/schemas/0.2/config`. Published schemas never change and are never deleted, because tools and users depend on the URL for good. To change one, add the new version at a new path. A pull request that modifies, renames or deletes an existing schema fails CI.
+
+Each schema is JSON, and its `$id` is its URL. Run `task check:schemas` to check that, which `task check` does too. To check a branch against its base, run `task check:schemas:immutable BASE=origin/main`.

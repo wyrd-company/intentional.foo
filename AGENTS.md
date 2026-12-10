@@ -39,3 +39,4 @@ The website for `intentional`, the release command line tool, and Intentional Re
 ## Thar be Dragons
 
 - The licence differs by folder. Text or files copied into `docs/user/` must be compatible with CC-BY-4.0, and anything copied elsewhere in the repository is covered by [LICENSE](LICENSE), so check where a source comes from first.
+- A published schema under `public/schemas/` never changes and is never deleted: its URL is written into users' files for good. A new version is a new path. CI fails a pull request that edits one.
