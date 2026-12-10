@@ -4,7 +4,9 @@
 
 ## How the addresses were found
 
-For each tag `0.1.0` to `0.6.2` in `wyrd-company/intentional-cli` (the tags match those of `wyrd-company/intentional`, which has no `0.6.2`), `git grep` listed every `intentional.foo/schemas` and `wyrd.foo` schema address in the source. Then each address was traced to the code that writes it, such as a `schema: ...to_owned()` field set when serializing, and to the file it lands in. An address that only appears in a schema file's `$id`, a `$ref`, a test or an unused constant was not written. The wyrd.foo search found no address written by the tool: `wyrd.foo/schemas/docs/v1.json` (from `0.3.0`) is the editor hint in the repository's own `docs/user/docs.yml`, and `wyrd.foo/toha/schemas/applied-record/1` (from `0.6.0`) is in the repository's own `.toha.json`.
+For each version tag `0.1.0` to `0.6.2` of the `intentional` CLI, `git grep` listed every `intentional.foo/schemas` and `wyrd.foo` schema address in the source. Then each address was traced to the code that writes it, such as a `schema: ...to_owned()` field set when serializing, and to the file it lands in. An address that only appears in a schema file's `$id`, a `$ref`, a test or an unused constant was not written. The wyrd.foo search found no address written by the tool: `wyrd.foo/schemas/docs/v1.json` (from `0.3.0`) is the editor hint in the repository's own `docs/user/docs.yml`, and `wyrd.foo/toha/schemas/applied-record/1` (from `0.6.0`) is in the repository's own `.toha.json`.
+
+The tags, checked on 2026-12-10: `wyrd-company/intentional-cli` and `wyrd-company/intentional` on GitHub both have `0.1.0` to `0.6.1`, and a stray tag `0` on the `0.6.1` commit. `0.6.0` is tagged but has no GitHub release and is not on crates.io. `0.6.2` is the `0.6.2` release commit of the CLI's former history, but neither repository on GitHub has the tag, it has no GitHub release, and crates.io stops at `0.6.1`. It is covered anyway, since a release from that commit would write its addresses: it writes no address `0.6.1` does not, and its only schema change is the stricter `0.2/config` definition in the table below.
 
 ## Addresses written, and served
 
