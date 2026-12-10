@@ -1,20 +1,19 @@
 # intentional.foo
 
-The website for `intentional`, the release CLI, and Intentional Release, the release service: the product pages (`/` and `/release/`), the docs (`/docs/`) and the early preview signup for Intentional Release. `DESIGN.md` describes its visual language, and `docs/` holds the product concept, jobs and personas the copy is written from.
+The Intentional website
+
+The website for `intentional`, the release command line tool, and Intentional Release, the release service: the product pages (`/` and `/release/`), the [documentation](https://intentional.foo/docs/) and the early preview signup for Intentional Release. `DESIGN.md` describes its visual language, and `docs/` holds the product concepts, jobs and personas the copy is written from.
 
 The early preview form posts to Static Forms, which emails each address and sends the reader to `/waitlist-confirmed/`.
 
 ## Develop
 
-```sh
-pnpm install
-pnpm dev
-pnpm build
-pnpm preview
-```
+The tasks are in `Taskfile.yml`: `task` lists them, `task install` sets up, `task dev` runs the site locally, `task build` builds it into `dist/` and `task check` runs every check before you push. [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
 
 ## Deploy
 
-Deployment runs from `.github/workflows/cd.yml` on pushes to `main`. See the template documentation or workflow for target-specific setup. Set the `DEPLOY_TARGET` repository variable to `cf_pages` or `gh_pages`.
+Deployment runs from `.github/workflows/cd.yml` on pushes to `main`, to the target the `DEPLOY_TARGET` repository variable names. It is `cf_pages` for Cloudflare Pages, which needs the `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_PROJECT_ID` and `CLOUDFLARE_PAGES_API_TOKEN` repository secrets. The other target the workflow supports is `gh_pages`.
 
-Cloudflare Pages requires the `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_PROJECT_ID`, and `CLOUDFLARE_PAGES_API_TOKEN` repository secrets.
+## Credits
+
+Built with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com), set in [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/).
