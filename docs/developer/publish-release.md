@@ -51,7 +51,10 @@ The workflow refuses the artifact, and opens nothing, when:
 - a schema is not a JSON object whose `$id` is its URL, `https://intentional.foo/schemas/<path>`, which is the check the site's CI runs ([`scripts/check_schemas.py`](../../scripts/check_schemas.py)), so a dry run fails where the pull request would;
 - a schema already published under the same path has different content: a published schema never changes, so publish the change under a new schema version;
 - a file is not UTF-8, has CR line endings, or is larger than 1 MiB, or the artifact holds more than 200 files;
-- `release-notes.md` is missing, empty, or starts with front matter.
+- `release-notes.md` is missing, empty, or starts with front matter, or `CHANGELOG.md` starts with front matter;
+- `release-notes.md` or `CHANGELOG.md` holds raw HTML outside code spans and fenced code blocks, such as `<div>`, `<img>` or `<!-- -->`. The site would render it as HTML, and these files come from another repository. Write it as Markdown, put it in code, or escape the `<` as `\<`. Where the check cannot tell a code span from HTML the way a Markdown parser would, it reads the text as HTML: an indented code block, a code span in a table that holds a `|`, or a paragraph with an unpaired backtick. Use a fenced code block there.
+
+`task check:releases`, part of `task check` and so of CI, runs the same HTML check over every file in `docs/user/releases/` and `docs/user/changelogs/`, so a hand edit or a merge cannot bring in what the workflow refuses.
 
 ## Calling it
 

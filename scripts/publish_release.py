@@ -17,6 +17,10 @@ Subcommands:
 
   payload  Build the GraphQL createCommitOnBranch request that commits the
            changed files, so the commit is made, and signed, by GitHub.
+
+  check    Check the release notes and changelogs already in a checkout hold
+           what place would have allowed, so a hand edit or a merge cannot
+           bring in what the workflow refuses. `task check` runs it.
 """
 
 from __future__ import annotations
@@ -147,6 +151,111 @@ def scan_artifact(artifact: Path) -> dict[str, Path]:
     return files
 
 
+FENCE_OPEN = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+# The start of raw HTML in CommonMark: an open or closing tag, a comment, a
+# declaration, CDATA or a processing instruction. An autolink such as
+# <https://example.com> or <a@example.com> is not matched.
+HTML_START = re.compile(r"<(?:[A-Za-z][A-Za-z0-9-]*(?=[\s/>]|$)|/[A-Za-z]|[!?])")
+
+
+def fenced_lines(lines: list[str]) -> list[bool]:
+    """Mark each line that belongs to a fenced code block, its fences included.
+
+    Only a fence indented by at most three spaces counts, as in CommonMark; a
+    deeper one may be an indented code block, so it is read as text, which can
+    only make a check stricter. An unclosed fence runs to the end, as in CommonMark.
+    """
+    marks = []
+    fence = None
+    for line in lines:
+        if fence is None:
+            opener = FENCE_OPEN.match(line)
+            if opener and not (opener.group(1)[0] == "`" and "`" in opener.group(2)):
+                fence = opener.group(1)
+                marks.append(True)
+                continue
+            marks.append(False)
+        else:
+            closer = re.match(r"^ {0,3}(" + re.escape(fence[0]) + r"+)[ \t]*$", line)
+            if closer and len(closer.group(1)) >= len(fence):
+                fence = None
+            marks.append(True)
+    return marks
+
+
+def code_spans(line: str) -> tuple[list[tuple[int, int]], bool]:
+    """Return the code spans in a line, as (start, end), and whether every backtick run in it is paired."""
+    spans = []
+    paired = True
+    i = 0
+    while i < len(line):
+        if line[i] == "\\":
+            i += 2
+            continue
+        if line[i] != "`":
+            i += 1
+            continue
+        n = len(line[i:]) - len(line[i:].lstrip("`"))
+        start, i = i, i + n
+        closer = re.compile(r"(?<!`)`{%d}(?!`)" % n).search(line, i)
+        if closer:
+            spans.append((start, closer.end()))
+            i = closer.end()
+        else:
+            paired = False
+    return spans, paired
+
+
+def raw_html(text: str) -> list[str]:
+    """Return one message for each line of Markdown that holds raw HTML.
+
+    The site renders raw HTML in Markdown as HTML, so release notes and
+    changelogs, which come from another repository, must hold none. Text in
+    fenced code blocks and in code spans is code, not HTML. A code span is only
+    trusted when every backtick in its paragraph pairs up on its own line and it
+    holds no table pipe, so the check never reads code where a Markdown parser
+    would read HTML; where it cannot be sure, it reads the line as text.
+    """
+    lines = text.split("\n")
+    fenced = fenced_lines(lines)
+    problems = []
+    group: list[int] = []
+
+    def scan(group: list[int]) -> None:
+        found = [(index, *code_spans(lines[index])) for index in group]
+        trust = all(paired for _, _, paired in found)
+        for index, spans, _ in found:
+            line = lines[index]
+            if trust:
+                for start, end in reversed(spans):
+                    if "|" not in line[start:end]:
+                        line = line[:start] + " " * (end - start) + line[end:]
+            for match in HTML_START.finditer(line):
+                backslashes = len(line[: match.start()]) - len(line[: match.start()].rstrip("\\"))
+                if backslashes % 2 == 0:
+                    problems.append(f"line {index + 1} has raw HTML, starting {lines[index][match.start():match.start() + 12]!r}")
+                    break
+
+    for index, line in enumerate(lines):
+        if fenced[index] or not line.strip():
+            scan(group)
+            group = []
+        else:
+            group.append(index)
+    scan(group)
+    return problems
+
+
+def refuse_raw_html(text: str, label: str) -> None:
+    problems = raw_html(text)
+    if problems:
+        raise PublishError(
+            f"{label} holds raw HTML, which the site would render: "
+            + "; ".join(problems)
+            + ". Write it as Markdown, put it in a code span or fenced code block, or escape the < as \\<"
+        )
+
+
 def shift_headings(notes: str) -> str:
     """Shift the notes' Markdown headings so the highest is level 2, under the page's own title.
 
@@ -249,6 +358,7 @@ def place(component: str, version: str, artifact: Path, repo: Path, date: str) -
         raise PublishError(f"{NOTES} starts with front matter; give only the notes, and the page's front matter is added")
     if not notes.strip():
         raise PublishError(f"{NOTES} is empty")
+    refuse_raw_html(notes, NOTES)
 
     planned: list[tuple[str, bytes]] = []
     conflicts: list[str] = []
@@ -277,6 +387,9 @@ def place(component: str, version: str, artifact: Path, repo: Path, date: str) -
 
     if CHANGELOG in files:
         changelog = read_text(files[CHANGELOG], CHANGELOG)
+        if changelog.startswith("---\n"):
+            raise PublishError(f"{CHANGELOG} starts with front matter; give only the changelog")
+        refuse_raw_html(changelog, CHANGELOG)
         planned.append((f"docs/user/changelogs/{component}.md", changelog.encode("utf-8")))
 
     notes_dest = f"docs/user/releases/{component}/{version}.md"
@@ -295,6 +408,30 @@ def place(component: str, version: str, artifact: Path, repo: Path, date: str) -
         "title": f"docs: publish {COMPONENTS[component]} {version}",
         "changes": changes,
     }
+
+
+RELEASES_DIR = "docs/user/releases"
+CHANGELOGS_DIR = "docs/user/changelogs"
+
+
+def split_front_matter(text: str) -> tuple[str, str]:
+    """Return a page's front matter and its body; the front matter is empty when there is none."""
+    match = re.match(r"^---\n(.*?\n)?---\n", text, re.DOTALL)
+    if not match:
+        return "", text
+    # Keep the body's line numbers: blank out the front matter rather than drop it.
+    return match.group(1) or "", "\n" * match.group(0).count("\n") + text[match.end():]
+
+
+def check_repo(repo: Path) -> list[str]:
+    """Return one message for each release page or changelog in the checkout that place would refuse."""
+    problems = []
+    pages = sorted((repo / RELEASES_DIR).glob("*/*.md")) + sorted((repo / CHANGELOGS_DIR).glob("*.md"))
+    for path in pages:
+        rel = path.relative_to(repo).as_posix()
+        _, body = split_front_matter(path.read_text("utf-8"))
+        problems += [f"{rel}: {problem}" for problem in raw_html(body)]
+    return problems
 
 
 def pr_body(summary: dict, run_url: str | None) -> str:
@@ -371,6 +508,9 @@ def main(argv: list[str] | None = None) -> int:
     payload_cmd.add_argument("--run-url", default="")
     payload_cmd.add_argument("--output", required=True, type=Path)
 
+    check_cmd = commands.add_parser("check", help="check the release notes and changelogs in a checkout")
+    check_cmd.add_argument("--repo", type=Path, default=Path(__file__).resolve().parent.parent, help="the intentional.foo checkout; default: this one")
+
     args = parser.parse_args(argv)
     try:
         if args.command == "place":
@@ -382,6 +522,13 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{change['status']}: {change['path']}")
             if not summary["changes"]:
                 print("nothing to change: the release is already published")
+        elif args.command == "check":
+            problems = check_repo(args.repo)
+            for problem in problems:
+                print(f"error: {problem}", file=sys.stderr)
+            if problems:
+                print("error: release notes and changelogs hold no raw HTML; see docs/developer/publish-release.md", file=sys.stderr)
+                return 1
         else:
             summary = json.loads(args.summary.read_text("utf-8"))
             payload = commit_payload(summary, args.repo, args.repository, args.head_oid, args.run_url or None)
