@@ -33,6 +33,8 @@ tasks:
       # The build in `check` is the site's smoke test. These test the scripts.
       - node --test scripts/*.test.mjs
       - python3 -m unittest discover -s tests
+      # The schema merge script, and documents released versions wrote checked against the schemas served at their addresses.
+      - node --test tests/*.test.mjs
 
   lint:
     desc: Check the Markdown and YAML and their formatting, changing nothing
