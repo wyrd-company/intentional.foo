@@ -302,6 +302,72 @@ class CommandLineTest(Workspace):
         self.assertIn("error: component 'nope'", err)
 
 
+class RawHtmlTest(Workspace):
+    def test_finds_raw_html(self) -> None:
+        for text in [
+            "<div>x</div>",
+            "Some <b>bold</b> text.",
+            "</p>",
+            "<!-- hidden -->",
+            "<img src=x onerror=alert(1)>",
+            "<a\nhref='x'>link</a>",
+            "- item <span>",
+            "| a | <b>c</b> |",
+        ]:
+            with self.subTest(text=text):
+                self.assertTrue(pr.raw_html(text))
+
+    def test_allows_markdown_code_and_autolinks(self) -> None:
+        for text in [
+            "## Features\n\n- Add `verify`. See [docs](https://intentional.foo/docs/).",
+            "Use `<config>` as the path, and ``a`<b>`` too.",
+            "```html\n<div>code</div>\n```",
+            "~~~\n<script>\n~~~",
+            "See <https://intentional.foo> or <team@example.com>.",
+            "Escaped \\<b> is text, and 1 < 2, a<3.",
+            "| Option | Value |\n|---|---|\n| `<path>` | a path |",
+        ]:
+            with self.subTest(text=text):
+                self.assertEqual(pr.raw_html(text), [])
+
+    def test_does_not_trust_a_code_span_a_parser_could_read_differently(self) -> None:
+        for text in [
+            # The parser ends the paragraph at the list item, so the first backtick pairs with nothing.
+            "x `\n- a ` <b>",
+            # A table splits cells on pipes before it reads code spans.
+            "| `a | <b> | c` |",
+            # An indented fence is an indented code block, so what follows is HTML.
+            "    ```\n<script>\n```",
+        ]:
+            with self.subTest(text=text):
+                self.assertTrue(pr.raw_html(text))
+
+    def test_place_refuses_html_in_the_notes_and_writes_nothing(self) -> None:
+        artifact = self.artifact("intentional-0.2.0")
+        (artifact / "release-notes.md").write_text("## Features\n\n<script>alert(1)</script>\n")
+        self.assertRefused(artifact, "release-notes.md holds raw HTML")
+        self.assertFalse((self.repo / "docs/user/releases").exists())
+
+    def test_place_refuses_html_in_the_changelog(self) -> None:
+        artifact = self.artifact("intentional-0.2.0")
+        (artifact / "CHANGELOG.md").write_text("# Changelog\n\n<iframe src=x>\n")
+        self.assertRefused(artifact, "CHANGELOG.md holds raw HTML")
+
+    def test_place_refuses_front_matter_in_the_changelog(self) -> None:
+        artifact = self.artifact("intentional-0.2.0")
+        (artifact / "CHANGELOG.md").write_text("---\ntitle: x\n---\n\n# Changelog\n")
+        self.assertRefused(artifact, "CHANGELOG.md starts with front matter")
+
+    def test_check_finds_html_merged_into_a_release_page(self) -> None:
+        self.place(self.artifact("intentional-0.2.0"))
+        self.assertEqual(pr.check_repo(self.repo), [])
+        page = self.repo / "docs/user/releases/intentional/0.2.0.md"
+        page.write_text(page.read_text() + "\n<div>added by hand</div>\n")
+        problems = pr.check_repo(self.repo)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("docs/user/releases/intentional/0.2.0.md: line 12 has raw HTML", problems[0])
+
+
 class HeadingTest(unittest.TestCase):
     def test_notes_starting_at_h3_start_at_h2(self) -> None:
         notes = "### Features\n\n- one\n\n#### Detail\n"
