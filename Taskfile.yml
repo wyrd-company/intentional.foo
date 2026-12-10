@@ -74,7 +74,7 @@ tasks:
       - pnpm audit --prod
 
   check:schemas:
-    desc: Check each published schema is JSON whose $id is its URL
+    desc: Check each published schema is a regular JSON file whose $id is its URL, and no redirect or header rule touches it
     cmds:
       - python3 scripts/check_schemas.py content
 
@@ -97,3 +97,5 @@ tasks:
       - node scripts/check-links.mjs
       # Every page's head, its Markdown copy, llms.txt and the release feed.
       - node scripts/check-built.mjs
+      # Every schema is built at its own path with the same bytes, and nothing in dist/ reroutes it.
+      - python3 scripts/check_schemas.py built dist
