@@ -241,5 +241,5 @@ Under `prefers-reduced-motion: reduce`, spatial motion and looping stop: nodes a
 - `src/styles/base.css`: the colour roles and the page transition, shared by both layouts.
 - `src/components/site/`: the product pages' frame (`Layout.astro`, with the shared styles), the hero, the file picker and its manifests (`data.ts`), and the early preview form.
 - `src/components/docs/`: the docs frame, sidebar, section list and their early preview form.
-- `src/docs/`: the docs pages' Markdown and the docs navigation.
+- `docs/user/`: the docs pages' Markdown (CC-BY-4.0). The docs navigation is `src/components/docs/nav.ts`.
 - Class names: the product pages scope their styles under `.site` and prefix classes `s-`; the docs scope under `.docs` and prefix `d-`. Data attributes follow the same prefixes (`data-s-…`, `data-d-…`).

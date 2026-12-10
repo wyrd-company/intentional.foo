@@ -12,7 +12,7 @@ The website for `intentional`, the release command line tool, and Intentional Re
 - A visitor can say what `intentional` and Intentional Release each do, and which one they need, after reading the product pages.
 - A reader can install `intentional`, declare a change, release it and verify the release from the documentation alone.
 - All user documentation for the Intentional products lives in this repository: the `intentional` command line tool, Intentional Release, and possibly a third product repository. It is not published from the product repositories, so that it reads as one cohesive set.
-- The documentation in `src/docs/` is CC-BY-4.0. Everything else in the repository is all rights reserved, and nothing under another licence is added to it without a file in `LICENSES/`.
+- The documentation in `docs/user/` is CC-BY-4.0. Everything else in the repository is all rights reserved, and nothing under another licence is added to it without a file in `LICENSES/`.
 - `https://intentional.foo/schemas/` serves the schema files whose URLs the `intentional` CLI hard-codes. The site does not serve them yet. Once they are added, they stay at those URLs.
 
 ## Glossary
@@ -25,17 +25,17 @@ The website for `intentional`, the release command line tool, and Intentional Re
 ```tree
 .
 ├── docs/         # What the copy is written from: concepts, jobs and personas, as YAML
+├── docs/user/    # The user documentation, as Markdown processed by Astro. CC-BY-4.0
 ├── DESIGN.md     # The visual language. Read it before changing how anything looks
 ├── src/pages/    # The pages
-├── src/docs/     # The user documentation, as Markdown, with its navigation in nav.ts. CC-BY-4.0
 ├── LICENSES/     # Third-party licences for the fonts
 └── .agents/skills/design-prototyping/  # Redesigning the site by building alternatives
 ```
 
 - Checks: `task check`. [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
 - Write copy from the jobs and personas in `docs/`, and write how it looks from `DESIGN.md`. A change to either starts there, not in the pages.
-- The `intentional` repository still holds user documentation for the CLI in `docs/user/`. It moves here, and is not published from there.
+- The CLI's user documentation is still in the `intentional-cli` repository's `docs/user/`. It moves here, and is not published from there.
 
 ## Thar be Dragons
 
-- The licence differs by folder. Text or files copied into `src/docs/` must be compatible with CC-BY-4.0, and anything copied elsewhere in the repository is covered by [LICENSE](LICENSE), so check where a source comes from first.
+- The licence differs by folder. Text or files copied into `docs/user/` must be compatible with CC-BY-4.0, and anything copied elsewhere in the repository is covered by [LICENSE](LICENSE), so check where a source comes from first.

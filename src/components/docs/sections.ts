@@ -1,8 +1,8 @@
 // The docs split into three sections, each a tab across the top with its own
-// sidebar of groups. Every page comes from src/docs/nav.ts; only the
+// sidebar of groups. Every page comes from src/components/docs/nav.ts; only the
 // grouping is ours. A page is built when its slug is in builtDocs; the rest
 // show muted, without a link.
-import { docsNav, releaseNav, builtDocs } from '../../docs/nav';
+import { docsNav, releaseNav, builtDocs } from './nav';
 
 export interface Page { title: string; slug: string; built: boolean; href?: string }
 export interface Group { title: string; pages: Page[] }
