@@ -56,6 +56,11 @@ tasks:
       - pnpm exec rumdl fmt .
       - pnpm exec ryl format .
 
+  audit:
+    desc: Check the production dependencies for known vulnerabilities (needs the network)
+    cmds:
+      - pnpm audit --prod
+
   check:
     desc: Run everything CI runs, before pushing
     cmds:
