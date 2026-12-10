@@ -58,6 +58,14 @@ class ContentTest(unittest.TestCase):
         self.repo.write("0.2/config", "{not json")
         self.assertIn("not valid JSON", self.check()[0])
 
+    def test_nan_and_infinity_fail(self):
+        for constant in ("NaN", "Infinity", "-Infinity"):
+            with self.subTest(constant=constant):
+                self.repo.write("0.2/config", schema("0.2/config")[:-2] + f', "default": {constant}}}\n')
+                problems = self.check()
+                self.assertEqual(len(problems), 1)
+                self.assertIn(f"{constant} is not JSON", problems[0])
+
     def test_non_object_fails(self):
         self.repo.write("0.2/config", "[]\n")
         self.assertIn("JSON object", self.check()[0])
