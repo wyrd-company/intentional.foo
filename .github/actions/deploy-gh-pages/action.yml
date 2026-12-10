@@ -26,6 +26,10 @@ runs:
       shell: bash
       run: pnpm build
 
+    - name: Check the built site serves every schema unchanged
+      shell: bash
+      run: python3 scripts/check_schemas.py content && python3 scripts/check_schemas.py built dist
+
     - name: Configure Pages
       uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b  # v5.0.0
 

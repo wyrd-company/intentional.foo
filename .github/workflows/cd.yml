@@ -48,8 +48,30 @@ jobs:
           ;;
           esac
 
+  # CI checks immutability on pull requests, but a push to main deploys whatever it holds, so the deploy checks again against the commit before the push.
+  schemas-immutable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          persist-credentials: false
+          # The commit before the push may be any number of commits back.
+          fetch-depth: 0
+      - name: Check no published schema changed
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          # A new branch has no previous commit (all zeros), and workflow_dispatch has none at all: compare with the parent.
+          if [[ -z "${BEFORE:-}" || "${BEFORE}" =~ ^0+$ ]]; then
+            BEFORE="$(git rev-parse HEAD^)"
+          fi
+          echo "Comparing public/schemas/ with ${BEFORE}"
+          python3 scripts/check_schemas.py immutable "${BEFORE}"
+
   deploy-cf-pages:
-    needs: resolve
+    needs: [resolve, schemas-immutable]
     if: needs.resolve.outputs.target == 'cf_pages'
     runs-on: ubuntu-latest
     environment:
@@ -68,7 +90,7 @@ jobs:
           preview: ${{ inputs.preview && 'true' || 'false' }}
 
   deploy-gh-pages:
-    needs: resolve
+    needs: [resolve, schemas-immutable]
     if: needs.resolve.outputs.target == 'gh_pages'
     runs-on: ubuntu-latest
     permissions:

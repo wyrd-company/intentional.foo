@@ -37,4 +37,6 @@ jobs:
         run: task check
       - name: Check no published schema changed
         if: github.event_name == 'pull_request'
-        run: task check:schemas:immutable BASE=origin/${{ github.base_ref }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: task check:schemas:immutable BASE="origin/${BASE_REF}"
