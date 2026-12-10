@@ -147,18 +147,6 @@ def scan_artifact(artifact: Path) -> dict[str, Path]:
     return files
 
 
-def front_matter_date(text: str) -> str | None:
-    """Return the date from a release page's front matter, if it has one."""
-    match = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
-    if not match:
-        return None
-    for line in match.group(1).splitlines():
-        found = re.match(r"^date:\s*\"?(\d{4}-\d{2}-\d{2})\"?\s*$", line)
-        if found:
-            return found.group(1)
-    return None
-
-
 def shift_headings(notes: str) -> str:
     """Shift the notes' Markdown headings so the highest is level 2, under the page's own title.
 
@@ -250,11 +238,10 @@ def check_schema_content(planned: list[tuple[str, bytes]]) -> None:
         raise PublishError("artifact schemas fail the site's schema check: " + "; ".join(problems))
 
 
-def place(component: str, version: str, artifact: Path, repo: Path, date: str | None, today: dt.date) -> dict:
+def place(component: str, version: str, artifact: Path, repo: Path, date: str) -> dict:
     validate_component(component)
     validate_version(version)
-    if date:
-        validate_date(date)
+    validate_date(date)
     files = scan_artifact(artifact)
 
     notes = read_text(files[NOTES], NOTES)
@@ -293,11 +280,6 @@ def place(component: str, version: str, artifact: Path, repo: Path, date: str | 
         planned.append((f"docs/user/changelogs/{component}.md", changelog.encode("utf-8")))
 
     notes_dest = f"docs/user/releases/{component}/{version}.md"
-    if not date:
-        # Keep the date of a page already published, so a rerun changes nothing.
-        existing = repo_path(repo, notes_dest)
-        date = front_matter_date(existing.read_text("utf-8")) if existing.is_file() else None
-        date = validate_date(date) if date else today.isoformat()
     planned.append((notes_dest, release_page(component, version, date, notes).encode("utf-8")))
 
     changes: list[dict[str, str]] = []
@@ -376,7 +358,7 @@ def main(argv: list[str] | None = None) -> int:
     place_cmd.add_argument("--version", required=True)
     place_cmd.add_argument("--artifact", required=True, type=Path, help="the extracted artifact directory")
     place_cmd.add_argument("--repo", required=True, type=Path, help="the intentional.foo checkout")
-    place_cmd.add_argument("--date", default="", help="release date, YYYY-MM-DD; default: kept from an existing page, else today (UTC)")
+    place_cmd.add_argument("--date", required=True, help="the release date, YYYY-MM-DD")
     place_cmd.add_argument("--summary", required=True, type=Path, help="where to write the JSON summary")
     place_cmd.add_argument("--body", type=Path, help="where to write the pull request body")
     place_cmd.add_argument("--run-url", default="", help="the workflow run that published it, for the pull request body")
@@ -392,8 +374,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "place":
-            today = dt.datetime.now(dt.timezone.utc).date()
-            summary = place(args.component, args.version, args.artifact, args.repo, args.date or None, today)
+            summary = place(args.component, args.version, args.artifact, args.repo, args.date)
             args.summary.write_text(json.dumps(summary, indent=2) + "\n", "utf-8")
             if args.body:
                 args.body.write_text(pr_body(summary, args.run_url or None), "utf-8")

@@ -21,10 +21,9 @@ on:
         required: true
         type: string
       date:
-        description: "The release date, YYYY-MM-DD. Default: kept from a page already published for this version, else today (UTC)"
-        required: false
+        description: "The release date, YYYY-MM-DD, such as the date of the release's tag. Pass the same date on every retry"
+        required: true
         type: string
-        default: ""
       dry-run:
         description: "Validate and place the files, and show the diff, but open no pull request. Needs no secrets"
         required: false
