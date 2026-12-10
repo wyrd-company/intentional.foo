@@ -33,6 +33,9 @@ importers:
       '@owenlamont/ryl':
         specifier: ^0.30.0
         version: 0.30.0
+      '@wyrd-company/intentional':
+        specifier: 0.6.1
+        version: 0.6.1
       ajv:
         specifier: 8.20.0
         version: 8.20.0
@@ -1249,6 +1252,11 @@ packages:
 
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
+
+  '@wyrd-company/intentional@0.6.1':
+    resolution: {integrity: sha512-rnisM+3/QnCykbktCspULMWTQcaT2RCm32J0PSc/uu2SYv5Mw+Ct8dpYniiHMpSxrD8YrSDwoHzMMRnA8+6Wqw==}
+    engines: {node: '>=18'}
+    hasBin: true
 
   abort-controller@3.0.0:
     resolution: {integrity: sha512-h8lQ8tacZYnR3vNQTgibj+tODHI5/+l06Au2Pcriv/Gmet0eaj4TwWH41sO9wnHDiQsEj19q0drzdWdeAHtweg==}
@@ -3201,6 +3209,8 @@ snapshots:
       '@types/yargs-parser': 21.0.3
 
   '@ungap/structured-clone@1.4.0': {}
+
+  '@wyrd-company/intentional@0.6.1': {}
 
   abort-controller@3.0.0:
     dependencies:
