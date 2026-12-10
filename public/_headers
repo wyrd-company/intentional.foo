@@ -9,3 +9,10 @@
 
 /llms.txt
   Content-Type: text/plain; charset=utf-8
+
+# The published schemas have no file extension, and the .yml URLs hold JSON,
+# so Pages cannot pick their type: set it. Any site may fetch them, since
+# editors and validators in a browser read them by URL.
+/schemas/*
+  Content-Type: application/schema+json
+  Access-Control-Allow-Origin: *
