@@ -1,8 +1,8 @@
 // Checks the built site in dist/ beyond its links (scripts/check-links.mjs):
 //  - the head of every indexable page: title, description, an absolute canonical URL for its own address, social tags;
-//  - the 404 and signup confirmation are noindex, have no canonical, and stay out of the sitemap, and every other page is in it;
+//  - a redirect is noindex and goes to a built page; the 404 and signup confirmation are noindex, have no canonical, and stay out of the sitemap, and every other page is in it;
 //  - every docs, product and release page links its Markdown copy, which is built and starts with a title; a product copy
-//    says what its page says;
+//    says what its page says: its description, and every command and level name the page shows;
 //  - llms.txt starts with a title and lists every Markdown copy of the docs and the releases, each of which resolves;
 //  - the release feed parses as XML and its item links are built pages;
 //  - public/_headers serves the Markdown copies as text/markdown.
@@ -18,6 +18,9 @@ const fail = (msg) => problems.push(msg);
 const read = (p) => readFileSync(path.join(dist, p), 'utf8');
 const attr = (tag, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
 const decode = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const text = (html) => decode(html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim());
+// What a product page shows that its Markdown copy must carry too: every command (without its decorative "$ "), the unit ids, the destinations and the accountability levels.
+const shown = (html, cls) => [...html.matchAll(new RegExp(`<(\\w+)[^>]*class="[^"]*\\b${cls}\\b[^"]*"[^>]*>([\\s\\S]*?)</\\1>`, 'g'))].map((m) => text(m[2]).replace(/^\$ /, ''));
 
 const pages = [];
 const walk = (dir) => readdirSync(dir).forEach((name) => {
@@ -34,6 +37,13 @@ const sitemap = [...read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(
 for (const file of htmlFiles) {
   const page = url(file);
   const html = readFileSync(file, 'utf8');
+  // A page that moved is a redirect: noindex, and it points at a page that is built.
+  if (/<meta http-equiv="refresh"/.test(html)) {
+    const to = /content="0;url=([^"]+)"/.exec(html)?.[1];
+    if (!/<meta name="robots" content="noindex"/.test(html)) fail(`${page}: a redirect that is not noindex`);
+    if (!to || !htmlFiles.some((f) => url(f) === to)) fail(`${page}: redirects to ${to}, which is not built`);
+    continue;
+  }
   const head = /<head[^>]*>([\s\S]*?)<\/head>/.exec(html)?.[1] ?? '';
   const metas = [...head.matchAll(/<(meta|link)\b[^>]*>/g)].map((m) => m[0]);
   const meta = (key, val) => metas.find((t) => t.startsWith('<meta') && (attr(t, 'name') === val || attr(t, 'property') === val) && key);
@@ -59,6 +69,21 @@ for (const file of htmlFiles) {
   if (/^\/(release\/)?$/.test(page)) {
     const said = decode(attr(meta(1, 'description'), 'content'));
     if (!read(copy).includes(said)) fail(`${copy}: does not carry the page's description`);
+    const md = read(copy);
+    const all = (re, src = html) => [...src.matchAll(re)].map((m) => text(m[1]).replace(/^\$ /, ''));
+    const within = (start, end) => html.split(start)[1]?.split(end)[0] ?? '';
+    const wanted = [
+      ...all(/<code class="s-run-cmd">([\s\S]*?)<\/code>/g),
+      ...all(/<code>([\s\S]*?)<\/code>/g, within('class="s-around"', '</ul>')),
+      ...all(/<code>([\s\S]*?)<\/code>/g, within('class="s-inst-list"', '</ul>')),
+      ...all(/<code class="s-adopt-cmd">([\s\S]*?)<\/code>/g),
+      ...all(/aria-label="Release unit configuration in [^"]*: ([^"]+)"/g),
+      ...all(/class="s-lv-name"><span[^>]*><\/span>([^<]+)<\/span>/g),
+      ...all(/class="s-r s-r-dest"[\s\S]*?<h3>([^<]*)<\/h3>/g),
+    ];
+    for (const w of wanted) if (!md.includes(w)) fail(`${copy}: does not carry "${w}", which ${page} shows`);
+    // A page restyled so the patterns above match nothing must not pass by finding nothing to look for.
+    if (wanted.length < (page === '/' ? 16 : 10)) fail(`${copy}: the check found only ${wanted.length} things to look for on ${page}`);
   }
 }
 for (const loc of sitemap) if (!htmlFiles.some((f) => site + url(f) === loc)) fail(`sitemap lists ${loc}, which is not built`);
