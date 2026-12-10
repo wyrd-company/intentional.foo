@@ -1,0 +1,7 @@
+// The Markdown copy of the intentional product page.
+import type { APIRoute } from 'astro';
+import { productMarkdown } from '../lib/product-markdown';
+import { componentById, MARKDOWN_TYPE } from '../lib/site';
+
+export const GET: APIRoute = async () =>
+  new Response(await productMarkdown(componentById('intentional')!), { headers: { 'Content-Type': MARKDOWN_TYPE } });

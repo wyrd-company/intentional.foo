@@ -2,8 +2,9 @@
 // The head both layouts share: title, description, the canonical address, the
 // social card and the icons. Pages that should not be found in search
 // (the 404 and the signup confirmation) pass noindex and name no canonical.
-interface Props { title: string; description?: string; noindex?: boolean }
-const { title, description, noindex } = Astro.props;
+// `markdown` is the path of the page's Markdown copy, which crawlers and agents can read instead.
+interface Props { title: string; description?: string; noindex?: boolean; markdown?: string }
+const { title, description, noindex, markdown } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL('/brand/social-image.png', Astro.site).href;
 import { Font } from 'astro:assets';
@@ -13,6 +14,8 @@ import { Font } from 'astro:assets';
 <title>{title}</title>
 {description && <meta name="description" content={description} />}
 {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+{markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
+<link rel="alternate" type="application/rss+xml" title="intentional releases" href="/releases.xml" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="intentional" />
 <meta property="og:title" content={title} />

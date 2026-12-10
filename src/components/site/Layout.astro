@@ -6,13 +6,17 @@
 import '../../styles/tailwind.css';
 import '../../styles/base.css';
 import Head from '../Head.astro';
+import ReportLinks from '../ReportLinks.astro';
+import { components, markdownHref } from '../../lib/site';
 interface Props { title: string; product: 'cli' | 'release'; description?: string; noindex?: boolean }
 const { title, product, description, noindex } = Astro.props;
+// Each product page has a Markdown copy; the 404 and other noindex pages have none.
+const markdown = noindex ? undefined : markdownHref(components.find((c) => c.section === product)!.path, false);
 ---
 <!doctype html>
 <html lang="en">
   <head>
-    <Head title={title} description={description} noindex={noindex} />
+    <Head title={title} description={description} noindex={noindex} markdown={markdown} />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body class="site">
@@ -30,7 +34,9 @@ const { title, product, description, noindex } = Astro.props;
       <span>Made by <a href="https://wyrd.company">Wyrd Company</a></span>
       <span class="s-foot-links">
         <a href={product === 'cli' ? '/docs/cli/get-started/' : '/docs/release/adopt/'}>Docs</a>
+        <a href="/releases/">Releases</a>
         <a href="https://github.com/wyrd-company/intentional">Source</a>
+        <ReportLinks title={title} section={noindex ? undefined : product} />
       </span>
     </footer>
     </div>
@@ -87,7 +93,7 @@ const { title, product, description, noindex } = Astro.props;
   .site .s-top a[aria-current=page]::before { content:''; width:10px; height:10px; border-radius:50%; background:var(--ink); }
 
   .site .s-foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px 24px; padding:clamp(96px,10vw,160px) var(--m) 28px var(--cl); font-size:15px; font-weight:600; }
-  .site .s-foot-links { display:flex; gap:24px; }
+  .site .s-foot-links { display:flex; flex-wrap:wrap; gap:4px 24px; }
   .site .s-foot a { display:inline-block; padding:4px 0; margin:-4px 0; }
 
   /* ---- The line ---- */

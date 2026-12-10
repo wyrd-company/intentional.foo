@@ -1,0 +1,11 @@
+# The Markdown copies of the pages (/docs/cli/install.md, /releases/...), the release feed and llms.txt.
+# Cloudflare Pages would otherwise guess their types from the extension.
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Content-Type-Options: nosniff
+
+/releases.xml
+  Content-Type: application/rss+xml; charset=utf-8
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8

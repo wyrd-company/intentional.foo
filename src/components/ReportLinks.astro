@@ -1,0 +1,12 @@
+---
+// "Report a problem" links for both layouts' footers. Each opens a GitHub issue
+// draft naming this page: a problem with the product the page is about goes to
+// that product's repository, and a problem with the site to this one.
+import { issueReportUrl, componentBySection } from '../lib/site';
+interface Props { title: string; section?: string }
+const { title, section } = Astro.props;
+const page = new URL(Astro.url.pathname, Astro.site).href;
+const component = componentBySection(section);
+---
+{component && <a href={issueReportUrl(page, title, component)} rel="noopener">Report a problem with {component.name}</a>}
+<a href={issueReportUrl(page, title)} rel="noopener">Report a site problem</a>

@@ -1,0 +1,105 @@
+---
+// Search of the docs and the release notes, from the Pagefind index that the
+// build writes to dist/pagefind/ (see `task build`). Everything is static and
+// served from this site. The index is loaded when the dialog first opens, and
+// without script or without an index (`astro dev`) the button is hidden or says
+// so; the sidebar and the Markdown copies remain.
+---
+<button type="button" class="d-search-open" data-d-search-open aria-haspopup="dialog" aria-label="Search the docs" hidden>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+  <span>Search</span>
+</button>
+<dialog class="d-search" aria-labelledby="d-search-h" data-d-search>
+  <form method="dialog" class="d-search-bar">
+    <h2 id="d-search-h" class="d-sr">Search the documentation</h2>
+    <input type="search" class="d-search-input" placeholder="Search the docs" aria-label="Search the docs" aria-controls="d-search-results" autocomplete="off" spellcheck="false" />
+    <button class="d-search-close">Close</button>
+  </form>
+  <p class="d-search-status" role="status"></p>
+  <ul id="d-search-results" class="d-search-results"></ul>
+</dialog>
+
+<script>
+  type Hit = { url: string; excerpt: string; meta: { title?: string } };
+  type Pagefind = { debouncedSearch: (q: string, o?: object, ms?: number) => Promise<{ results: { data: () => Promise<Hit> }[] } | null> };
+
+  const open = document.querySelector<HTMLButtonElement>('[data-d-search-open]')!;
+  const dialog = document.querySelector<HTMLDialogElement>('[data-d-search]')!;
+  const input = dialog.querySelector<HTMLInputElement>('.d-search-input')!;
+  const list = dialog.querySelector<HTMLUListElement>('.d-search-results')!;
+  const status = dialog.querySelector<HTMLElement>('.d-search-status')!;
+  let pagefind: Pagefind | undefined;
+  let run = 0;
+
+  const load = async () => {
+    if (pagefind) return pagefind;
+    try {
+      const url = '/pagefind/pagefind.js';
+      pagefind = (await import(/* @vite-ignore */ url)) as Pagefind;
+    } catch {
+      status.textContent = 'Search is part of the built site. Run task build, then task preview.';
+    }
+    return pagefind;
+  };
+
+  const show = (hits: Hit[], q: string) => {
+    list.replaceChildren(...hits.map((h) => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = h.url;
+      const t = document.createElement('strong');
+      t.textContent = h.meta.title ?? h.url;
+      const p = document.createElement('span');
+      p.innerHTML = h.excerpt; // Pagefind escapes the page text and marks matches with <mark>.
+      a.append(t, p);
+      li.append(a);
+      return li;
+    }));
+    status.textContent = q ? (hits.length ? `${hits.length} result${hits.length === 1 ? '' : 's'}` : `No results for "${q}".`) : '';
+  };
+
+  const search = async () => {
+    const q = input.value.trim();
+    const mine = ++run;
+    if (!q) return show([], '');
+    const pf = await load();
+    if (!pf) return;
+    const found = await pf.debouncedSearch(q, {}, 150);
+    if (!found || mine !== run) return;
+    const hits = await Promise.all(found.results.slice(0, 8).map((r) => r.data()));
+    if (mine === run) show(hits, q);
+  };
+
+  const openDialog = () => { if (!dialog.open) { dialog.showModal(); input.select(); load(); } };
+  open.hidden = false;
+  open.addEventListener('click', openDialog);
+  input.addEventListener('input', search);
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  document.addEventListener('keydown', (e) => {
+    const typing = (e.target as HTMLElement).closest?.('input, textarea, [contenteditable]');
+    if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) { e.preventDefault(); openDialog(); }
+  });
+</script>
+
+<style is:global>
+  .docs .d-head .d-search-open { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; font: 600 16px var(--font-sans); color: var(--ink); background: var(--canvas); border: 2px solid var(--ink); border-radius: 0; cursor: pointer; }
+  .docs .d-head .d-search-open:hover { background: var(--ink); color: var(--canvas); }
+  .docs .d-search { width: min(680px, calc(100vw - 24px)); max-height: min(640px, calc(100vh - 48px)); margin: 24px auto auto; padding: 0; color: var(--ink); background: var(--canvas); border: 0; border-top: var(--sw) solid var(--ink); box-shadow: 0 0 0 1px var(--rule); }
+  .docs .d-search[open] { display: flex; flex-direction: column; }
+  .docs .d-search::backdrop { background: rgb(0 0 0 / .45); }
+  .docs .d-search-bar { display: flex; gap: 12px; padding: 16px; margin: 0; }
+  .docs .d-search-input { flex: 1; min-width: 0; padding: 10px 12px; font: 400 18px var(--font-sans); color: var(--ink); background: var(--canvas); border: 2px solid var(--ink); border-radius: 0; }
+  .docs .d-search-close { padding: 8px 14px; font: 700 16px var(--font-sans); color: var(--canvas); background: var(--ink); border: 0; border-radius: 0; cursor: pointer; }
+  .docs .d-search-status { margin: 0; padding: 0 16px 8px; font-size: 14px; color: var(--mute); }
+  .docs .d-search-status:empty { display: none; }
+  .docs .d-search-results { list-style: none; margin: 0; padding: 0 16px 16px; overflow-y: auto; }
+  .docs .d-search-results li { border-top: 1px solid var(--rule); }
+  .docs .d-search-results a { display: block; padding: 12px 0; text-decoration: none; }
+  .docs .d-search-results a:hover strong { text-decoration: underline; }
+  .docs .d-search-results strong { display: block; font-size: 17px; }
+  .docs .d-search-results span { display: block; font-size: 15px; line-height: 1.5; color: var(--mute); }
+  .docs .d-search-results mark { background: none; color: var(--ink); font-weight: 700; text-decoration: underline; }
+  @media (max-width: 859px) { .docs .d-head .d-search-open span { display: none; } }
+  /* On a phone the header has room for the logo, the search button and the two products. */
+  @media (max-width: 480px) { .docs .d-head { gap: 10px; } .docs .d-head .d-brand-docs { display: none; } .docs .d-head .d-search-open { padding: 6px 10px; } }
+</style>
