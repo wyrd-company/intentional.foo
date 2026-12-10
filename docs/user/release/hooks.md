@@ -15,7 +15,13 @@ The interview asks for each hook on one line:
 
 > Name a workflow of this repository's own to run in each release as a release hook (empty to finish)
 
-Write the hook's name, the workflow file under `.github/workflows/`, and the release unit whose releases it runs in. Then, optionally, add `follows=` and the publish targets it waits for, separated by commas, and `permissions=` and the `GITHUB_TOKEN` permissions its workflow needs, as `scope:level` separated by commas, `contents:read` when you name none, and `secrets=` and the repository and organization secrets its workflow reads, separated by commas, none when you name none. Name each target, each scope and each secret once; `id-token` takes `write` or `none`, and `models` `read` or `none`. A secret's name cannot start with `GITHUB_`, which GitHub reserves.
+Write the hook's name, the workflow file under `.github/workflows/`, and the release unit whose releases it runs in. Then add, in this order and only if you need them:
+
+- `follows=` and the publish targets the hook waits for, separated by commas. It waits for none when you name none.
+- `permissions=` and the `GITHUB_TOKEN` permissions its workflow needs, as `scope:level` separated by commas. `id-token` takes `write` or `none`, and `models` `read` or `none`. It gets `contents:read` when you name none.
+- `secrets=` and the repository and organization secrets its workflow reads, separated by commas. A secret's name cannot start with `GITHUB_`, which GitHub reserves. It gets none when you name none.
+
+Name each target, each scope and each secret once.
 
 The workflow can be any of yours except a workflow of the release chain or a `run-<hook>.yml` the template writes for a hook. For example, Intentional's docs workflow serves two release units, and passes two secrets on to the docs publisher it calls, so it is the workflow of two hooks:
 
@@ -33,7 +39,7 @@ Change each hook's workflow in five ways:
 1. Add `workflow_call` to its `on:` key, with no required input.
 2. Remove every trigger that starts it on a tag push, a tag's creation or a GitHub Release: a `push` without a filter, one with `tags` or `tags-ignore`, or one with no `branches` filter, `create`, and `release`. A `push` that also serves branches keeps them with a `branches` filter. Its other triggers, such as a `workflow_dispatch` for a run by hand, stay.
 3. Make every check of the event accept the hook's run, whose `github.event_name` is `workflow_dispatch`. A check of `github.event_name == 'push'`, `github.event_name == 'release'` or `github.event.action == 'published'` would skip its job, and the hook's step would succeed with no work done. A check of `startsWith(github.ref, 'refs/tags/')` or of `github.ref_name` holds as it did.
-4. Read the hook's context instead of the original event's payload: the tag from `github.ref_name` and the commit from `github.sha`, and the GitHub Release by its tag, with `gh release view "$GITHUB_REF_NAME"`, in place of `github.event.release`, `github.event.release.tag_name`, `github.event.ref` or `github.event.workflow_run.head_branch`. A hook that reads the GitHub Release follows `github-release`, so the release is public when it runs.
+4. Read the hook's context instead of the original event's payload: the tag from `github.ref_name` and the commit from `github.sha`, and the GitHub Release by its tag, with `gh release view "$GITHUB_REF_NAME"`, in place of `github.event.release`, `github.event.release.tag_name`, `github.event.ref` or `github.event.workflow_run.head_branch`. A hook that reads the GitHub Release follows `github-release`, so the release is public when it runs. `github.ref_name` is the version tag of the hook's release unit, and the GitHub Release is named for the tag of the `github-release` target's unit, so read the GitHub Release this way only from a hook of that same unit.
 5. Declare under `workflow_call`'s `secrets:` key each repository or organization secret it reads, and name the same secrets in the hook's `secrets=`. `run-<hook>.yml` passes your workflow those secrets by name and no others, so a secret it reads that the hook does not name is empty. GitHub documents a call that passes a secret the workflow does not declare as an error, and actionlint reports one. A job that names an environment still reads that environment's secrets, and a reusable workflow your workflow calls in turn still receives only the secrets you pass it.
 
 Intentional's `publish-docs.yml` changes like this:
@@ -71,7 +77,7 @@ Intentional's `publish-docs.yml` changes like this:
 +      ref: ${{ inputs.ref || github.ref_name }}
 ```
 
-A workflow that starts when a GitHub Release is published, and reads it from the event, changes the same way, and its hook follows `github-release` and names `permissions=contents:write`:
+A workflow that starts when a GitHub Release is published, and reads it from the event, changes the same way, and its hook runs in the GitHub Release's release unit, follows `github-release` and names `permissions=contents:write`:
 
 ```diff
  on:
@@ -113,4 +119,4 @@ The hooks of one release run at the same time, and the hooks of releases of diff
 
 ## Retry a hook
 
-Press Retry on the release check. Retry re-runs every job of the hook's `run-<hook>.yml` run, so its `verify` job asks Intentional Release again in the same attempt as the hook's work. A run of `run-<hook>.yml` that you start by hand, or re-run directly in GitHub, stops before it does the hook's work and points you to the release check.
+Press Retry on the release check. When Retry reuses the hook's `run-<hook>.yml` run, it re-runs every job of it, so its `verify` job asks Intentional Release again in the same attempt as the hook's work. When that run never started or can no longer be re-run, Retry starts a new one. Don't start `run-<hook>.yml` by hand or re-run it directly in GitHub: that run does not do the hook's work. A run whose `verify` job asks Intentional Release again is refused and points you to the release check; a re-run of only the failed jobs keeps the earlier `verify` result, and skips the hook job without saying why.
