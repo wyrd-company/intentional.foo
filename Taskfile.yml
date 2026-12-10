@@ -14,8 +14,7 @@ tasks:
     desc: Install the dependencies and the git hooks
     cmds:
       - pnpm install
-      - cmd: |
-          if command -v lefthook >/dev/null; then lefthook install; fi
+      - pnpm exec lefthook install
 
   dev:
     desc: Run the site locally, rebuilding on change

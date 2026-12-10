@@ -5,6 +5,8 @@ minimumReleaseAge: 4320
 allowBuilds:
   esbuild: true
   sharp: true
+  # Its install script only runs `lefthook install`, which `task install` runs.
+  lefthook: false
 
 onlyBuiltDependencies:
   - esbuild

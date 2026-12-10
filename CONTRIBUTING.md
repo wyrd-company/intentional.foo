@@ -6,7 +6,7 @@ Report a bug, a wrong or missing page, or an idea in [GitHub issues](https://git
 
 ## Setting up
 
-Open the repository in its dev container, which brings Node, pnpm, Task and Lefthook. Then install the dependencies and the git hooks, and start the site:
+Open the repository in its dev container, which brings Node, pnpm and Task. Then install the dependencies, Lefthook among them, and the git hooks, and start the site:
 
 ```sh
 task install
