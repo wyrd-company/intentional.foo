@@ -1,12 +1,64 @@
-version: '3'
+version: "3"
+
+# The same task name means the same thing in every repository. The table of
+# names is in the repository standard, under Automation.
 
 tasks:
-  dev:
-    desc: Start Astro development server
+  default:
+    desc: List the tasks
     cmds:
-      - astro dev
+      - task --list
+    silent: true
 
   install:
-    desc: Install dependencies
+    desc: Install the dependencies and the git hooks
     cmds:
       - pnpm install
+      - cmd: |
+          if command -v lefthook >/dev/null; then lefthook install; fi
+
+  dev:
+    desc: Run the site locally, rebuilding on change
+    cmds:
+      - pnpm exec astro dev
+
+  build:
+    desc: Build the site into dist/
+    cmds:
+      - pnpm exec astro build
+
+  test:
+    desc: Run the full test suite
+    cmds:
+      # The site has no tests yet. The build in `check` is its smoke test.
+      - echo "No tests yet."
+
+  lint:
+    desc: Check the Markdown and YAML and their formatting, changing nothing
+    cmds:
+      - pnpm exec rumdl check .
+      - pnpm exec ryl check .
+      - pnpm exec ryl format --check .
+
+  lint:commit-msg:
+    desc: Check a commit message follows Conventional Commits
+    # The commit-msg hook passes the path of the message file as CLI_ARGS.
+    cmds:
+      - cmd: |
+          head -n 1 {{.CLI_ARGS}} | grep -Eq '^((feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: .+|(Merge|Revert) .+)$' || {
+            echo "The commit subject must follow Conventional Commits, such as 'fix: keep the nav inside the viewport'." >&2
+            exit 1
+          }
+
+  format:
+    desc: Rewrite files to the repository's formatting
+    cmds:
+      - pnpm exec rumdl fmt .
+      - pnpm exec ryl format .
+
+  check:
+    desc: Run everything CI runs, before pushing
+    cmds:
+      - task: lint
+      - task: test
+      - task: build

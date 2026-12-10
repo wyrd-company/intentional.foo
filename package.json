@@ -21,5 +21,9 @@
     "@tailwindcss/vite": "^4.2.1",
     "astro": "^6.0.1",
     "tailwindcss": "^4.2.1"
+  },
+  "devDependencies": {
+    "@owenlamont/ryl": "^0.30.0",
+    "rumdl": "^0.3.11"
   }
 }
