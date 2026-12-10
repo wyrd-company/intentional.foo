@@ -29,8 +29,8 @@ tasks:
   test:
     desc: Run the full test suite
     cmds:
-      # The site has no tests yet. The build in `check` is its smoke test.
-      - echo "No tests yet."
+      # The build in `check` is the smoke test of the pages themselves.
+      - node --test scripts/*.test.mjs
 
   lint:
     desc: Check the Markdown and YAML and their formatting, changing nothing
