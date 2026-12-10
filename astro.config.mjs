@@ -9,6 +9,11 @@ import { docsLinks, docsTables } from './src/lib/docs-markdown.mjs';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://intentional.foo',
+  // Pages that moved. scripts/check-links.mjs checks that each still resolves.
+  redirects: {
+    '/docs/release/': '/docs/release/adopt/',
+    '/docs/verify/': '/docs/cli/release-verification/',
+  },
   integrations: [
     // The 404 and the signup confirmation are noindex, so they stay out of the sitemap too.
     sitemap({ filter: (page) => !/\/(404|waitlist-confirmed)\/?$/.test(page) }),
