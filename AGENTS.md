@@ -25,6 +25,8 @@ The website for `intentional`, the release command line tool, and Intentional Re
 ```tree
 .
 ├── docs/user/    # The user documentation, as Markdown processed by Astro. CC-BY-4.0
+├── docs/developer/publish-release.md  # How a component release publishes its files here
+├── scripts/publish_release.py        # What the publish-release workflow runs; tested in tests/
 ├── DESIGN.md     # The visual language. Read it before changing how anything looks
 ├── src/pages/    # The pages
 ├── LICENSES/     # Apache-2.0 for the schemas, and the fonts' licences

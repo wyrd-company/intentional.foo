@@ -1,0 +1,93 @@
+# Publishing a release to intentional.foo
+
+Each component release opens a pull request on intentional.foo with the files it generates: its JSON schemas, its changelog and its release notes. The release workflow of the component calls the reusable workflow [`publish-release.yml`](../../.github/workflows/publish-release.yml), which runs in the caller's own workflow run.
+
+The components are `intentional`, the command line tool in [wyrd-company/intentional-cli](https://github.com/wyrd-company/intentional-cli), and `intentional-release`, Intentional Release in [wyrd-company/intentional-release](https://github.com/wyrd-company/intentional-release).
+
+## What it does
+
+1. Downloads the artifact the caller uploaded earlier in the same run.
+2. Mints a token for wyrd-company/intentional.foo alone, with contents and pull requests write, from the GitHub App's credentials.
+3. Checks out `main` and runs [`scripts/publish_release.py`](../../scripts/publish_release.py), which validates the artifact and places its files:
+
+   | Artifact | Placed at |
+   |---|---|
+   | `schemas/<path>` | `public/schemas/<path>`, served at `https://intentional.foo/schemas/<path>` |
+   | `CHANGELOG.md` | `docs/user/changelogs/<component>.md`, verbatim |
+   | `release-notes.md` | `docs/user/releases/<component>/<version>.md`, with front matter `component`, `version`, `date` and `title` added |
+
+4. Commits the files through the GitHub API, so GitHub signs the commit as the App, on the branch `publish/<component>/<version>`, one commit on top of `main`.
+5. Opens a pull request against `main`, or updates the open one from that branch, and returns its URL.
+
+A rerun with the same artifact changes nothing. A rerun after `main` moved, or with a different artifact, resets the branch to `main` and commits again, so commits pushed to the branch by hand are lost. When everything is already on `main`, it opens no pull request and returns an empty URL.
+
+## Inputs, secrets and outputs
+
+| Name | Kind | Required | Meaning |
+|---|---|---|---|
+| `component` | input, string | yes | `intentional` or `intentional-release` |
+| `version` | input, string | yes | The version released, SemVer without a leading `v` or build metadata, such as `0.2.0` or `1.0.0-rc.1` |
+| `artifact` | input, string | yes | The name of the artifact uploaded earlier in the same run |
+| `date` | input, string | no | The release date, `YYYY-MM-DD`. Default: the date of a page already published for this version, else today in UTC |
+| `dry-run` | input, boolean | no | Validate and place the files and show the diff, but open no pull request. Default `false`. Needs no secrets |
+| `app-client-id` | secret | unless dry run | The Client ID of the GitHub App |
+| `app-private-key` | secret | unless dry run | A private key of the GitHub App |
+| `pull-request-url` | output | | The URL of the pull request opened or updated, or empty |
+
+## The artifact
+
+```tree
+.
+├── release-notes.md   # Required. The release notes as Markdown, without front matter
+├── CHANGELOG.md       # Optional. The component's full generated changelog
+└── schemas/           # Optional. JSON schemas, laid out as their URL path under /schemas/
+    └── 0.2/
+        └── config     # Served at https://intentional.foo/schemas/0.2/config
+```
+
+The workflow refuses the artifact, and opens nothing, when:
+
+- it holds anything else at the top level, a symbolic link, or a path segment that starts with a dot or uses characters other than letters, digits, `.`, `_` and `-`;
+- a schema is not JSON, or a schema already published under the same path has different content: a published schema never changes, so publish the change under a new schema version;
+- a file is not UTF-8, has CR line endings, or is larger than 1 MiB, or the artifact holds more than 200 files;
+- `release-notes.md` is missing, empty, or starts with front matter.
+
+## Calling it
+
+```yaml
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      # ... release, then gather the generated files:
+      - uses: actions/upload-artifact@<sha>  # vX.Y.Z
+        with:
+          name: intentional-foo
+          path: site-files/
+          if-no-files-found: error
+
+  publish-site:
+    needs: release
+    permissions: {}
+    uses: wyrd-company/intentional.foo/.github/workflows/publish-release.yml@<sha>  # main
+    with:
+      component: intentional
+      version: ${{ needs.release.outputs.version }}
+      artifact: intentional-foo
+    secrets:
+      app-client-id: ${{ secrets.INTENTIONAL_FOO_APP_CLIENT_ID }}
+      app-private-key: ${{ secrets.INTENTIONAL_FOO_APP_PRIVATE_KEY }}
+```
+
+`site-files/` holds `release-notes.md`, `CHANGELOG.md` and `schemas/` at its top level. Pin the reusable workflow to a commit SHA, as every action is pinned. The workflow runs the copy of `scripts/publish_release.py` on intentional.foo's `main`, so the layout above is the one `main` accepts.
+
+## The GitHub App
+
+- **Permissions:** repository Contents read and write, and Pull requests read and write. Metadata read comes with them. It needs nothing else, and no organisation permissions.
+- **Installation:** on wyrd-company/intentional.foo only. The token the workflow mints is scoped to that one repository and those two permissions, whatever the installation allows.
+- **Secrets:** the App's Client ID and a private key, stored as Actions secrets in each calling repository (wyrd-company/intentional-cli and wyrd-company/intentional-release), or as organisation secrets shared with those two repositories only.
+- A pull request opened with the App's token triggers CI on intentional.foo, which a pull request opened with a `GITHUB_TOKEN` would not.
