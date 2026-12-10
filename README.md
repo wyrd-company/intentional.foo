@@ -2,7 +2,7 @@
 
 The Intentional website
 
-The website for `intentional`, the release command line tool, and Intentional Release, the release service: the product pages (`/` and `/release/`), the [documentation](https://intentional.foo/docs/) and the early preview signup for Intentional Release. `DESIGN.md` describes its visual language, and `docs/` holds the product concepts, jobs and personas the copy is written from.
+The website for `intentional`, the release command line tool, and Intentional Release, the release service: the product pages (`/` and `/release/`), the [documentation](https://intentional.foo/docs/) and the early preview signup for Intentional Release. `DESIGN.md` describes its visual language, and the copy is written from the product concepts, jobs and personas in the [product repository](https://github.com/wyrd-company/intentional).
 
 The early preview form posts to Static Forms, which emails each address and sends the reader to `/waitlist-confirmed/`.
 

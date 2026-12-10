@@ -17,14 +17,13 @@ The website for `intentional`, the release command line tool, and Intentional Re
 
 ## Glossary
 
-- [Intentional](docs/concepts/intentional-cli.yml): the release and versioning command line tool, `intentional`. Its terms (change intent, release unit, release plan, tag record, Release Model) are defined in the [domain model](https://github.com/wyrd-company/intentional/blob/main/docs/domain-models/intentional.yml) in its repository.
-- [Intentional Release](docs/concepts/intentional-release.yml): the release service that takes a tagged version to everywhere its users get it.
+- [Intentional](https://github.com/wyrd-company/intentional/blob/main/concepts/intentional-cli.yml): the release and versioning command line tool, `intentional`. Its terms (change intent, release unit, release, tag record, Release Model) are defined in the product repository's [terms](https://github.com/wyrd-company/intentional/tree/main/terms).
+- [Intentional Release](https://github.com/wyrd-company/intentional/blob/main/concepts/intentional-release.yml): the release service that takes a tagged version to everywhere its users get it.
 
 ## Orient
 
 ```tree
 .
-├── docs/         # What the copy is written from: concepts, jobs and personas, as YAML
 ├── docs/user/    # The user documentation, as Markdown processed by Astro. CC-BY-4.0
 ├── DESIGN.md     # The visual language. Read it before changing how anything looks
 ├── src/pages/    # The pages
@@ -33,7 +32,7 @@ The website for `intentional`, the release command line tool, and Intentional Re
 ```
 
 - Checks: `task check`. [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
-- Write copy from the jobs and personas in `docs/`, and write how it looks from `DESIGN.md`. A change to either starts there, not in the pages.
+- Write copy from the [concepts](https://github.com/wyrd-company/intentional/tree/main/concepts), [jobs](https://github.com/wyrd-company/intentional/tree/main/jobs) and [personas](https://github.com/wyrd-company/intentional/tree/main/personas) in the product repository, wyrd-company/intentional, and write how it looks from `DESIGN.md`. A change to either starts there, not in the pages.
 - The CLI's user documentation is still in the `intentional-cli` repository's `docs/user/`. It moves here, and is not published from there.
 
 ## Thar be Dragons
