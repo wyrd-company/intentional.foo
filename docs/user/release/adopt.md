@@ -7,7 +7,7 @@ early-preview: true
 
 Intentional Release takes a tagged version from your repository to everywhere your users get it. You adopt it once per repository: answer an interview, commit the small workflows it writes, and install the Intentional Release GitHub App.
 
-Your repository needs to version its releases with `intentional` first. Release reads the Release Model it writes, `.intentional/release-model.json`, so it knows your release units without rediscovering them.
+Your repository needs to version its releases with `intentional` first: [Initialize a repository](../cli/initialization.md). Release reads the Release Model it writes, `.intentional/release-model.json`, so it knows your release units without rediscovering them.
 
 ## Run the interview
 
@@ -42,7 +42,7 @@ The template writes a short chain of workflows, one for each step, and lists the
 
 ## What happens on release
 
-When `intentional tag` creates a release's tags, Intentional Release follows it:
+When [`intentional tag`](../cli/usage.md#tag-the-release) creates a release's tags, Intentional Release follows it:
 
 1. Your workflows build the release once.
 2. The service stages that build and runs smoke tests against the very files that will ship.
