@@ -50,6 +50,12 @@ The announcement's `release` tag can name a different release unit from the GitH
 
 When the root Action installs its release's files from the GitHub Release, have the smoke test action add the installed files to `PATH` through `GITHUB_PATH`. The root Action must default to the files of its own commit's version, and use the installed files when their version matches.
 
+## crates.io
+
+The GitHub Release, npm and Homebrew publish the staged files as they are. crates.io is the exception: `cargo publish` packages the crate again and uploads that package, not the staged `.crate` file.
+
+Once crates.io serves the crate, Intentional Release compares the checksum in the crates.io index with the SHA-256 of the staged `.crate`. If they differ, the steps that wait on crates.io and the announcement are held. The different crate is already public by then, so yank it from crates.io and abandon the release.
+
 ## Homebrew runners
 
 When the Homebrew formula downloads its files from the GitHub Release, the interview requires at least one build with a macOS or native x86-64 Linux smoke runner. The x86-64 Linux labels it accepts are `ubuntu-latest`, `ubuntu-22.04`, `ubuntu-24.04`, `ubuntu-26.04`, `ubuntu-slim`, `linux-x64` and `linux-x86_64`, in any letter case. The formula is tested on `ubuntu-latest` when a build names one of these, and on the first macOS smoke runner when a build names one. If your x86-64 build uses a custom label, keep its build runner and set its separate smoke runner to `ubuntu-latest`.
