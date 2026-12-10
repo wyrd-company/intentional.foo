@@ -181,6 +181,15 @@ class ArtifactTest(Workspace):
         (self.art / "schemas/0.2/config").write_text("not json\n")
         self.assertRefused(self.art, "is not JSON")
 
+    def test_rejects_a_schema_whose_id_is_not_its_url(self) -> None:
+        (self.art / "schemas/0.2/config").write_text('{"$id": "https://intentional.foo/schemas/0.2/other"}\n')
+        self.assertRefused(self.art, "fail the site's schema check")
+        self.assertFalse((self.repo / "public/schemas/0.2").exists())
+
+    def test_rejects_a_schema_that_is_not_an_object(self) -> None:
+        (self.art / "schemas/0.2/config").write_text("[]\n")
+        self.assertRefused(self.art, "must be a JSON object")
+
     def test_rejects_schemas_as_a_file(self) -> None:
         shutil.rmtree(self.art / "schemas")
         (self.art / "schemas").write_text("{}\n")

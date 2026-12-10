@@ -29,7 +29,12 @@ import os
 import re
 import stat
 import sys
+import tempfile
 from pathlib import Path, PurePosixPath
+
+# The same check the site's CI runs on public/schemas/, so a release is refused
+# here, before a pull request, for anything CI would fail it for.
+import check_schemas
 
 COMPONENTS = {
     "intentional": "intentional",
@@ -230,6 +235,21 @@ def write_if_changed(repo: Path, rel: str, content: bytes, changes: list[dict[st
     changes.append({"path": rel, "status": status})
 
 
+def check_schema_content(planned: list[tuple[str, bytes]]) -> None:
+    """Run the site's own schema check (scripts/check_schemas.py) on the schemas about to be placed."""
+    if not planned:
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for dest, data in planned:
+            path = root / dest
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        problems = check_schemas.check_content(root)
+    if problems:
+        raise PublishError("artifact schemas fail the site's schema check: " + "; ".join(problems))
+
+
 def place(component: str, version: str, artifact: Path, repo: Path, date: str | None, today: dt.date) -> dict:
     validate_component(component)
     validate_version(version)
@@ -266,6 +286,7 @@ def place(component: str, version: str, artifact: Path, repo: Path, date: str | 
             + ", ".join(conflicts)
             + ". Publish the change under a new schema version instead."
         )
+    check_schema_content(planned)
 
     if CHANGELOG in files:
         changelog = read_text(files[CHANGELOG], CHANGELOG)
