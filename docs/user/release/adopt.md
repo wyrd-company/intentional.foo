@@ -33,7 +33,7 @@ For each target you choose, it asks which release unit the target publishes, whe
 - crates.io: each crate, listing a crate before any crate that depends on it, and "Do the crates download files from the GitHub Release when they build or install?"
 - npm: each package; "Smoke test the npm packages through a stand-in registry?"; and "Do the npm packages download files from the GitHub Release when they install?"
 - Homebrew: "Which GitHub repository is the Homebrew tap?", "Where is the formula in the tap?", "Which action writes the Homebrew formula?" and "Does the formula download its files from the GitHub Release?"
-- The root Action's floating major tag: "Does the Action install its release's files from the GitHub Release?", and the inputs its smoke test uses, as `name=value`, leaving the inputs that choose what the Action installs at their defaults.
+- The root Action's floating major tag: "Does the Action install its release's files from the GitHub Release?" If it does, also choose `github-release`, with the same release unit as the Action; the interview stops otherwise. It then asks for the inputs its smoke test uses, as `name=value`, leaving the inputs that choose what the Action installs at their defaults.
 
 A target that downloads files from the GitHub Release is published only once the GitHub Release is public. Then the interview asks:
 
@@ -75,7 +75,7 @@ Toha writes the workflows and records your answers in `.toha.json`, and the temp
 - For Homebrew, add a deploy key with write access to the tap, and save its private key in the repository as the Actions secret `HOMEBREW_TAP_DEPLOY_KEY`.
 - On the release pull request route, turn on Allow GitHub Actions to create and approve pull requests, under Actions, General, in the repository's settings.
 - With the up-to-date wait, require branches to be up to date before they merge in the default branch's rules, and make the check `Release contents` required.
-- On either route, let GitHub Actions create, force-push and delete branches matching `intentional-release/**/*` in your branch protection rules and rulesets. Each cut that tags a release pushes a record branch under `intentional-release/cut/` together with its tags, so a rule that blocks the record also refuses the tags. See [Branches](release-chain.md#branches).
+- On either route, let GitHub Actions create, force-push and delete branches matching `intentional-release/**/*` in your branch protection rules and rulesets. Each cut that tags a release pushes a record branch under `intentional-release/cut/` together with its tags, so a rule that blocks the record also refuses the tags. The chain deletes the record once Intentional Release accepts the release event. See [Branches](release-chain.md#branches).
 - For each release hook, change its workflow as [Run your workflows as release hooks](hooks.md#change-the-hooks-workflow) describes.
 
 ### Renovate
