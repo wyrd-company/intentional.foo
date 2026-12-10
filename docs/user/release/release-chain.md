@@ -44,7 +44,7 @@ Name each action as `./`, or `./` and a folder of this repository, or as `owner/
 | --- | --- | --- | --- |
 | Build | `./.github/actions/build-release` | `release.yml`, in a checkout of the tagged commit, once for each GitHub Release build | `target`, the build's name, and `output-directory`, the folder to write that build's files to |
 | Smoke test | `./.github/actions/smoke-release` | `smoke.yml`, on the build's smoke runner | `target`, the build's name, `version`, the version of its release unit, and `files-directory`, the checked files downloaded from the draft. It installs and tests the files of that build. |
-| Homebrew formula | `./.github/actions/homebrew-formula` | `release.yml`, after the builds | `release`, `version`, `files-directory`, the folder that holds the GitHub Release's files, and `output`, the file to write the formula to |
+| Homebrew formula | `./.github/actions/homebrew-formula` | `release.yml`, after the builds | `release`, the staging GitHub Release's tag, such as `package@1.2.3`, `version`, the release unit's bare version, such as `1.2.3`, `files-directory`, the folder that holds the GitHub Release's files, and `output`, the file to write the formula to. Use `release` in archive download URLs and `version` as the formula's version. |
 | Announcement | `./.github/actions/announce-release` | `announce.yml`, after the release is complete | `release`, the release's tag, `release-url`, the public GitHub Release URL or empty when there is no GitHub Release target, and `notes`, the Markdown release notes |
 
 The announcement's `release` tag can name a different release unit from the GitHub Release unit that supplies `release-url` and `notes`. If the announcement action needs a credential, set the Actions secret `INTENTIONAL_ANNOUNCEMENT_SECRET`; the action receives it as an environment variable of that name. If the destination needs several values, store them together in that secret, for example as JSON.
@@ -63,4 +63,4 @@ When the Homebrew formula downloads its files from the GitHub Release, the inter
 
 ## npm installers
 
-If an npm package's installer normally downloads files from a GitHub Release, have it read them from the directory in `INTENTIONAL_RELEASE_FILES` when that variable is set. `smoke.yml` sets it to the directory holding the release's staged files before it installs the packed package. When it is unset, the installer uses its normal download path.
+If an npm package's installer normally downloads files from a GitHub Release, have it read them from the directory in `INTENTIONAL_RELEASE_FILES` when that variable is set. `smoke.yml` sets it to the directory holding the release's staged files before it installs the packed package. npm runs the installer in the package's directory, so resolve a relative `INTENTIONAL_RELEASE_FILES` from `INIT_CWD`, the directory npm was invoked from. When it is unset, the installer uses its normal download path.
