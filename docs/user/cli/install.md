@@ -67,6 +67,10 @@ sha256sum --check --ignore-missing SHA256SUMS
 
 GitHub's signed release attestation is the independent identity authority for the tag and every archive digest; `SHA256SUMS` provides portable verification inside that immutable record. `gh release verify` prints the stable per-asset digests from the attestation. `gh release verify-asset` binds the downloaded bytes to that specific release rather than trusting a checksum file as an independent authority. The npm launcher does not query GitHub's attestation API: its checksum trust derives from the immutable release that binds the archive and `SHA256SUMS`. The commands above also check GitHub's independently signed proof.
 
+## GitHub Actions
+
+The `wyrd-company/intentional-cli` Action installs `intentional` on a Linux runner. [Run intentional in GitHub Actions](release-automation.md) covers it.
+
 ## From source
 
 Clone the [CLI repository] and build with Task or Cargo from the checkout:
