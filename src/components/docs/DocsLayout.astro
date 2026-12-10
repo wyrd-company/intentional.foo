@@ -9,23 +9,25 @@ import '../../styles/tailwind.css';
 import '../../styles/base.css';
 import Head from '../Head.astro';
 import Sidebar from './Sidebar.astro';
-import { sections, firstBuilt, reading, type Section } from './sections';
+import { docsNav } from './sections';
 
 interface Heading { depth: number; slug: string; text: string }
 interface Props {
   title: string;
   description: string;
-  section: Section['id'];
-  /** The current page's slug in nav.ts. */
+  /** The page's id in the docs collection, such as cli/install, or index for the docs home. */
   current: string;
+  /** The page's section; the docs home has none. */
+  section?: string;
   headings: Heading[];
-  badge?: string;
 }
-const { title, description, section, current, headings, badge } = Astro.props;
-const here = sections.find((s) => s.id === section)!;
-const group = here.groups.find((g) => g.pages.some((p) => p.slug === current));
+const { title, description, section, current, headings } = Astro.props;
+const { sections, reading } = await docsNav();
+const here = sections.find((s) => s.id === section);
+const group = here?.groups.find((g) => g.pages.some((p) => p.id === current));
+const listed = here ? [here] : sections;
 const toc = headings.filter((h) => h.depth === 2);
-const at = reading.findIndex((p) => p.slug === current);
+const at = reading.findIndex((p) => p.id === current);
 const prev = reading[at - 1];
 const next = reading[at + 1];
 ---
@@ -50,39 +52,32 @@ const next = reading[at + 1];
       </header>
       <nav class="d-tabs" aria-label="Documentation sections">
         <ul>
-          {sections.map((s) => {
-            const first = firstBuilt(s);
-            return (
-              <li class:list={{ 'is-here': s.id === section }}>
-                {first ? (
-                  <a href={first.href} aria-current={s.id === section ? 'true' : undefined}>{s.tab}</a>
-                ) : (
-                  <span class="d-soon" title="Not written yet">{s.tab}<span class="d-sr"> (not written yet)</span></span>
-                )}
-              </li>
-            );
-          })}
+          {sections.map((s) => (
+            <li class:list={{ 'is-here': s.id === section }}>
+              <a href={s.groups[0].pages[0].href} aria-current={s.id === section ? 'true' : undefined}>{s.tab}</a>
+            </li>
+          ))}
         </ul>
       </nav>
     </div>
 
     <details class="d-mnav" data-d-mnav>
-      <summary><span>{here.title}</span><span class="d-mnav-at">{title}</span></summary>
-      <nav aria-label={`${here.title} pages`}>
-        <Sidebar section={section} current={current} />
+      <summary><span>{here ? here.title : 'Docs'}</span><span class="d-mnav-at">{title}</span></summary>
+      <nav aria-label={here ? `${here.title} pages` : 'Documentation pages'}>
+        <Sidebar sections={listed} current={current} />
       </nav>
     </details>
 
     <div class="d-box d-grid">
       <aside class="d-aside" aria-label="Documentation pages">
-        <nav aria-label={`${here.title} pages`}>
-          <Sidebar section={section} current={current} />
+        <nav aria-label={here ? `${here.title} pages` : 'Documentation pages'}>
+          <Sidebar sections={listed} current={current} />
         </nav>
       </aside>
 
       <main id="main" class="d-main">
         <article>
-          <p class="d-eyebrow">{here.title}{group && <> <span aria-hidden="true">/</span> {group.title}</>}{badge && <span class="d-badge d-badge-eb">{badge}</span>}</p>
+          <p class="d-eyebrow">{here ? here.title : 'Docs'}{group && <> <span aria-hidden="true">/</span> {group.title}</>}{here?.badge && <span class="d-badge d-badge-eb">{here.badge}</span>}</p>
           <h1>{title}</h1>
           <p class="d-lede">{description}</p>
           {toc.length > 0 && (
@@ -188,10 +183,9 @@ const next = reading[at + 1];
   .docs .d-tabs::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--sw); background: var(--ink); border-radius: var(--sw); }
   .docs .d-tabs ul { list-style: none; margin: 0 0 0 -8px; padding: 0; display: flex; flex-wrap: wrap; gap: clamp(0px, 1vw, 12px); }
   .docs .d-tabs li { position: relative; flex-shrink: 0; }
-  .docs .d-tabs a, .docs .d-tabs .d-soon { display: block; padding: 8px 8px calc(18px + var(--sw)); font-weight: 600; font-size: 17px; text-decoration: none; }
+  .docs .d-tabs a { display: block; padding: 8px 8px calc(18px + var(--sw)); font-weight: 600; font-size: 17px; text-decoration: none; }
   .docs .d-tabs a:hover { text-decoration: underline; }
   .docs .d-tabs a:focus-visible { outline-offset: -3px; }
-  .docs .d-tabs .d-soon { color: var(--mute); font-weight: 500; cursor: default; }
   .docs .d-tabs li.is-here a { font-weight: 700; }
   .docs .d-tabs li.is-here::after { content: ''; position: absolute; left: 50%; bottom: calc(var(--sw) / 2); width: var(--nd); height: var(--nd); margin: 0 0 calc(var(--nd) / -2) calc(var(--nd) / -2); border-radius: 50%; background: var(--ink); z-index: 1; }
 
@@ -200,7 +194,7 @@ const next = reading[at + 1];
   .docs .d-aside, .docs .d-toc { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 36px 4px 40px; }
   .docs .d-main { min-width: 0; max-width: 760px; padding: 40px 0 48px; }
 
-  /* The thin line: a rail of nodes. Written pages are open nodes; the current one is filled. */
+  /* The thin line: a rail of nodes. Each page is an open node; the current one is filled. */
   .docs .d-group { margin-top: 26px; }
   .docs .d-group:first-of-type { margin-top: 14px; }
   .docs .d-group-h { margin: 0 0 8px; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
@@ -208,18 +202,14 @@ const next = reading[at + 1];
   .docs .d-rail { list-style: none; margin: 0; padding: 0; position: relative; }
   .docs .d-rail::before { content: ''; position: absolute; left: calc(var(--dot) / 2 - var(--thin) / 2); top: .8em; bottom: .8em; width: var(--thin); background: var(--ink); }
   .docs .d-rail li { position: relative; padding-left: calc(var(--dot) + 12px); }
-  .docs .d-rail li > a, .docs .d-rail li > .d-soon { display: block; padding: 4px 0; font-size: 15px; line-height: 1.45; }
+  .docs .d-rail li > a { display: block; padding: 4px 0; font-size: 15px; line-height: 1.45; }
   .docs .d-rail li > a { text-decoration: none; }
   .docs .d-rail li > a:hover { text-decoration: underline; }
   .docs .d-rail li.is-built::before { content: ''; position: absolute; left: 0; top: calc(4px + .725em - var(--dot) / 2); width: var(--dot); height: var(--dot); border-radius: 50%; background: var(--canvas); box-shadow: inset 0 0 0 var(--thin) var(--ink); }
   .docs .d-rail li.is-here::before { background: var(--ink); }
   .docs .d-rail li.is-here > a { font-weight: 700; }
   .docs .d-rail:has(> li:only-child)::before { display: none; }
-  .docs .d-soon { color: var(--mute); cursor: default; }
-  .docs .d-side-sec.is-tail { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--rule); }
-  .docs .d-side-sec.is-tail .d-side-title { color: var(--mute); }
-  .docs .d-soon-note { font-size: 14px; font-weight: 500; }
-  .docs .d-side-sec.is-tail .d-rail::before { background: var(--rule); }
+  .docs .d-side-sec + .d-side-sec { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--rule); }
 
   .docs .d-badge { display: inline-block; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; line-height: 1; padding: 5px 8px 4px; border: 1.5px solid var(--ink); white-space: nowrap; }
   .docs .d-badge-eb { margin-left: 12px; font-family: var(--font-sans); color: var(--ink); vertical-align: 1px; }
@@ -279,7 +269,7 @@ const next = reading[at + 1];
     .docs .d-mnav summary { padding: 13px 0; }
     .docs .d-mnav-at { font-weight: 500; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
     .docs .d-mnav > nav { max-height: 70vh; overflow-y: auto; padding: 0 0 20px; }
-    .docs .d-mnav .d-side-sec:not(.is-tail) > .d-side-title { display: none; }
+    .docs .d-mnav .d-side:not(.is-all) .d-side-title { display: none; }
     .docs .d-mnav .d-group:first-of-type { margin-top: 4px; }
     .docs .d-main { padding-top: 30px; }
     .docs .d-prose h2 { scroll-margin-top: 64px; }

@@ -1,6 +1,8 @@
 ---
 title: Verify a release
 description: Check what was released, and from what, using Git alone.
+kind: how-to
+order: 50
 ---
 
 `verify` checks one release from any of its annotated tags. It reads Git history only, so it needs no network and no hosting-platform credentials:

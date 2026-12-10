@@ -1,6 +1,7 @@
 ---
 title: Get started
 description: Install intentional, declare your first change, and release it.
+kind: tutorial
 ---
 
 Intentional versions a repository from the changes you declare. You write a small intent file with each change; when you release, Intentional computes the next version of every release unit, writes it into your manifests and changelogs, and records the release as annotated Git tags.
@@ -72,5 +73,5 @@ intentional tag --plan release-plan.json
 
 ## Next
 
-- [Verify a release](verify/) from its tags, using Git alone.
+- [Verify a release](verify.md) from its tags, using Git alone.
 - Give your coding agent the workflow: `intentional skill` prints a ready-to-install `SKILL.md` that matches the installed version.

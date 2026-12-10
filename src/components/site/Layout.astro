@@ -21,7 +21,7 @@ const { title, product, description, noindex } = Astro.props;
     <nav class="s-top" aria-label="Products">
       <a href="/" aria-current={product === 'cli' ? 'page' : undefined}>intentional</a>
       <a href="/release/" aria-current={product === 'release' ? 'page' : undefined}>Release</a>
-      <a href={product === 'cli' ? '/docs/' : '/docs/release/'}>Docs</a>
+      <a href={product === 'cli' ? '/docs/cli/get-started/' : '/docs/release/adopt/'}>Docs</a>
     </nav>
     <main id="main">
       <slot />
@@ -29,7 +29,7 @@ const { title, product, description, noindex } = Astro.props;
     <footer class="s-foot">
       <span>Made by <a href="https://wyrd.company">Wyrd Company</a></span>
       <span class="s-foot-links">
-        <a href={product === 'cli' ? '/docs/' : '/docs/release/'}>Docs</a>
+        <a href={product === 'cli' ? '/docs/cli/get-started/' : '/docs/release/adopt/'}>Docs</a>
         <a href="https://github.com/wyrd-company/intentional">Source</a>
       </span>
     </footer>

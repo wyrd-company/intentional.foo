@@ -72,3 +72,5 @@ tasks:
       - task: check:licenses
       - task: test
       - task: build
+      # Every link, image and #fragment in the built site resolves.
+      - node scripts/check-links.mjs
