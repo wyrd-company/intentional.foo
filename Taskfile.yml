@@ -30,8 +30,9 @@ tasks:
   test:
     desc: Run the full test suite
     cmds:
-      # The build in `check` is the smoke test of the pages themselves.
+      # The build in `check` is the site's smoke test. These test the scripts.
       - node --test scripts/*.test.mjs
+      - python3 -m unittest discover -s tests
 
   lint:
     desc: Check the Markdown and YAML and their formatting, changing nothing
@@ -72,11 +73,24 @@ tasks:
     cmds:
       - pnpm audit --prod
 
+  check:schemas:
+    desc: Check each published schema is JSON whose $id is its URL
+    cmds:
+      - python3 scripts/check_schemas.py content
+
+  check:schemas:immutable:
+    desc: "Check no published schema changed since BASE, such as `task check:schemas:immutable BASE=origin/main`"
+    requires:
+      vars: [BASE]
+    cmds:
+      - python3 scripts/check_schemas.py immutable {{.BASE}}
+
   check:
     desc: Run everything CI runs, before pushing
     cmds:
       - task: lint
       - task: check:licenses
+      - task: check:schemas
       - task: test
       - task: build
       # Every link, image and #fragment in the built site resolves.
