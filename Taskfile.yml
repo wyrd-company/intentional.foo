@@ -62,6 +62,12 @@ tasks:
             (cd "$clone" && "$bin" tag --baseline >/dev/null && "$bin" check)
           fi
 
+  lint:workflows:
+    desc: Check the GitHub Actions workflows with actionlint and zizmor (needs both installed)
+    cmds:
+      - actionlint
+      - zizmor --offline --persona=pedantic .github/workflows/publish-release.yml
+
   lint:commit-msg:
     desc: Check a commit message follows Conventional Commits
     # The commit-msg hook passes the path of the message file as CLI_ARGS.
