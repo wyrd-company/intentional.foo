@@ -42,6 +42,10 @@ runs:
       shell: bash
       run: pnpm build
 
+    - name: Check the built site serves every schema unchanged
+      shell: bash
+      run: python3 scripts/check_schemas.py content && python3 scripts/check_schemas.py built dist
+
     # With no wranglerVersion, the action uses the wrangler the install above put in node_modules, the devDependency pinned in package.json. Otherwise it installs its own, whose build scripts pnpm refuses.
     - name: Deploy to Cloudflare Pages
       id: wrangler
