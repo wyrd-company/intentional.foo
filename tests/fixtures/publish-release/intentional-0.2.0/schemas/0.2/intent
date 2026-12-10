@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://intentional.foo/schemas/0.2/intent",
+  "title": "Change intent",
+  "type": "object"
+}
