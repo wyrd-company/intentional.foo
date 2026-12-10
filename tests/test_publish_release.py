@@ -65,8 +65,8 @@ class PlaceTest(Workspace):
             (FIXTURES / "intentional-0.2.0/schemas/0.2/config").read_bytes(),
         )
         self.assertEqual(
-            (self.repo / "docs/user/changelogs/intentional.md").read_bytes(),
-            (FIXTURES / "intentional-0.2.0/CHANGELOG.md").read_bytes(),
+            (self.repo / "docs/user/changelogs/intentional.md").read_text(),
+            '---\ncomponent: intentional\nversion: "0.2.0"\n---\n\n' + (FIXTURES / "intentional-0.2.0/CHANGELOG.md").read_text(),
         )
         page = (self.repo / "docs/user/releases/intentional/0.2.0.md").read_text()
         self.assertEqual(
@@ -118,6 +118,76 @@ class PlaceTest(Workspace):
         self.assertRefused(artifact, "public/schemas/0.1/config")
         self.assertFalse((self.repo / "public/schemas/0.2").exists())
         self.assertFalse((self.repo / "docs/user/releases").exists())
+
+
+class ChangelogVersionTest(Workspace):
+    """The changelog on the site is always the one from the newest release."""
+
+    def changelog(self) -> str:
+        return (self.repo / "docs/user/changelogs/intentional.md").read_text()
+
+    def release(self, version: str, changelog: bool = True) -> dict:
+        artifact = self.artifact("intentional-0.2.0")
+        if changelog:
+            (artifact / "CHANGELOG.md").write_text(f"# Changelog\n\n## {version}\n\n- Changes.\n")
+        else:
+            (artifact / "CHANGELOG.md").unlink()
+        try:
+            return self.place(artifact, version=version)
+        finally:
+            shutil.rmtree(artifact)
+
+    def test_replaying_an_older_release_keeps_the_newer_changelog(self) -> None:
+        first = self.release("0.2.0")
+        self.release("0.2.1")
+        replay = self.place(self.artifact("intentional-0.2.0"))
+        self.assertIsNone(first["changelog_kept"])
+        self.assertEqual(replay["changes"], [])
+        self.assertEqual(replay["changelog_kept"], "0.2.1")
+        self.assertIn('version: "0.2.1"', self.changelog())
+        self.assertIn("## 0.2.1", self.changelog())
+
+    def test_an_older_line_adds_its_page_and_keeps_the_newer_changelog(self) -> None:
+        self.release("0.2.1")
+        summary = self.release("0.1.5")
+        self.assertEqual([c["path"] for c in summary["changes"]], ["docs/user/releases/intentional/0.1.5.md"])
+        self.assertIn('version: "0.2.1"', self.changelog())
+
+    def test_a_pre_release_is_older_than_its_release(self) -> None:
+        self.release("1.0.0")
+        self.assertEqual(self.release("1.0.0-rc.1")["changelog_kept"], "1.0.0")
+        self.assertIsNone(self.release("1.0.1")["changelog_kept"])
+
+    def test_a_newer_release_must_bring_its_changelog(self) -> None:
+        self.release("0.2.0")
+        with self.assertRaises(pr.PublishError) as caught:
+            self.release("0.2.1", changelog=False)
+        self.assertIn("is from 0.2.0, and this release has no CHANGELOG.md", str(caught.exception))
+
+    def test_a_component_without_a_changelog_needs_none(self) -> None:
+        self.assertEqual(self.release("0.2.0", changelog=False)["changelog_kept"], None)
+
+    def test_check_finds_an_older_changelog_merged_after_a_newer_release(self) -> None:
+        # Two release pull requests opened from the same main, merged newest first.
+        self.release("0.2.1")
+        older = self.tmp / "older"
+        shutil.copytree(FIXTURES / "repo", older)
+        artifact = self.artifact("intentional-0.2.0")
+        pr.place("intentional", "0.2.0", artifact, older, DATE)
+        for rel in ["docs/user/changelogs/intentional.md", "docs/user/releases/intentional/0.2.0.md"]:
+            shutil.copy(older / rel, self.repo / rel)
+        problems = pr.check_repo(self.repo)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("is from 0.2.0, but the newest intentional release here is 0.2.1", problems[0])
+
+    def test_check_needs_the_version_in_the_changelog(self) -> None:
+        self.release("0.2.0")
+        (self.repo / "docs/user/changelogs/intentional.md").write_text("# Changelog\n")
+        self.assertIn("must say component: intentional", pr.check_repo(self.repo)[0])
+
+    def test_semver_precedence(self) -> None:
+        ordered = ["1.0.0-alpha", "1.0.0-alpha.1", "1.0.0-alpha.beta", "1.0.0-beta", "1.0.0-beta.2", "1.0.0-beta.11", "1.0.0-rc.1", "1.0.0", "1.0.1", "1.10.0"]
+        self.assertEqual(sorted(reversed(ordered), key=pr.semver_key), ordered)
 
 
 class InputTest(Workspace):
