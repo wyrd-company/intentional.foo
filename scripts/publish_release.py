@@ -1,0 +1,357 @@
+#!/usr/bin/env python3
+"""Place a component release's generated files into an intentional.foo checkout.
+
+The publish-release workflow (.github/workflows/publish-release.yml) runs this
+script; docs/developer/publish-release.md documents it for callers. It uses
+only the standard library, so it runs on a bare GitHub runner and is tested
+without GitHub (tests/test_publish_release.py).
+
+Subcommands:
+
+  place    Validate a release artifact and copy its files into the checkout:
+           schemas/**         -> public/schemas/**
+           CHANGELOG.md       -> docs/user/changelogs/<component>.md
+           release-notes.md   -> docs/user/releases/<component>/<version>.md,
+                                 with front matter added
+           Writes a JSON summary of what changed, and the pull request body.
+
+  payload  Build the GraphQL createCommitOnBranch request that commits the
+           changed files, so the commit is made, and signed, by GitHub.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import datetime as dt
+import json
+import os
+import re
+import stat
+import sys
+from pathlib import Path, PurePosixPath
+
+COMPONENTS = {
+    "intentional": "intentional",
+    "intentional-release": "Intentional Release",
+}
+
+# SemVer 2.0.0, from semver.org, without build metadata: build metadata does
+# not distinguish one release from another, so it cannot name a release page.
+SEMVER = re.compile(
+    r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
+    r"(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)"
+    r"(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?$"
+)
+DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# One segment of a schema's URL path: no leading dot, URL-safe characters.
+SEGMENT = re.compile(r"^[A-Za-z0-9_-][A-Za-z0-9._-]*$")
+
+SCHEMAS = "schemas"
+CHANGELOG = "CHANGELOG.md"
+NOTES = "release-notes.md"
+TOP_LEVEL = {SCHEMAS, CHANGELOG, NOTES}
+
+MAX_FILE_BYTES = 1024 * 1024
+MAX_FILES = 200
+
+
+class PublishError(Exception):
+    """The release cannot be published as given."""
+
+
+def validate_component(component: str) -> str:
+    if component not in COMPONENTS:
+        allowed = ", ".join(sorted(COMPONENTS))
+        raise PublishError(f"component {component!r} is not one of: {allowed}")
+    return component
+
+
+def validate_version(version: str) -> str:
+    if not SEMVER.fullmatch(version):
+        raise PublishError(
+            f"version {version!r} is not a SemVer version such as 1.2.3 or 1.2.3-rc.1 (no leading v, no +build metadata)"
+        )
+    return version
+
+
+def validate_date(date: str) -> str:
+    if not DATE.fullmatch(date):
+        raise PublishError(f"date {date!r} is not YYYY-MM-DD")
+    try:
+        dt.date.fromisoformat(date)
+    except ValueError as error:
+        raise PublishError(f"date {date!r} is not a real date: {error}") from None
+    return date
+
+
+def read_text(path: Path, label: str) -> str:
+    data = path.read_bytes()
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        raise PublishError(f"{label} is not UTF-8 text") from None
+    if "\x00" in text:
+        raise PublishError(f"{label} contains a NUL byte")
+    check_line_endings(data, label)
+    return text
+
+
+def check_line_endings(data: bytes, label: str) -> None:
+    # The repository stores text with LF endings (.gitattributes), and git would
+    # rewrite CR LF on commit, so a published file would not match its artifact.
+    if b"\r" in data:
+        raise PublishError(f"{label} has CR line endings; give it LF line endings")
+
+
+def scan_artifact(artifact: Path) -> dict[str, Path]:
+    """Return every file in the artifact by its POSIX path, refusing anything unexpected."""
+    if not artifact.is_dir() or artifact.is_symlink():
+        raise PublishError(f"artifact {artifact} is not a directory")
+    files: dict[str, Path] = {}
+    for root, dirs, names in os.walk(artifact, followlinks=False):
+        root_path = Path(root)
+        for name in sorted(dirs + names):
+            path = root_path / name
+            rel = PurePosixPath(path.relative_to(artifact).as_posix())
+            mode = path.lstat().st_mode
+            if stat.S_ISLNK(mode):
+                raise PublishError(f"artifact entry {rel} is a symbolic link")
+            if rel.parts[0] not in TOP_LEVEL:
+                raise PublishError(
+                    f"artifact entry {rel} is not expected; the artifact holds only {', '.join(sorted(TOP_LEVEL))}"
+                )
+            if stat.S_ISDIR(mode):
+                if rel.parts[0] != SCHEMAS:
+                    raise PublishError(f"artifact entry {rel} must be a file")
+                continue
+            if not stat.S_ISREG(mode):
+                raise PublishError(f"artifact entry {rel} is not a regular file")
+            if len(rel.parts) == 1 and rel.parts[0] == SCHEMAS:
+                raise PublishError(f"artifact entry {rel} must be a directory")
+            for segment in rel.parts:
+                if not SEGMENT.fullmatch(segment):
+                    raise PublishError(f"artifact path {rel} has a segment {segment!r} that is not allowed")
+            if path.stat().st_size > MAX_FILE_BYTES:
+                raise PublishError(f"artifact file {rel} is larger than {MAX_FILE_BYTES} bytes")
+            files[str(rel)] = path
+            if len(files) > MAX_FILES:
+                raise PublishError(f"artifact holds more than {MAX_FILES} files")
+    if NOTES not in files:
+        raise PublishError(f"artifact has no {NOTES}")
+    return files
+
+
+def front_matter_date(text: str) -> str | None:
+    """Return the date from a release page's front matter, if it has one."""
+    match = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
+    if not match:
+        return None
+    for line in match.group(1).splitlines():
+        found = re.match(r"^date:\s*\"?(\d{4}-\d{2}-\d{2})\"?\s*$", line)
+        if found:
+            return found.group(1)
+    return None
+
+
+def release_page(component: str, version: str, date: str, notes: str) -> str:
+    title = f"{COMPONENTS[component]} {version}"
+    body = notes.lstrip("\n")
+    if not body.endswith("\n"):
+        body += "\n"
+    return (
+        "---\n"
+        f"component: {component}\n"
+        f'version: "{version}"\n'
+        f'date: "{date}"\n'
+        f'title: "{title}"\n'
+        "---\n\n"
+        f"{body}"
+    )
+
+
+def repo_path(repo: Path, rel: str) -> Path:
+    """Return the path of rel in the repository, refusing a symbolic link anywhere on the way."""
+    path = repo
+    for part in PurePosixPath(rel).parts:
+        path = path / part
+        if path.is_symlink():
+            raise PublishError(f"{rel} in the repository passes through a symbolic link")
+    return path
+
+
+def write_if_changed(repo: Path, rel: str, content: bytes, changes: list[dict[str, str]]) -> None:
+    target = repo_path(repo, rel)
+    if target.exists():
+        if target.read_bytes() == content:
+            return
+        status = "updated"
+    else:
+        status = "added"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(content)
+    changes.append({"path": rel, "status": status})
+
+
+def place(component: str, version: str, artifact: Path, repo: Path, date: str | None, today: dt.date) -> dict:
+    validate_component(component)
+    validate_version(version)
+    if date:
+        validate_date(date)
+    files = scan_artifact(artifact)
+
+    notes = read_text(files[NOTES], NOTES)
+    if notes.startswith("---\n"):
+        raise PublishError(f"{NOTES} starts with front matter; give only the notes, and the page's front matter is added")
+    if not notes.strip():
+        raise PublishError(f"{NOTES} is empty")
+
+    planned: list[tuple[str, bytes]] = []
+    conflicts: list[str] = []
+
+    # Published schemas never change: a new one may be added, an existing one
+    # must match byte for byte. Check them all before writing anything.
+    for rel in sorted(name for name in files if name.startswith(SCHEMAS + "/")):
+        data = files[rel].read_bytes()
+        check_line_endings(data, f"artifact schema {rel}")
+        try:
+            json.loads(data.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError) as error:
+            raise PublishError(f"artifact schema {rel} is not JSON: {error}") from None
+        dest = f"public/{rel}"
+        existing = repo_path(repo, dest)
+        if existing.exists() and existing.read_bytes() != data:
+            conflicts.append(dest)
+        planned.append((dest, data))
+    if conflicts:
+        raise PublishError(
+            "these schemas are already published with different content, and a published schema never changes: "
+            + ", ".join(conflicts)
+            + ". Publish the change under a new schema version instead."
+        )
+
+    if CHANGELOG in files:
+        changelog = read_text(files[CHANGELOG], CHANGELOG)
+        planned.append((f"docs/user/changelogs/{component}.md", changelog.encode("utf-8")))
+
+    notes_dest = f"docs/user/releases/{component}/{version}.md"
+    if not date:
+        # Keep the date of a page already published, so a rerun changes nothing.
+        existing = repo_path(repo, notes_dest)
+        date = front_matter_date(existing.read_text("utf-8")) if existing.is_file() else None
+        date = validate_date(date) if date else today.isoformat()
+    planned.append((notes_dest, release_page(component, version, date, notes).encode("utf-8")))
+
+    changes: list[dict[str, str]] = []
+    for dest, data in planned:
+        write_if_changed(repo, dest, data, changes)
+
+    return {
+        "component": component,
+        "product": COMPONENTS[component],
+        "version": version,
+        "date": date,
+        "branch": f"publish/{component}/{version}",
+        "title": f"docs: publish {COMPONENTS[component]} {version}",
+        "changes": changes,
+    }
+
+
+def pr_body(summary: dict, run_url: str | None) -> str:
+    lines = [
+        f"Publishes the generated files of **{summary['product']} {summary['version']}** (released {summary['date']}): its JSON schemas, changelog and release notes.",
+        "",
+        "| File | Change |",
+        "|---|---|",
+    ]
+    lines += [f"| `{change['path']}` | {change['status']} |" for change in summary["changes"]]
+    if not summary["changes"]:
+        lines.append("| (none) | everything is already on `main` |")
+    lines += [
+        "",
+        "Every schema here is new, or identical to the one already on `main`: a published schema never changes, and the workflow refuses an artifact that would change one.",
+    ]
+    if run_url:
+        lines += ["", f"Opened by the publish-release workflow in {run_url}."]
+    return "\n".join(lines) + "\n"
+
+
+def commit_payload(summary: dict, repo: Path, repository: str, head_oid: str, run_url: str | None) -> dict:
+    if not re.fullmatch(r"[0-9a-f]{40}", head_oid):
+        raise PublishError(f"head oid {head_oid!r} is not a commit SHA")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
+        raise PublishError(f"repository {repository!r} is not owner/name")
+    root = repo.resolve()
+    additions = []
+    for change in summary["changes"]:
+        path = (root / change["path"]).resolve()
+        if root not in path.parents:
+            raise PublishError(f"changed path {change['path']} is outside the repository")
+        additions.append({"path": change["path"], "contents": base64.b64encode(path.read_bytes()).decode("ascii")})
+    if not additions:
+        raise PublishError("there is nothing to commit")
+    body = f"Generated by the {summary['product']} {summary['version']} release."
+    if run_url:
+        body += f"\n\nWorkflow run: {run_url}"
+    return {
+        "query": (
+            "mutation($input: CreateCommitOnBranchInput!) {"
+            " createCommitOnBranch(input: $input) { commit { oid url } } }"
+        ),
+        "variables": {
+            "input": {
+                "branch": {"repositoryNameWithOwner": repository, "branchName": summary["branch"]},
+                "message": {"headline": summary["title"], "body": body},
+                "expectedHeadOid": head_oid,
+                "fileChanges": {"additions": additions},
+            }
+        },
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    place_cmd = commands.add_parser("place", help="validate the artifact and place its files")
+    place_cmd.add_argument("--component", required=True)
+    place_cmd.add_argument("--version", required=True)
+    place_cmd.add_argument("--artifact", required=True, type=Path, help="the extracted artifact directory")
+    place_cmd.add_argument("--repo", required=True, type=Path, help="the intentional.foo checkout")
+    place_cmd.add_argument("--date", default="", help="release date, YYYY-MM-DD; default: kept from an existing page, else today (UTC)")
+    place_cmd.add_argument("--summary", required=True, type=Path, help="where to write the JSON summary")
+    place_cmd.add_argument("--body", type=Path, help="where to write the pull request body")
+    place_cmd.add_argument("--run-url", default="", help="the workflow run that published it, for the pull request body")
+
+    payload_cmd = commands.add_parser("payload", help="build the createCommitOnBranch GraphQL request")
+    payload_cmd.add_argument("--summary", required=True, type=Path)
+    payload_cmd.add_argument("--repo", required=True, type=Path)
+    payload_cmd.add_argument("--repository", required=True, help="owner/name")
+    payload_cmd.add_argument("--head-oid", required=True, help="the commit the branch points at")
+    payload_cmd.add_argument("--run-url", default="")
+    payload_cmd.add_argument("--output", required=True, type=Path)
+
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "place":
+            today = dt.datetime.now(dt.timezone.utc).date()
+            summary = place(args.component, args.version, args.artifact, args.repo, args.date or None, today)
+            args.summary.write_text(json.dumps(summary, indent=2) + "\n", "utf-8")
+            if args.body:
+                args.body.write_text(pr_body(summary, args.run_url or None), "utf-8")
+            for change in summary["changes"]:
+                print(f"{change['status']}: {change['path']}")
+            if not summary["changes"]:
+                print("nothing to change: the release is already published")
+        else:
+            summary = json.loads(args.summary.read_text("utf-8"))
+            payload = commit_payload(summary, args.repo, args.repository, args.head_oid, args.run_url or None)
+            args.output.write_text(json.dumps(payload) + "\n", "utf-8")
+    except PublishError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
