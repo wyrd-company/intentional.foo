@@ -19,3 +19,7 @@ const rewrite = (node, ctx) => {
 };
 
 export const docsLinks = { name: 'docs-links', link: rewrite, definition: rewrite };
+
+// A wide table scrolls sideways inside the page, so it takes keyboard focus
+// for a keyboard user to scroll it, as code blocks do.
+export const docsTables = { name: 'docs-tables', element: { filter: ['table'], visit(node, ctx) { ctx.setProperty(node, 'tabIndex', 0); } } };
