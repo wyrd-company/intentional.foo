@@ -10,7 +10,9 @@ Subcommands:
 
   place    Validate a release artifact and copy its files into the checkout:
            schemas/**         -> public/schemas/**
-           CHANGELOG.md       -> docs/user/changelogs/<component>.md
+           CHANGELOG.md       -> docs/user/changelogs/<component>.md, with
+                                 front matter naming the version it is from,
+                                 unless the one there is from a newer version
            release-notes.md   -> docs/user/releases/<component>/<version>.md,
                                  with front matter added
            Writes a JSON summary of what changed, and the pull request body.
@@ -82,6 +84,19 @@ def validate_version(version: str) -> str:
             f"version {version!r} is not a SemVer version such as 1.2.3 or 1.2.3-rc.1 (no leading v, no +build metadata)"
         )
     return version
+
+
+def semver_key(version: str) -> tuple:
+    """Return a key that sorts versions by SemVer precedence."""
+    match = SEMVER.fullmatch(version)
+    if not match:
+        raise PublishError(f"version {version!r} is not a SemVer version")
+    major, minor, patch, pre = match.groups()
+    if pre is None:
+        # A release ranks above every pre-release of it.
+        return (int(major), int(minor), int(patch), (1,))
+    ids = tuple((0, int(part), "") if part.isdigit() else (1, 0, part) for part in pre.split("."))
+    return (int(major), int(minor), int(patch), (0, ids))
 
 
 def validate_date(date: str) -> str:
@@ -293,6 +308,12 @@ def shift_headings(notes: str) -> str:
     return "\n".join(out)
 
 
+def changelog_page(component: str, version: str, changelog: str) -> str:
+    # The version says which release this snapshot of the changelog is from, so
+    # an older release's snapshot never replaces a newer one (see check_repo).
+    return f'---\ncomponent: {component}\nversion: "{version}"\n---\n\n{changelog.lstrip(chr(10))}'
+
+
 def release_page(component: str, version: str, date: str, notes: str) -> str:
     title = f"{COMPONENTS[component]} {version}"
     body = shift_headings(notes.lstrip("\n"))
@@ -385,12 +406,29 @@ def place(component: str, version: str, artifact: Path, repo: Path, date: str) -
         )
     check_schema_content(planned)
 
+    changelog_dest = f"{CHANGELOGS_DIR}/{component}.md"
+    existing_changelog = repo_path(repo, changelog_dest)
+    placed_version = None
+    if existing_changelog.is_file():
+        fields, _ = split_front_matter(existing_changelog.read_text("utf-8"))
+        placed_version = front_matter_fields(fields).get("version")
+        if placed_version and not SEMVER.fullmatch(placed_version):
+            raise PublishError(f"{changelog_dest} records version {placed_version!r}, which is not SemVer; fix it on main first")
+    newer_changelog = placed_version if placed_version and semver_key(placed_version) > semver_key(version) else None
     if CHANGELOG in files:
         changelog = read_text(files[CHANGELOG], CHANGELOG)
         if changelog.startswith("---\n"):
             raise PublishError(f"{CHANGELOG} starts with front matter; give only the changelog")
         refuse_raw_html(changelog, CHANGELOG)
-        planned.append((f"docs/user/changelogs/{component}.md", changelog.encode("utf-8")))
+        # The changelog on the site is from the newest release. Replaying an
+        # older release, or publishing a fix to an older line, keeps it.
+        if not newer_changelog:
+            planned.append((changelog_dest, changelog_page(component, version, changelog).encode("utf-8")))
+    elif placed_version and not newer_changelog:
+        raise PublishError(
+            f"{changelog_dest} is from {placed_version}, and this release has no {CHANGELOG}: "
+            f"include the changelog, so the site's changelog stays that of its newest release"
+        )
 
     notes_dest = f"docs/user/releases/{component}/{version}.md"
     planned.append((notes_dest, release_page(component, version, date, notes).encode("utf-8")))
@@ -398,6 +436,9 @@ def place(component: str, version: str, artifact: Path, repo: Path, date: str) -
     changes: list[dict[str, str]] = []
     for dest, data in planned:
         write_if_changed(repo, dest, data, changes)
+    problems = check_repo(repo)
+    if problems:
+        raise PublishError("the placed files fail the site's release check: " + "; ".join(problems))
 
     return {
         "component": component,
@@ -407,6 +448,7 @@ def place(component: str, version: str, artifact: Path, repo: Path, date: str) -
         "branch": f"publish/{component}/{version}",
         "title": f"docs: publish {COMPONENTS[component]} {version}",
         "changes": changes,
+        "changelog_kept": newer_changelog,
     }
 
 
@@ -423,14 +465,55 @@ def split_front_matter(text: str) -> tuple[str, str]:
     return match.group(1) or "", "\n" * match.group(0).count("\n") + text[match.end():]
 
 
+def front_matter_fields(front_matter: str) -> dict[str, str]:
+    """Read the simple `key: value` lines of front matter, with any quotes removed."""
+    fields = {}
+    for line in front_matter.splitlines():
+        found = re.match(r"^([A-Za-z_-]+):\s*(.*?)\s*$", line)
+        if found:
+            fields[found.group(1)] = re.sub(r'^"(.*)"$', r"\1", found.group(2))
+    return fields
+
+
 def check_repo(repo: Path) -> list[str]:
-    """Return one message for each release page or changelog in the checkout that place would refuse."""
+    """Return one message for each release page or changelog in the checkout that place would refuse.
+
+    Each changelog must be the snapshot from its component's newest release
+    here, so two release pull requests merged out of order cannot leave an
+    older changelog in place of a newer one.
+    """
     problems = []
     pages = sorted((repo / RELEASES_DIR).glob("*/*.md")) + sorted((repo / CHANGELOGS_DIR).glob("*.md"))
     for path in pages:
         rel = path.relative_to(repo).as_posix()
         _, body = split_front_matter(path.read_text("utf-8"))
         problems += [f"{rel}: {problem}" for problem in raw_html(body)]
+
+    newest: dict[str, str] = {}
+    for path in sorted((repo / RELEASES_DIR).glob("*/*.md")):
+        version = path.stem
+        if not SEMVER.fullmatch(version):
+            problems.append(f"{path.relative_to(repo).as_posix()}: {version!r} is not a SemVer version")
+            continue
+        component = path.parent.name
+        if component not in newest or semver_key(version) > semver_key(newest[component]):
+            newest[component] = version
+    for path in sorted((repo / CHANGELOGS_DIR).glob("*.md")):
+        rel = path.relative_to(repo).as_posix()
+        component = path.stem
+        fields = front_matter_fields(split_front_matter(path.read_text("utf-8"))[0])
+        version = fields.get("version")
+        if fields.get("component") != component:
+            problems.append(f"{rel}: its front matter must say component: {component}")
+        elif not version or not SEMVER.fullmatch(version):
+            problems.append(f"{rel}: its front matter must say which release it is from, such as version: \"1.2.3\"")
+        elif component not in newest:
+            problems.append(f"{rel}: is from {version}, but there is no release page for {component}")
+        elif version != newest[component]:
+            problems.append(
+                f"{rel}: is from {version}, but the newest {component} release here is {newest[component]}; "
+                f"publish the changelog from {newest[component]}"
+            )
     return problems
 
 
@@ -448,6 +531,8 @@ def pr_body(summary: dict, run_url: str | None) -> str:
         "",
         "Every schema here is new, or identical to the one already on `main`: a published schema never changes, and the workflow refuses an artifact that would change one.",
     ]
+    if summary.get("changelog_kept"):
+        lines += ["", f"The changelog on `main` is from {summary['changelog_kept']}, a newer release, so it is kept."]
     if run_url:
         lines += ["", f"Opened by the publish-release workflow in {run_url}."]
     return "\n".join(lines) + "\n"
@@ -520,6 +605,8 @@ def main(argv: list[str] | None = None) -> int:
                 args.body.write_text(pr_body(summary, args.run_url or None), "utf-8")
             for change in summary["changes"]:
                 print(f"{change['status']}: {change['path']}")
+            if summary["changelog_kept"]:
+                print(f"kept: the changelog on main, which is from the newer release {summary['changelog_kept']}")
             if not summary["changes"]:
                 print("nothing to change: the release is already published")
         elif args.command == "check":

@@ -13,7 +13,7 @@ The components are `intentional`, the command line tool in [wyrd-company/intenti
    | Artifact | Placed at |
    |---|---|
    | `schemas/<path>` | `public/schemas/<path>`, served at `https://intentional.foo/schemas/<path>` |
-   | `CHANGELOG.md` | `docs/user/changelogs/<component>.md`, verbatim |
+   | `CHANGELOG.md` | `docs/user/changelogs/<component>.md`, with front matter `component` and `version` added, unless the changelog there is from a newer release (see below) |
    | `release-notes.md` | `docs/user/releases/<component>/<version>.md`, with front matter `component`, `version`, `date` and `title` added |
 
 4. Commits the files through the GitHub API, so GitHub signs the commit as the App, on the branch `publish/<component>/<version>`, one commit on top of `main`.
@@ -54,7 +54,14 @@ The workflow refuses the artifact, and opens nothing, when:
 - `release-notes.md` is missing, empty, or starts with front matter, or `CHANGELOG.md` starts with front matter;
 - `release-notes.md` or `CHANGELOG.md` holds raw HTML outside code spans and fenced code blocks, such as `<div>`, `<img>` or `<!-- -->`. The site would render it as HTML, and these files come from another repository. Write it as Markdown, put it in code, or escape the `<` as `\<`. Where the check cannot tell a code span from HTML the way a Markdown parser would, it reads the text as HTML: an indented code block, a code span in a table that holds a `|`, or a paragraph with an unpaired backtick. Use a fenced code block there.
 
-`task check:releases`, part of `task check` and so of CI, runs the same HTML check over every file in `docs/user/releases/` and `docs/user/changelogs/`, so a hand edit or a merge cannot bring in what the workflow refuses.
+## The changelog is the newest release's
+
+The changelog on the site is the whole changelog as of the component's newest release, and its front matter `version` says which release that is. So that replaying an older release, or releasing a fix on an older line, never rolls it back:
+
+- When the changelog there is from a newer version than the one being published (by SemVer precedence, so `1.0.0-rc.1` is older than `1.0.0`), the workflow keeps it, places the older release's page and schemas, and says so in the pull request. A replay of an already published older release then changes nothing.
+- When the changelog there is from an older version, the release must include `CHANGELOG.md`, or the workflow refuses it. A component that has never published a changelog needs none.
+
+`task check:releases`, part of `task check` and so of CI, runs the same HTML check over every file in `docs/user/releases/` and `docs/user/changelogs/`, and checks each changelog's `version` is the newest release page of its component in `docs/user/releases/`. A hand edit or two release pull requests merged out of order, which would leave an older changelog in place of a newer one, then fail it. The workflow runs the check on what it placed before it opens a pull request.
 
 ## Calling it
 
