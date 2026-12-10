@@ -83,7 +83,7 @@ When your CI workflow succeeds for a push to the default branch with pending int
 1. `version.yml` applies the intents, commits the version to the default branch or the release pull request, and once the version commit has landed, tags it with `intentional tag --plan` and tells Intentional Release the release has started.
 2. Intentional Release starts `release.yml` at the release's tag. It checks the release with `intentional verify`, builds it once, and stages the files on the release's draft GitHub Release with their SHA-256 digests.
 3. `smoke.yml` tests the staged files.
-4. Intentional Release publishes the same files to each target, starting each next step when the steps before it have finished, and waits until each target serves the release before it starts the steps that follow it. Your release hooks run as steps of the release, and the announcement runs last.
+4. Intentional Release publishes the staged files to each target, except crates.io, where `cargo publish` packages the crate again (see [crates.io](release-chain.md#cratesio)). It starts each next step when the steps before it have finished, and waits until each target serves the release before it starts the steps that follow it. Your release hooks run as steps of the release, and the announcement runs last.
 
 A check on the tagged commit shows each step's state. A failed step holds the release; its Retry button runs the step again without starting the release over.
 
