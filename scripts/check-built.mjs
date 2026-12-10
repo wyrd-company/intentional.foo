@@ -4,10 +4,11 @@
 //  - every docs, product and release page links its Markdown copy, which is built and starts with a title; a product copy
 //    says what its page says;
 //  - llms.txt starts with a title and lists every Markdown copy of the docs and the releases, each of which resolves;
-//  - the release feed is well-formed XML whose item links are built pages;
+//  - the release feed parses as XML and its item links are built pages;
 //  - public/_headers serves the Markdown copies as text/markdown.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import path from 'node:path';
+import { XMLValidator } from 'fast-xml-parser';
 
 const dist = path.resolve(process.argv[2] ?? 'dist');
 const site = 'https://intentional.foo';
@@ -71,14 +72,10 @@ for (const file of pages.filter((f) => f.endsWith('.md'))) {
   if (!listed.includes(site + '/' + path.relative(dist, file))) fail(`llms.txt does not list ${'/' + path.relative(dist, file)}`);
 }
 
-// The release feed: balanced tags, and every item a built page.
+// The release feed: it parses as XML, and every item is a built page.
 const feed = read('releases.xml');
-const stack = [];
-for (const [, close, name, selfClose] of feed.replace(/<\?[\s\S]*?\?>/, '').matchAll(/<(\/?)([\w:]+)[^>]*?(\/?)>/g)) {
-  if (selfClose) continue;
-  if (!close) stack.push(name); else if (stack.pop() !== name) { fail(`releases.xml: </${name}> does not close its tag`); break; }
-}
-if (stack.length) fail('releases.xml: unclosed tags');
+const xml = XMLValidator.validate(feed);
+if (xml !== true) fail(`releases.xml is not well-formed XML: ${xml.err.msg} (line ${xml.err.line})`);
 for (const [, link] of feed.matchAll(/<item>[\s\S]*?<link>([^<]+)<\/link>/g)) {
   if (!htmlFiles.some((f) => site + url(f) === link)) fail(`releases.xml links ${link}, which is not built`);
 }
