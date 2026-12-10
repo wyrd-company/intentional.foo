@@ -1,37 +1,19 @@
 ---
+import { componentById } from '../../lib/site';
 import Layout from '../../components/site/Layout.astro';
 import Hero from '../../components/site/Hero.astro';
 import PreviewForm from '../../components/site/PreviewForm.astro';
+import { TAG, ADOPT_CMD, dests, levels, levelLabel, questions } from '../../lib/release-content';
 
 // The tag is the root of the
 // line; each step of one release is a node below it; at the approval the line
 // forks into five lanes, one for each destination, which rejoin when the same
 // build is everywhere. Then: approvers work in GitHub, setting a repository
 // up once, the ladder, and the early preview.
-const TAG = 'sample-cli@2.0.3';
-const dests = [
-  { id: 'gh', name: 'GitHub Releases', text: 'The build that staging tested is attached to the release.', done: 'Attached' },
-  { id: 'crates', name: 'crates.io', text: 'Published, then watched until people can really install it, however long the registry takes. cargo publish packages the crate again, so the staged file is not the one uploaded. After publishing, the service compares the registry\'s checksum with the staged digest.', done: 'Available', fails: true },
-  { id: 'npm', name: 'npm', text: 'Published, then confirmed available to install.', done: 'Available' },
-  { id: 'brew', name: 'Homebrew tap', text: 'Your tap gets the build that staging tested.', done: 'Available' },
-  { id: 'action', name: 'Action major tag', text: 'The floating major tag, v2, moves to this release.', done: 'Moved' },
-];
 const LANES = [1, 2, 3, 4];
-// Lowest first: each level adds to the one before it.
-const levels = [
-  { n: 1, id: 'versioned', name: 'Versioned', now: false, text: 'Releases that say what they change: versions, changelogs and verifiable tags from intentional.' },
-  { n: 2, id: 'tracked', name: 'Tracked', now: true, text: 'Every step followed from tag to publication. A failed one holds in view until re-run.' },
-  { n: 3, id: 'proven', name: 'Proven', now: false, text: 'Proof for later: who released what, from which commit and workflow, and what was checked.' },
-  { n: 4, id: 'gated', name: 'Gated', now: false, text: 'Production waits for a person you trust to approve the staged build, with one press in GitHub.' },
-];
-const questions = [
-  'Where do people get what this repository releases?',
-  'Do people outside this repository\'s maintainers install or use what it releases?',
-  'Does what this repository releases run inside other projects\' builds, CI or release workflows?',
-  'Do people sign in through what this repository releases, or trust it with their data, money or secrets?',
-];
+const component = componentById('intentional-release')!;
 ---
-<Layout title="Intentional Release: stop writing release glue for every repository" product="release" description="Intentional Release follows each tagged version until the build that staging tested is available everywhere your users get it, and holds, visibly, when a step fails. Approval and a record of who released what are planned. Early preview.">
+<Layout title="Intentional Release: stop writing release glue for every repository" product="release" description={component.description}>
   <Hero>
     <p class="s-product">Intentional Release <span class="s-label">Early preview</span></p>
     <h1><span class="s-node" data-reach aria-hidden="true"></span>Stop writing release glue for every repository.</h1>
@@ -120,7 +102,7 @@ const questions = [
 
     <div class="s-step">
       <h3><span class="s-node" data-reach aria-hidden="true"></span>Run the interview.</h3>
-      <code class="s-adopt-cmd"><span aria-hidden="true">$ </span>toha apply gh:wyrd-company/intentional-release#templates/release-chain .</code>
+      <code class="s-adopt-cmd"><span aria-hidden="true">$ </span>{ADOPT_CMD}</code>
       <p class="s-body">You get a chain of small workflows, one for each step, that you can follow, change and re-run alone, and a list of the setup your answers call for. Among other things, it asks:</p>
       <ol class="s-qs">
         {questions.map((q) => <li>{q}</li>)}
@@ -136,7 +118,7 @@ const questions = [
           <label class="s-lv" data-l={l.n}>
             <input type="radio" name="s-level" value={l.id} checked={l.id === 'tracked'} />
             <span class="s-lv-name"><span class="s-node" aria-hidden="true"></span>{l.name}</span>
-            <span class="s-lv-text"><b>{l.now ? 'Available now. ' : l.n === 1 ? 'Comes with Tracked. ' : 'Planned. '}</b>{l.n > 1 && <b>Adds: </b>}{l.text}</span>
+            <span class="s-lv-text"><b>{levelLabel(l)}</b>{l.n > 1 && <b>Adds: </b>}{l.text}</span>
           </label>
         ))}
       </fieldset>

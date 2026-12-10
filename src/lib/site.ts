@@ -36,7 +36,7 @@ export const components: Component[] = [
     repo: 'wyrd-company/intentional-release',
     path: '/release/',
     title: 'Intentional Release: stop writing release glue for every repository',
-    description: 'Intentional Release follows each tagged version until the build that staging tested is available everywhere your users get it, with the approval and record you choose. It holds, visibly, when a step fails. Early preview.',
+    description: 'Intentional Release follows each tagged version until the build that staging tested is available everywhere your users get it, and holds, visibly, when a step fails. Approval and a record of who released what are planned. Early preview.',
   },
 ];
 
