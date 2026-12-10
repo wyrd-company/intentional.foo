@@ -10,10 +10,10 @@
   <span>Search</span>
 </button>
 <dialog class="d-search" aria-labelledby="d-search-h" data-d-search>
-  <form method="dialog" class="d-search-bar">
+  <form class="d-search-bar">
     <h2 id="d-search-h" class="d-sr">Search the documentation</h2>
     <input type="search" class="d-search-input" placeholder="Search the docs" aria-label="Search the docs" aria-controls="d-search-results" autocomplete="off" spellcheck="false" />
-    <button class="d-search-close">Close</button>
+    <button type="button" class="d-search-close">Close</button>
   </form>
   <p class="d-search-status" role="status"></p>
   <ul id="d-search-results" class="d-search-results"></ul>
@@ -73,6 +73,9 @@
   const openDialog = () => { if (!dialog.open) { dialog.showModal(); input.select(); load(); } };
   open.hidden = false;
   open.addEventListener('click', openDialog);
+  // Enter in the field submits the form, which must not dismiss the dialog; Close and Escape do that.
+  dialog.querySelector('form')!.addEventListener('submit', (e) => e.preventDefault());
+  dialog.querySelector('.d-search-close')!.addEventListener('click', () => dialog.close());
   input.addEventListener('input', search);
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   document.addEventListener('keydown', (e) => {
