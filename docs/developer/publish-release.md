@@ -48,7 +48,8 @@ A rerun with the same artifact changes nothing. A rerun after `main` moved, or w
 The workflow refuses the artifact, and opens nothing, when:
 
 - it holds anything else at the top level, a symbolic link, or a path segment that starts with a dot or uses characters other than letters, digits, `.`, `_` and `-`;
-- a schema is not JSON, or a schema already published under the same path has different content: a published schema never changes, so publish the change under a new schema version;
+- a schema is not a JSON object whose `$id` is its URL, `https://intentional.foo/schemas/<path>`, which is the check the site's CI runs ([`scripts/check_schemas.py`](../../scripts/check_schemas.py)), so a dry run fails where the pull request would;
+- a schema already published under the same path has different content: a published schema never changes, so publish the change under a new schema version;
 - a file is not UTF-8, has CR line endings, or is larger than 1 MiB, or the artifact holds more than 200 files;
 - `release-notes.md` is missing, empty, or starts with front matter.
 
