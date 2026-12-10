@@ -13,7 +13,7 @@ The website for `intentional`, the release command line tool, and Intentional Re
 - A reader can install `intentional`, declare a change, release it and verify the release from the documentation alone.
 - All user documentation for the Intentional products lives in this repository: the `intentional` command line tool, Intentional Release, and possibly a third product repository. It is not published from the product repositories, so that it reads as one cohesive set.
 - The documentation in `docs/user/` is CC-BY-4.0. Everything else in the repository is all rights reserved, and nothing under another licence is added to it without a file in `LICENSES/`.
-- `https://intentional.foo/schemas/` serves the schema files whose URLs the `intentional` CLI hard-codes. The site does not serve them yet. Once they are added, they stay at those URLs.
+- `https://intentional.foo/schemas/` serves every schema address a released `intentional` or Intentional Release version wrote into a user's file, at that exact address, forever. `docs/schemas.md` records which addresses and why.
 
 ## Glossary
 
