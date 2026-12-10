@@ -9,43 +9,59 @@ const units = [
     id: 'sample-cli',
     kind: 'One manifest.',
     text: 'A Rust crate. Its version goes into its Cargo.toml.',
-    cfg: `sample-cli:
-  projections:
-    - adapter: toml
-      file: crates/cli/Cargo.toml
-      pointer: /package/version
-  tags:
-    primary:
-      template: "{id}@{version}"`,
+    cfg: `release-units:
+  sample-cli:
+    path: crates/cli
+    projections:
+      - adapter: cargo
+        file: Cargo.toml
+        mode: committed
+    tags:
+      primary:
+        role: primary
+        template: "{id}@{version}"`,
     tag: 'sample-cli@2.0.3', prev: 'sample-cli@2.0.2',
   },
   {
     id: 'sample-library',
     kind: 'Several.',
     text: 'A library published to several ecosystems. One decision gives every manifest the same number.',
-    cfg: `sample-library:
-  projections:
-    - adapter: npm
-      file: packages/library/package.json
-    - adapter: yaml
-      file: packages/library/pubspec.yaml
-      pointer: /version
-    # …one projection for each manifest
-  tags:
-    primary:
-      template: "{id}@{version}"`,
+    cfg: `release-units:
+  sample-library:
+    path: packages/library
+    projections:
+      - adapter: npm
+        file: package.json
+        mode: committed
+      - adapter: pub
+        file: pubspec.yaml
+        mode: committed
+      # …one projection for each manifest
+    tags:
+      primary:
+        role: primary
+        template: "{id}@{version}"`,
     tag: 'sample-library@1.5.0', prev: 'sample-library@1.4.0',
   },
   {
     id: 'sample-module',
     kind: 'None.',
     text: 'A Go module. No file carries its version, so the tag does. Same commands.',
-    cfg: `sample-module:
-  # No projections: the tag is the version.
-  tags:
-    primary:
-      template: "v{version}"`,
-    tag: 'v1.5.0', prev: 'v1.4.0',
+    cfg: `release-units:
+  sample-module:
+    path: .
+    projections:
+      - adapter: go
+        file: go.mod
+        mode: none
+    tags:
+      primary:
+        role: primary
+        template: "{id}@{version}"
+      go:
+        role: projection
+        template: "v{version}"`,
+    tag: 'sample-module@1.5.0', prev: 'sample-module@1.4.0',
   },
 ];
 
