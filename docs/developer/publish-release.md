@@ -16,10 +16,10 @@ The components are `intentional`, the command line tool in [wyrd-company/intenti
    | `CHANGELOG.md` | `docs/user/changelogs/<component>.md`, with front matter `component` and `version` added, unless the changelog there is from a newer release (see below) |
    | `release-notes.md` | `docs/user/releases/<component>/<version>.md`, with front matter `component`, `version`, `date` and `title` added |
 
-4. Commits the files through the GitHub API, so GitHub signs the commit as the App, on the branch `publish/<component>/<version>`, one commit on top of `main`.
+4. Commits the files through the GitHub API, so GitHub signs the commit as the App, as one commit on top of `main`. It makes the commit on a temporary branch, `publish-tmp/<component>/<version>/<run id>-<attempt>`, then, in one atomic update, points the branch `publish/<component>/<version>` at it and deletes the temporary branch.
 5. Opens a pull request against `main`, or updates the open one from that branch of wyrd-company/intentional.foo, and returns its URL. A pull request from a fork's branch of the same name is never taken for it.
 
-A rerun with the same artifact changes nothing. A rerun after `main` moved, or with a different artifact, resets the branch to `main` and commits again, so commits pushed to the branch by hand are lost. When everything is already on `main`, it opens no pull request and returns an empty URL.
+A rerun with the same artifact changes nothing. A rerun after `main` moved, or with a different artifact, replaces the branch's commit with a new one on top of `main`, so commits pushed to the branch by hand are lost. The branch only moves once the new commit exists, and only if it still points where it did when the run read it: a run that fails, or finds that the branch moved meanwhile, leaves the branch and its pull request as they were, and a rerun tries again. When everything is already on `main`, it opens no pull request and returns an empty URL.
 
 ## Inputs, secrets and outputs
 
@@ -101,6 +101,7 @@ jobs:
 ## The GitHub App
 
 - **Permissions:** repository Contents read and write, and Pull requests read and write. Metadata read comes with them. It needs nothing else, and no organisation permissions.
+- **Branches:** it creates and updates `publish/*` branches, and creates and deletes `publish-tmp/*` branches. A ruleset that restricts creating, updating or deleting branches must let the App do that for both.
 - **Installation:** on wyrd-company/intentional.foo only. The token the workflow mints is scoped to that one repository and those two permissions, whatever the installation allows.
 - **Secrets:** the App's Client ID and a private key, stored as Actions secrets in each calling repository (wyrd-company/intentional-cli and wyrd-company/intentional-release), or as organisation secrets shared with those two repositories only.
 - A pull request opened with the App's token triggers CI on intentional.foo, which a pull request opened with a `GITHUB_TOKEN` would not.
