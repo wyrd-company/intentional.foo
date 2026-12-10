@@ -11,6 +11,8 @@ allowBuilds:
   lefthook: false
   # Wrangler's local Workers runtime. Its install script only sets up the platform binary, and `wrangler pages deploy` never runs it.
   workerd: false
+  # sharp (0.35.5 through wrangler, 0.35.6 through astro) has no install script: its prebuilt binary comes as an optional dependency. pnpm still asks about it in an install that last allowed its build.
+  sharp: false
 
 onlyBuiltDependencies:
   - esbuild
