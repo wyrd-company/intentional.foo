@@ -195,11 +195,18 @@ const questions = [
       retryBox.hidden = true;
       againBox.hidden = true;
     }
+    // Move focus only when it is already inside the demo, then bring the control into view.
+    function moveFocus(el: HTMLElement) {
+      const a = document.activeElement;
+      if (!a || a === document.body || !route.contains(a)) return;
+      el.focus({ preventScroll: true });
+      el.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+    }
     function go(i: number) {
       if (i >= order.length) {
         set('done', 'done');
         againBox.hidden = false;
-        again.focus({ preventScroll: true });
+        moveFocus(again);
         say('Released. The same build is everywhere.');
         return;
       }
@@ -211,7 +218,7 @@ const questions = [
           set(id, 'failed', 'Failed. Held here');
           retryBox.hidden = false;
           say('crates.io failed. The release holds there until you re-run the step.');
-          retry.focus({ preventScroll: true });
+          moveFocus(retry);
           return;
         }
         set(id, 'done', row(id).querySelector<HTMLElement>('[data-state]')!.dataset.done);
