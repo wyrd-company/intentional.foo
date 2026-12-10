@@ -110,8 +110,11 @@ tasks:
     desc: "Check no published schema changed since BASE, such as `task check:schemas:immutable BASE=origin/main`"
     requires:
       vars: [BASE]
+    # BASE reaches the shell as an environment variable, quoted, so a branch name is never read as shell code.
+    env:
+      SCHEMA_BASE: "{{.BASE}}"
     cmds:
-      - python3 scripts/check_schemas.py immutable {{.BASE}}
+      - python3 scripts/check_schemas.py immutable "$SCHEMA_BASE"
 
   check:
     desc: Run everything CI runs, before pushing
