@@ -317,6 +317,11 @@ class PayloadTest(Workspace):
         self.assertEqual(base64.b64decode(first["contents"]), (self.repo / first["path"]).read_bytes())
         self.assertNotIn("deletions", data["fileChanges"])
 
+    def test_commits_on_another_branch(self) -> None:
+        summary = self.place(self.artifact("intentional-0.2.0"))
+        payload = pr.commit_payload(summary, self.repo, "o/r", "a" * 40, None, "publish-tmp/intentional/0.2.0/1-1")
+        self.assertEqual(payload["variables"]["input"]["branch"]["branchName"], "publish-tmp/intentional/0.2.0/1-1")
+
     def test_refuses_a_path_outside_the_repository(self) -> None:
         summary = {"product": "x", "version": "1.0.0", "branch": "b", "title": "t", "changes": [{"path": "../escape", "status": "added"}]}
         with self.assertRaises(pr.PublishError):

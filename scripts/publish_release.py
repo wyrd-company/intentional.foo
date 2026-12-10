@@ -538,7 +538,8 @@ def pr_body(summary: dict, run_url: str | None) -> str:
     return "\n".join(lines) + "\n"
 
 
-def commit_payload(summary: dict, repo: Path, repository: str, head_oid: str, run_url: str | None) -> dict:
+def commit_payload(summary: dict, repo: Path, repository: str, head_oid: str, run_url: str | None, branch: str | None = None) -> dict:
+    """Build the request that commits the changed files on top of head_oid, on branch (default: the publication branch)."""
     if not re.fullmatch(r"[0-9a-f]{40}", head_oid):
         raise PublishError(f"head oid {head_oid!r} is not a commit SHA")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
@@ -562,7 +563,7 @@ def commit_payload(summary: dict, repo: Path, repository: str, head_oid: str, ru
         ),
         "variables": {
             "input": {
-                "branch": {"repositoryNameWithOwner": repository, "branchName": summary["branch"]},
+                "branch": {"repositoryNameWithOwner": repository, "branchName": branch or summary["branch"]},
                 "message": {"headline": summary["title"], "body": body},
                 "expectedHeadOid": head_oid,
                 "fileChanges": {"additions": additions},
@@ -590,6 +591,7 @@ def main(argv: list[str] | None = None) -> int:
     payload_cmd.add_argument("--repo", required=True, type=Path)
     payload_cmd.add_argument("--repository", required=True, help="owner/name")
     payload_cmd.add_argument("--head-oid", required=True, help="the commit the branch points at")
+    payload_cmd.add_argument("--branch", default="", help="the branch to commit on; default: the publication branch")
     payload_cmd.add_argument("--run-url", default="")
     payload_cmd.add_argument("--output", required=True, type=Path)
 
@@ -618,7 +620,7 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
         else:
             summary = json.loads(args.summary.read_text("utf-8"))
-            payload = commit_payload(summary, args.repo, args.repository, args.head_oid, args.run_url or None)
+            payload = commit_payload(summary, args.repo, args.repository, args.head_oid, args.run_url or None, args.branch or None)
             args.output.write_text(json.dumps(payload) + "\n", "utf-8")
     except PublishError as error:
         print(f"error: {error}", file=sys.stderr)

@@ -171,32 +171,61 @@ jobs:
         run: |
           set -euo pipefail
           # The branch holds one commit on top of main. When it already holds
-          # exactly these files on top of this main, a rerun leaves it alone;
-          # otherwise it is reset to main and the commit is made again.
+          # exactly these files on top of this main, a rerun leaves it alone.
+          # Otherwise the new commit is made on a temporary branch first, and
+          # the publication branch moves to it only once it exists, and only if
+          # the branch is still where it was read here, so a failed run never
+          # leaves the open pull request without its files.
+          zero=0000000000000000000000000000000000000000
           head=""
+          current_tree=""
           if head=$(gh api "repos/$REPOSITORY/git/ref/heads/$BRANCH" --jq .object.sha 2>/dev/null); then
             current_tree=$(gh api "repos/$REPOSITORY/git/commits/$head" --jq .tree.sha)
           else
             head=""
-            current_tree=""
           fi
           if [ "$current_tree" = "$TREE" ]; then
             echo "$BRANCH already holds these files."
           else
-            if [ -n "$head" ]; then
-              gh api --method PATCH "repos/$REPOSITORY/git/refs/heads/$BRANCH" -f sha="$BASE" -F force=true > /dev/null
-            else
-              gh api --method POST "repos/$REPOSITORY/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$BASE" > /dev/null
-            fi
+            temp="publish-tmp/$COMPONENT/$VERSION/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            gh api --method POST "repos/$REPOSITORY/git/refs" -f ref="refs/heads/$temp" -f sha="$BASE" > /dev/null
+            trap 'gh api --method DELETE "repos/$REPOSITORY/git/refs/heads/$temp" > /dev/null 2>&1 || true' EXIT
             # Commit through the API, so GitHub signs the commit as the App.
             python3 "$GITHUB_WORKSPACE/publisher/scripts/publish_release.py" payload \
               --summary "$RUNNER_TEMP/summary.json" \
               --repo . \
               --repository "$REPOSITORY" \
+              --branch "$temp" \
               --head-oid "$BASE" \
               --run-url "$RUN_URL" \
               --output "$RUNNER_TEMP/payload.json"
-            gh api graphql --input "$RUNNER_TEMP/payload.json" --jq .data.createCommitOnBranch.commit.url
+            commit=$(gh api graphql --input "$RUNNER_TEMP/payload.json" --jq .data.createCommitOnBranch.commit.oid)
+            echo "Committed $commit"
+            # One atomic update: move the publication branch from the head read
+            # above (or create it, if it did not exist) and delete the temporary
+            # branch. If the branch moved since, GitHub changes neither.
+            jq -n \
+              --arg repository "$(gh api "repos/$REPOSITORY" --jq .node_id)" \
+              --arg branch "refs/heads/$BRANCH" \
+              --arg before "${head:-$zero}" \
+              --arg commit "$commit" \
+              --arg temp "refs/heads/$temp" \
+              --arg zero "$zero" \
+              '{
+                query: "mutation($repository: ID!, $updates: [RefUpdate!]!) { updateRefs(input: {repositoryId: $repository, refUpdates: $updates}) { clientMutationId } }",
+                variables: {
+                  repository: $repository,
+                  updates: [
+                    {name: $branch, beforeOid: $before, afterOid: $commit, force: true},
+                    {name: $temp, beforeOid: $commit, afterOid: $zero, force: true}
+                  ]
+                }
+              }' > "$RUNNER_TEMP/move.json"
+            if ! gh api graphql --input "$RUNNER_TEMP/move.json" > /dev/null; then
+              echo "::error title=publish-release::$BRANCH moved while this run built its commit, or could not be updated. It is left as it was; rerun to replace it with this release's commit."
+              exit 1
+            fi
+            echo "$BRANCH now points at $commit"
           fi
           # Only a pull request from this repository's own branch counts: a
           # fork's branch can have the same name. head=OWNER:BRANCH asks for
