@@ -33,6 +33,12 @@ jobs:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      # task lint runs both on .github/. Exact versions: Go verifies actionlint against its checksum database.
+      - name: Install actionlint and zizmor
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          pipx install zizmor==1.33.1
       - name: Check
         run: task check
       - name: Check no published schema changed

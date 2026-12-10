@@ -55,4 +55,4 @@ Each schema is a regular file (never a symlink) of JSON, and its `$id` is its UR
 
 ## Publishing a component release
 
-A release of `intentional` or Intentional Release opens a pull request here with its schemas, changelog and release notes, through the reusable workflow `publish-release.yml`. [docs/developer/publish-release.md](docs/developer/publish-release.md) says how a release workflow calls it. `task test` tests the script it runs, and `task lint:workflows` checks the workflows with actionlint and zizmor.
+A release of `intentional` or Intentional Release opens a pull request here with its schemas, changelog and release notes, through the reusable workflow `publish-release.yml`. [docs/developer/publish-release.md](docs/developer/publish-release.md) says how a release workflow calls it. `task test` tests the script it runs. `task lint` checks every workflow with actionlint and zizmor, so both must be installed to run it locally.
