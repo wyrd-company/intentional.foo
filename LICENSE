@@ -6,6 +6,8 @@ The website's code, design, copy and brand are not licensed for reuse. You may n
 
 The documentation in `docs/user/` is licensed under the Creative Commons Attribution 4.0 International licence (CC-BY-4.0). Its full text is in `docs/user/LICENSE`.
 
+The JSON schemas in `public/schemas/` and the documents that test them in `tests/schema-documents/` are licensed under the Apache License 2.0, as they are in the `intentional` command line tool that wrote them. Its full text is in `LICENSES/Apache-2.0.txt`.
+
 Third-party files, such as the fonts, carry their own licences. Each is in `LICENSES/`, and that licence applies to that file.
 
 When you submit a contribution to this repository, such as the text of an issue or a pull request, you license it to Wyrd Company under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0), so that Wyrd Company can use it. A contribution to the documentation in `docs/user/` is also released under CC-BY-4.0.

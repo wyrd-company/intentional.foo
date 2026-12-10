@@ -1,6 +1,6 @@
 # Published schemas
 
-`public/schemas/` serves the schemas whose addresses the `intentional` command line tool wrote into users' files. The rule: every `$schema` or `$id` address a released version wrote is served at that exact address, forever, and the schema there accepts every document any released version wrote with that address. Where versions shipped different definitions for one address, the served schema accepts what any of them accepts. [CONTRIBUTING.md](../CONTRIBUTING.md) says how a change is checked.
+`public/schemas/` serves the schemas whose addresses the `intentional` command line tool wrote into users' files. The rule: every `$schema` or `$id` address a released version wrote is served at that exact address, forever, and the schema there accepts every document any released version wrote with that address. Where versions shipped different definitions for one address, the served schema accepts what any of them accepts. [CONTRIBUTING.md](../CONTRIBUTING.md) says how a change is checked. The schemas, and the documents in `tests/schema-documents/` that test them, are licensed under the [Apache License 2.0](../LICENSES/Apache-2.0.txt), as in the `intentional` command line tool.
 
 ## How the addresses were found
 
