@@ -353,12 +353,17 @@ def write_if_changed(repo: Path, rel: str, content: bytes, changes: list[dict[st
     changes.append({"path": rel, "status": status})
 
 
-def check_schema_content(planned: list[tuple[str, bytes]]) -> None:
-    """Run the site's own schema check (scripts/check_schemas.py) on the schemas about to be placed."""
+def check_schema_content(planned: list[tuple[str, bytes]], repo: Path) -> None:
+    """Run the site's own schema check (scripts/check_schemas.py) on the schemas about to be placed, under the site's own routing files."""
     if not planned:
         return
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
+        for name in ("_headers", "_redirects"):
+            routing = repo / "public" / name
+            if routing.is_file():
+                (root / "public").mkdir(parents=True, exist_ok=True)
+                (root / "public" / name).write_bytes(routing.read_bytes())
         for dest, data in planned:
             path = root / dest
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -404,7 +409,7 @@ def place(component: str, version: str, artifact: Path, repo: Path, date: str) -
             + ", ".join(conflicts)
             + ". Publish the change under a new schema version instead."
         )
-    check_schema_content(planned)
+    check_schema_content(planned, repo)
 
     changelog_dest = f"{CHANGELOGS_DIR}/{component}.md"
     existing_changelog = repo_path(repo, changelog_dest)

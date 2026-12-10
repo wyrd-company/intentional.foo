@@ -30,6 +30,9 @@ class Workspace(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp)
         self.repo = self.tmp / "repo"
         shutil.copytree(FIXTURES / "repo", self.repo)
+        # The site's own routing files, which the schema check reads.
+        (self.repo / "public").mkdir(exist_ok=True)
+        shutil.copy(ROOT / "public" / "_headers", self.repo / "public" / "_headers")
 
     def artifact(self, name: str) -> Path:
         dest = self.tmp / name
@@ -172,6 +175,7 @@ class ChangelogVersionTest(Workspace):
         self.release("0.2.1")
         older = self.tmp / "older"
         shutil.copytree(FIXTURES / "repo", older)
+        shutil.copy(ROOT / "public" / "_headers", older / "public" / "_headers")
         artifact = self.artifact("intentional-0.2.0")
         pr.place("intentional", "0.2.0", artifact, older, DATE)
         for rel in ["docs/user/changelogs/intentional.md", "docs/user/releases/intentional/0.2.0.md"]:
