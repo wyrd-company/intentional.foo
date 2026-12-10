@@ -226,7 +226,3 @@ intentional skill
 ```
 
 The output is a valid `SKILL.md` and can be installed directly into an agent's skill directory. Keeping the guide in the binary makes its command and safety guidance travel with the CLI version it describes.
-
-## GitHub Action
-
-[Run intentional in GitHub Actions](release-automation.md) covers the Action, its commands and its inputs.
