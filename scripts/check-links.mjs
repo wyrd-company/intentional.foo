@@ -9,6 +9,9 @@ const dist = path.resolve(process.argv[2] ?? 'dist');
 const site = 'https://intentional.foo';
 const design = /github\.com\/wyrd-company\/[^/]+\/(blob|tree)\/[^/]+\/docs\/(specifications|designs|decisions|domain-models|policies)\//;
 
+// Old addresses that now redirect, and where each must lead.
+const redirects = { '/docs/release/': '/docs/release/adopt/', '/docs/verify/': '/docs/cli/release-verification/' };
+
 const files = [];
 const walk = (dir) => readdirSync(dir).forEach((name) => {
   const p = path.join(dir, name);
@@ -43,6 +46,10 @@ for (const file of files) {
       problems.push(`${page}: ${ref} has no #${url.hash.slice(1)} on its page`);
     }
   }
+}
+for (const [from, to] of Object.entries(redirects)) {
+  const file = target(from);
+  if (!file || !readFileSync(file, 'utf8').includes(`url=${to}`)) problems.push(`${from} does not redirect to ${to}`);
 }
 if (problems.length) {
   console.error(problems.join('\n'));
