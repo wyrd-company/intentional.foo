@@ -1,11 +1,13 @@
 # Do not install a version published in the last 3 days (minutes).
 minimumReleaseAge: 4320
 
-# Only packages that compile or fetch native code may run install scripts.
-# @wyrd-company/intentional downloads its binary from the GitHub release of the same version and checks it against the release's SHA256SUMS.
+# Only packages that compile or fetch native code may run install scripts. Each one allowed says why.
 allowBuilds:
+  # The intentional CLI: downloads its prebuilt binary from the GitHub release of the same version and checks it against the release's SHA256SUMS. It compiles nothing.
   '@wyrd-company/intentional': true
+  # Astro's bundler: checks its prebuilt platform binary is installed.
   esbuild: true
+  # Astro's image service: checks its prebuilt libvips binary is installed, and builds from source only when none fits the platform.
   sharp: true
   # Its install script only runs `lefthook install`, which `task install` runs.
   lefthook: false
