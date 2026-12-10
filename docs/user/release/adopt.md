@@ -33,7 +33,7 @@ For each target you choose, it asks which release unit the target publishes, whe
 - crates.io: each crate, listing a crate before any crate that depends on it, and "Do the crates download files from the GitHub Release when they build or install?"
 - npm: each package; "Smoke test the npm packages through a stand-in registry?"; and "Do the npm packages download files from the GitHub Release when they install?"
 - Homebrew: "Which GitHub repository is the Homebrew tap?", "Where is the formula in the tap?", "Which action writes the Homebrew formula?" and "Does the formula download its files from the GitHub Release?"
-- The root Action's floating major tag: "Does the Action install its release's files from the GitHub Release?" If it does, also choose `github-release`, with the same release unit as the Action; the interview stops otherwise. It then asks for the inputs its smoke test uses, as `name=value`, leaving the inputs that choose what the Action installs at their defaults.
+- The root Action's floating major tag: "Does the Action install its release's files from the GitHub Release?" If it does, also choose `github-release`, with the same release unit as the Action, and give one of its builds a Linux smoke runner, such as `ubuntu-latest` or `ubuntu-24.04-arm`, to supply the files the Action's smoke test installs; the interview stops otherwise. It then asks for the inputs its smoke test uses, as `name=value`, leaving the inputs that choose what the Action installs at their defaults.
 
 A target that downloads files from the GitHub Release is published only once the GitHub Release is public. Then the interview asks:
 
@@ -106,7 +106,7 @@ When your CI workflow succeeds for a push to the default branch with pending int
 3. `smoke.yml` tests the staged files.
 4. Intentional Release publishes the staged files to each target, except crates.io, where `cargo publish` packages the crate again (see [crates.io](release-chain.md#cratesio)). It starts each next step when the steps before it have finished, and waits until each target serves the release before it starts the steps that follow it. Your release hooks run as steps of the release, and the announcement runs last.
 
-A check on the tagged commit shows each step's state. A failed step holds the release; its Retry button runs the step again without starting the release over. A run of the step that you start by hand, or re-run directly in GitHub, fails before it does any work and points you to the release check.
+A check on the tagged commit shows each step's state. A failed step holds the release; its Retry button runs the step again without starting the release over. A run of the step that you start by hand, or re-run directly in GitHub, does none of the step's work; use Retry instead.
 
 ## Update the template
 
