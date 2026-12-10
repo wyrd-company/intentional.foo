@@ -42,6 +42,12 @@ tasks:
       - pnpm exec rumdl check .
       - pnpm exec ryl check .
       - pnpm exec ryl format --check .
+      - task: lint:release
+
+  lint:release:
+    desc: Check the Intentional configuration, the pending change intents and the version (needs the release tags)
+    cmds:
+      - pnpm exec intentional check
 
   lint:commit-msg:
     desc: Check a commit message follows Conventional Commits
