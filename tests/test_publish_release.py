@@ -1,4 +1,4 @@
-"""Tests for scripts/publish_release.py, run with `task test:publish`."""
+"""Tests for scripts/publish_release.py, run with `task test`."""
 
 from __future__ import annotations
 
