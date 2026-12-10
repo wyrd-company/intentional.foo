@@ -198,7 +198,12 @@ jobs:
               --output "$RUNNER_TEMP/payload.json"
             gh api graphql --input "$RUNNER_TEMP/payload.json" --jq .data.createCommitOnBranch.commit.url
           fi
-          url=$(gh pr list --repo "$REPOSITORY" --head "$BRANCH" --base main --state open --json url --jq '.[0].url // ""')
+          # Only a pull request from this repository's own branch counts: a
+          # fork's branch can have the same name. head=OWNER:BRANCH asks for
+          # this repository's branch, and the jq filter checks it again.
+          url=$(gh api --method GET "repos/$REPOSITORY/pulls" \
+            -f head="${REPOSITORY%%/*}:$BRANCH" -f base=main -f state=open \
+            --jq '[.[] | select(.head.repo.full_name == env.REPOSITORY and .head.ref == env.BRANCH and .base.repo.full_name == env.REPOSITORY)][0].html_url // ""')
           if [ -n "$url" ]; then
             gh pr edit "$url" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md" > /dev/null
             echo "Updated $url"

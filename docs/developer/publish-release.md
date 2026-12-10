@@ -17,7 +17,7 @@ The components are `intentional`, the command line tool in [wyrd-company/intenti
    | `release-notes.md` | `docs/user/releases/<component>/<version>.md`, with front matter `component`, `version`, `date` and `title` added |
 
 4. Commits the files through the GitHub API, so GitHub signs the commit as the App, on the branch `publish/<component>/<version>`, one commit on top of `main`.
-5. Opens a pull request against `main`, or updates the open one from that branch, and returns its URL.
+5. Opens a pull request against `main`, or updates the open one from that branch of wyrd-company/intentional.foo, and returns its URL. A pull request from a fork's branch of the same name is never taken for it.
 
 A rerun with the same artifact changes nothing. A rerun after `main` moved, or with a different artifact, resets the branch to `main` and commits again, so commits pushed to the branch by hand are lost. When everything is already on `main`, it opens no pull request and returns an empty URL.
 
