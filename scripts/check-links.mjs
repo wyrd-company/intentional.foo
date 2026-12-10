@@ -4,11 +4,10 @@
 // decision records, domain models) in a source repository.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import path from 'node:path';
+import { isDesignLink } from './design-links.mjs';
 
 const dist = path.resolve(process.argv[2] ?? 'dist');
 const site = 'https://intentional.foo';
-const design = /github\.com\/wyrd-company\/[^/]+\/(blob|tree)\/[^/]+\/docs\/(specifications|designs|decisions|domain-models|policies)\//;
-
 // Old addresses that now redirect, and where each must lead.
 const redirects = { '/docs/release/': '/docs/release/adopt/', '/docs/verify/': '/docs/cli/release-verification/' };
 
@@ -36,7 +35,7 @@ for (const file of files) {
   const page = '/' + path.relative(dist, file).replace(/index\.html$/, '').replace(/\.html$/, '/');
   for (const [, attr, raw] of html.matchAll(/\s(href|src|poster|action)="([^"]*)"/g)) {
     const ref = raw.replace(/&amp;/g, '&');
-    if (design.test(ref)) { problems.push(`${page}: links into a design document: ${ref}`); continue; }
+    if (isDesignLink(ref)) { problems.push(`${page}: links into a design document: ${ref}`); continue; }
     let url;
     try { url = new URL(ref, site + page); } catch { problems.push(`${page}: unparseable ${attr}: ${ref}`); continue; }
     if (url.origin !== site) continue;
