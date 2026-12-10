@@ -10,7 +10,7 @@ description: Learn, use and look up intentional, the release command line tool, 
 - Start with [Get started](cli/get-started.md), a ten-minute tutorial from a new repository to a verified release.
 - [Install intentional](cli/install.md) with Homebrew, Cargo or npm.
 - [Initialize a repository](cli/initialization.md), including one that has released before, or [adopt a Changesets repository](cli/changesets-adoption.md).
-- [Release changes](cli/usage.md) and [verify a release](cli/release-verification.md).
+- [Release changes](cli/usage.md), [verify a release](cli/release-verification.md), and [run intentional in GitHub Actions](cli/release-automation.md).
 - Look up the [configuration](cli/config.md) and the [supported platforms](cli/platforms.md), or read [how Intentional works](cli/overview.md).
 
 ## Intentional Release

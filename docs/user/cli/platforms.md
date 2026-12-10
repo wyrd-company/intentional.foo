@@ -16,7 +16,7 @@ Each GitHub Release carries a native archive for these platform and architecture
 | macOS | arm64 | `intentional-macos-arm64.tar.gz` |
 | Windows | x64 | `intentional-windows-x86_64.zip` |
 
-On any other platform, install with Cargo or build from source. Cargo requires Rust 1.88 or later.
+On any other platform, install with Cargo or build from source. Cargo requires Rust 1.88 or later. The GitHub Action runs on Linux x64 and arm64 runners.
 
 ## Linux GNU compatibility
 
