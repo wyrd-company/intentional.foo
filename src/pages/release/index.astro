@@ -308,7 +308,7 @@ const questions = [
   .site .s-btn.is-call:hover { text-decoration:none; transform:translateY(-5px); box-shadow:0 8px 0 var(--edge), 0 16px 34px var(--shade-lift); }
   .site .s-btn.is-call:active { transform:translateY(3px); box-shadow:0 0 0 var(--edge), 0 3px 8px var(--shade-press); }
   .site .s-btn.is-call:focus-visible { outline:3px solid var(--ink); outline-offset:8px; }
-  .site .s-btn.is-call::after { content:''; position:absolute; inset:-7px; border-radius:inherit; border:3px solid var(--ink); opacity:0; pointer-events:none; animation:s-ring 1.8s ease-out infinite; }
+  .site .s-btn.is-call::after { content:''; position:absolute; inset:-7px; border-radius:inherit; border:3px solid var(--ink); opacity:0; pointer-events:none; animation:s-ring 1.8s ease-out 2; }
   .site .s-btn.is-call.is-still::after { animation-play-state:paused; }
   @keyframes s-ring { 0% { opacity:.55; transform:scale(.97); } 100% { opacity:0; transform:scale(1.16); } }
   @media (prefers-reduced-motion: reduce) { .site .s-btn.is-call { transition:none; } .site .s-btn.is-call::after { animation:none; opacity:.3; } }
