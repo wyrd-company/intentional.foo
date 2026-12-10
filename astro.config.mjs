@@ -3,6 +3,8 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
+import { satteri } from '@astrojs/markdown-satteri';
+import { docsLinks } from './src/lib/docs-links.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -44,6 +46,10 @@ export default defineConfig({
       },
     },
   ],
+  markdown: {
+    // Links between docs pages point at their Markdown files; this makes them the pages' URLs.
+    processor: satteri({ mdastPlugins: [docsLinks] }),
+  },
   server: {
     host: '0.0.0.0',
   },

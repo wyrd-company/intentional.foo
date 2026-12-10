@@ -1,6 +1,8 @@
 ---
 title: Adopt a repository
 description: Set a repository up for Intentional Release from a short interview.
+kind: how-to
+early-preview: true
 ---
 
 Intentional Release takes a tagged version from your repository to everywhere your users get it. You adopt it once per repository: answer an interview, commit the small workflows it writes, and install the Intentional Release GitHub App.

@@ -1,0 +1,28 @@
+---
+// Every docs page, from its Markdown in docs/user/. The docs home,
+// docs/user/index.md, is /docs/; every other page is /docs/<its path>/.
+import { getCollection, render } from 'astro:content';
+import DocsLayout from '../../components/docs/DocsLayout.astro';
+import PreviewForm from '../../components/docs/PreviewForm.astro';
+import { sectionOf } from '../../components/docs/sections';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('docs');
+  return entries.map((entry) => ({ params: { slug: entry.id === 'index' ? undefined : entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const preview = entry.data['early-preview'];
+const toc = preview ? [...headings, { depth: 2, slug: 'early-preview', text: 'Join the early preview' }] : headings;
+---
+<DocsLayout title={entry.data.title} description={entry.data.description} section={sectionOf(entry.id)} current={entry.id} headings={toc}>
+  <Content />
+  {preview && (
+    <>
+      <h2 id="early-preview">Join the early preview</h2>
+      <p>Intentional Release is in early preview. Leave your email address to join it.</p>
+      <PreviewForm id="d-docs" />
+    </>
+  )}
+</DocsLayout>

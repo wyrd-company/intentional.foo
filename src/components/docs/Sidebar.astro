@@ -1,30 +1,22 @@
 ---
-// One section's pages, grouped, on a thin line. Written pages hang from the
-// line as open nodes; the current page is the filled one. Pages not written
-// yet sit beside the line in grey, without a node or a link. Reference has no
-// written page, so its tab cannot open; while it cannot, its pages are listed
-// under the current section's so that every page in nav.ts is shown.
-import { sections, type Section } from './sections';
-interface Props { section: Section['id']; current: string }
-const { section, current } = Astro.props;
-const here = sections.find((s) => s.id === section)!;
-const tail = sections.filter((s) => s.id !== section && s.id === 'reference' && !s.groups.some((g) => g.pages.some((p) => p.built)));
+// A section's pages, grouped, on a thin line. Each page hangs from the line
+// as an open node; the current page is the filled one. The docs home, which
+// belongs to no section, lists every section.
+import type { Section } from './sections';
+interface Props { sections: Section[]; current: string }
+const { sections, current } = Astro.props;
 ---
-<div class="d-side">
-  {[here, ...tail].map((s, n) => (
-    <div class:list={['d-side-sec', { 'is-tail': n > 0 }]}>
-      <p class="d-side-title">{s.title}{s.badge && <span class="d-badge">{s.badge}</span>}{n > 0 && <span class="d-soon-note">Not written yet</span>}</p>
+<div class:list={['d-side', { 'is-all': sections.length > 1 }]}>
+  {sections.map((s) => (
+    <div class="d-side-sec">
+      <p class="d-side-title">{s.title}{s.badge && <span class="d-badge">{s.badge}</span>}</p>
       {s.groups.map((g) => (
         <div class="d-group">
           <p class="d-group-h">{g.title}</p>
           <ul class="d-rail">
             {g.pages.map((p) => (
-              <li class:list={{ 'is-built': p.built, 'is-here': p.slug === current }}>
-                {p.built ? (
-                  <a href={p.href} aria-current={p.slug === current ? 'page' : undefined}>{p.title}</a>
-                ) : (
-                  <span class="d-soon" title="Not written yet">{p.title}<span class="d-sr"> (not written yet)</span></span>
-                )}
+              <li class:list={['is-built', { 'is-here': p.id === current }]}>
+                <a href={p.href} aria-current={p.id === current ? 'page' : undefined}>{p.title}</a>
               </li>
             ))}
           </ul>
