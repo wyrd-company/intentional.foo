@@ -81,3 +81,5 @@ tasks:
       - task: build
       # Every link, image and #fragment in the built site resolves.
       - node scripts/check-links.mjs
+      # Every page's head, its Markdown copy, llms.txt and the release feed.
+      - node scripts/check-built.mjs

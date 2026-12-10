@@ -1,0 +1,18 @@
+---
+// Every release of both products, newest first.
+import DocsLayout from '../../components/docs/DocsLayout.astro';
+import ReleaseList from '../../components/docs/ReleaseList.astro';
+import { releasesOf } from '../../lib/releases';
+import { components, changelogHref } from '../../lib/site';
+
+const releases = await releasesOf();
+---
+<DocsLayout title="Releases" description="What changed in each release of intentional and Intentional Release, newest first." current="releases" headings={[{ depth: 2, slug: 'by-product', text: 'By product' }, { depth: 2, slug: 'subscribe', text: 'Subscribe' }]} eyebrow="Releases" pager={false} markdown="/releases/index.md">
+  <ReleaseList releases={releases} />
+  <h2 id="by-product">By product</h2>
+  <ul>
+    {components.map((c) => <li><a href={`/releases/${c.id}/`}>{c.name}</a>: its releases and <a href={changelogHref(c.id)}>full changelog</a></li>)}
+  </ul>
+  <h2 id="subscribe">Subscribe</h2>
+  <p>The <a href="/releases.xml">release feed</a> carries every release of both products as RSS.</p>
+</DocsLayout>

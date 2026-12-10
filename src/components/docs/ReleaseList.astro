@@ -1,0 +1,31 @@
+---
+// A list of releases, newest first, each with its component, version and date;
+// or, when there are none, what this page is and where to look meanwhile.
+import { components, releasesHref, type Component } from '../../lib/site';
+import { githubReleases, isoDate, componentName, type Release } from '../../lib/releases';
+interface Props { releases: Release[]; only?: Component }
+const { releases, only } = Astro.props;
+const where = only ? [only] : components;
+---
+{releases.length === 0 ? (
+  <div class="d-empty">
+    <p>No release of {only ? only.name : 'either product'} has been published here yet. Release notes appear on this page as each release is made.</p>
+    <p>Meanwhile, read {where.map((c, i) => <>{i > 0 && ' or '}<a href={githubReleases(c)}>{c.name}'s releases on GitHub</a></>)}.</p>
+  </div>
+) : (
+  <ul class="d-releases">
+    {releases.map((r) => (
+      <li>
+        <a href={releasesHref(r.data.component, r.data.version)}>{r.data.title}</a>
+        <span class="d-release-meta">{!only && <>{componentName(r.data.component)} · </>}{r.data.version} · <time datetime={isoDate(r.data.date)}>{isoDate(r.data.date)}</time></span>
+      </li>
+    ))}
+  </ul>
+)}
+<style is:global>
+  .docs .d-empty { border-top: 2px solid var(--ink); padding-top: 16px; }
+  .docs .d-releases { list-style: none; margin: 0; padding: 0; }
+  .docs .d-releases li { padding: 14px 0; border-top: 1px solid var(--rule); }
+  .docs .d-releases li > a { font-weight: 700; font-size: 19px; letter-spacing: -.01em; }
+  .docs .d-release-meta { display: block; font: 500 14px var(--font-mono); color: var(--mute); }
+</style>

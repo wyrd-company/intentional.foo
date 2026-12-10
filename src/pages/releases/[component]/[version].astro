@@ -1,0 +1,18 @@
+---
+// One release's notes.
+import { render } from 'astro:content';
+import DocsLayout from '../../../components/docs/DocsLayout.astro';
+import { componentById, changelogHref } from '../../../lib/site';
+import { isoDate, releasesOf } from '../../../lib/releases';
+
+export async function getStaticPaths() {
+  return (await releasesOf()).map((release) => ({ params: { component: release.data.component, version: release.data.version }, props: { release } }));
+}
+const { release } = Astro.props;
+const component = componentById(release.data.component)!;
+const { Content, headings } = await render(release);
+---
+<DocsLayout title={release.data.title} description={`${component.name} ${release.data.version}, released ${isoDate(release.data.date)}.`} current="releases" headings={headings} eyebrow={`Releases / ${component.name}`} pager={false} report={component.section} markdown={`/releases/${component.id}/${release.data.version}.md`}>
+  <Content />
+  <p><a href={`/releases/${component.id}/`}>All releases of {component.name}</a> · <a href={changelogHref(component.id)}>Full changelog</a></p>
+</DocsLayout>

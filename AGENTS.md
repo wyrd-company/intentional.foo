@@ -31,6 +31,7 @@ The website for `intentional`, the release command line tool, and Intentional Re
 └── .agents/skills/design-prototyping/  # Redesigning the site by building alternatives
 ```
 
+- Machine-readable: every page has a Markdown copy beside it (`.md`), `/llms.txt` lists them, `/releases.xml` is the release feed, and `scripts/check-built.mjs` (in `task check`) checks them. Release notes and changelogs in `docs/user/releases/` and `docs/user/changelogs/` render at `/releases/`.
 - Checks: `task check`. [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
 - Write copy from the [concepts](https://github.com/wyrd-company/intentional/tree/main/concepts), [jobs](https://github.com/wyrd-company/intentional/tree/main/jobs) and [personas](https://github.com/wyrd-company/intentional/tree/main/personas) in the product repository, wyrd-company/intentional, and write how it looks from `DESIGN.md`. A change to either starts there, not in the pages.
 - The user documentation is written here, not in the product repositories: `docs/user/cli/` for `intentional`, `docs/user/release/` for Intentional Release. A page is a Markdown file whose folder is its section and whose front matter (`kind`, `order`) places it in the navigation; link between pages by their `.md` files. Follow the user documentation standard, and check CLI facts against the CLI's `--help` and specification.

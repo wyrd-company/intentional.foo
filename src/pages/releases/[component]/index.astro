@@ -1,0 +1,15 @@
+---
+// One component's releases, newest first, and the way to its full changelog.
+import DocsLayout from '../../../components/docs/DocsLayout.astro';
+import ReleaseList from '../../../components/docs/ReleaseList.astro';
+import { releasesOf } from '../../../lib/releases';
+import { components, changelogHref } from '../../../lib/site';
+
+export const getStaticPaths = () => components.map((component) => ({ params: { component: component.id }, props: { component } }));
+const { component } = Astro.props;
+const releases = await releasesOf(component);
+---
+<DocsLayout title={`${component.name} releases`} description={`What changed in each release of ${component.name}, newest first.`} current="releases" headings={[]} eyebrow="Releases" pager={false} report={component.section} markdown={`/releases/${component.id}/index.md`}>
+  <ReleaseList releases={releases} only={component} />
+  <p>The <a href={changelogHref(component.id)}>full changelog</a> lists every change of every release in one page. <a href="/releases.xml">Subscribe to the release feed</a>.</p>
+</DocsLayout>
