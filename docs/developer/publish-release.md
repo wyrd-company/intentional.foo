@@ -8,7 +8,7 @@ The components are `intentional`, the command line tool in [wyrd-company/intenti
 
 1. Downloads the artifact the caller uploaded earlier in the same run.
 2. Mints a token for wyrd-company/intentional.foo alone, with contents and pull requests write, from the GitHub App's credentials.
-3. Checks out `main` and runs [`scripts/publish_release.py`](../../scripts/publish_release.py), which validates the artifact and places its files:
+3. Checks out [`scripts/publish_release.py`](../../scripts/publish_release.py) at the commit the caller pinned the workflow to, and `main` beside it. The script validates the artifact and places its files in `main`:
 
    | Artifact | Placed at |
    |---|---|
@@ -96,7 +96,7 @@ jobs:
       app-private-key: ${{ secrets.INTENTIONAL_FOO_APP_PRIVATE_KEY }}
 ```
 
-`site-files/` holds `release-notes.md`, `CHANGELOG.md` and `schemas/` at its top level. Pin the reusable workflow to a commit SHA, as every action is pinned. The workflow runs the copy of `scripts/publish_release.py` on intentional.foo's `main`, so the layout above is the one `main` accepts.
+`site-files/` holds `release-notes.md`, `CHANGELOG.md` and `schemas/` at its top level. Pin the reusable workflow to a commit SHA, as every action is pinned. The workflow runs `scripts/publish_release.py` from that same commit, found from `job.workflow_sha`, so the pin fixes the code that runs as well as the workflow, and the files are compared with and committed on top of `main`. The pull request's CI on intentional.foo still checks the result against `main`'s own checks.
 
 ## The GitHub App
 

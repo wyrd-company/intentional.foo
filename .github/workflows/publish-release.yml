@@ -93,7 +93,21 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
 
-      - name: Check out intentional.foo
+      # The code that runs comes from this workflow's own commit, the one the
+      # caller pinned, not from main. job.workflow_* name the called workflow;
+      # github.workflow_sha would name the caller's.
+      - name: Check out the publishing code at this workflow's commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: publisher
+          sparse-checkout: scripts
+          token: ${{ steps.app-token.outputs.token || github.token }}
+          persist-credentials: false
+
+      # main is what the release is compared with and committed on top of.
+      - name: Check out intentional.foo main
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
           repository: wyrd-company/intentional.foo
@@ -105,9 +119,16 @@ jobs:
       - name: Place the release files
         id: place
         working-directory: site
+        env:
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
         run: |
           set -euo pipefail
-          python3 scripts/publish_release.py place \
+          publisher="$GITHUB_WORKSPACE/publisher"
+          if [ -z "$WORKFLOW_SHA" ] || [ "$(git -C "$publisher" rev-parse HEAD)" != "$WORKFLOW_SHA" ]; then
+            echo "::error title=publish-release::Cannot check out this workflow's own commit (job.workflow_sha is '$WORKFLOW_SHA')."
+            exit 1
+          fi
+          python3 "$publisher/scripts/publish_release.py" place \
             --component "$COMPONENT" \
             --version "$VERSION" \
             --date "$RELEASE_DATE" \
@@ -168,7 +189,7 @@ jobs:
               gh api --method POST "repos/$REPOSITORY/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$BASE" > /dev/null
             fi
             # Commit through the API, so GitHub signs the commit as the App.
-            python3 scripts/publish_release.py payload \
+            python3 "$GITHUB_WORKSPACE/publisher/scripts/publish_release.py" payload \
               --summary "$RUNNER_TEMP/summary.json" \
               --repo . \
               --repository "$REPOSITORY" \

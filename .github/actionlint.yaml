@@ -1,0 +1,6 @@
+# actionlint 1.7.12 does not know the job context's workflow identity properties, which GitHub documents: https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#job-context
+# publish-release.yml uses them to check out its own commit. Remove this when actionlint knows them.
+paths:
+  .github/workflows/publish-release.yml:
+    ignore:
+      - 'property "workflow_(sha|repository)" is not defined in object type'
