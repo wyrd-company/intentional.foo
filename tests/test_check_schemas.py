@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,15 @@ def schema(rel: str, **extra) -> str:
     return json.dumps({"$id": check_schemas.URL_BASE + rel, **extra}) + "\n"
 
 
+HEADERS = """/*.md
+  Content-Type: text/markdown; charset=utf-8
+
+/schemas/*
+  Content-Type: application/schema+json
+  Access-Control-Allow-Origin: *
+"""
+
+
 class Repo:
     """A throwaway git repository with a main branch."""
 
@@ -23,6 +33,8 @@ class Repo:
         self.git("config", "user.email", "test@example.com")
         self.git("config", "user.name", "Test")
         self.git("config", "commit.gpgsign", "false")
+        (self.root / "public").mkdir()
+        (self.root / "public" / "_headers").write_text(HEADERS, encoding="utf-8")
 
     def git(self, *args: str) -> None:
         subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
@@ -119,6 +131,110 @@ class SymlinkTest(unittest.TestCase):
         public.rename(real)
         public.symlink_to(real, target_is_directory=True)
         self.assertIn("public: a symlink", self.check()[0])
+
+
+class RoutingTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.repo = Repo(self._tmp.name)
+        self.repo.write("0.2/config", schema("0.2/config"))
+        self.public = self.repo.root / "public"
+
+    def check(self):
+        return check_schemas.check_content(self.repo.root)
+
+    def redirect(self, rule: str):
+        (self.public / "_redirects").write_text(f"/old /new 301\n{rule}\n", encoding="utf-8")
+        return self.check()
+
+    def test_redirects_that_could_match_a_schema_fail(self):
+        for source in (
+            "/schemas/0.2/config",
+            "/schemas/*",
+            "/schemas",
+            "/sch*",
+            "/*",
+            "/:lang/*",
+            "/:lang/0.2/config",
+            "/SCHEMAS/0.2/config",
+            "/%73chemas/*",
+            "https://intentional.foo/schemas/*",
+            "https://:sub.intentional.foo/*",
+        ):
+            with self.subTest(source=source):
+                problems = self.redirect(f"{source} /elsewhere 301")
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn("public/_redirects:2", problems[0])
+
+    def test_redirects_elsewhere_pass(self):
+        for source in ("/docs/*", "/schemasx", "/release/:page", "/docs/:page/schemas/*"):
+            with self.subTest(source=source):
+                self.assertEqual(self.redirect(f"{source} /elsewhere 301"), [])
+
+    def test_comments_in_redirects_are_ignored(self):
+        self.assertEqual(self.redirect("# /schemas/* /elsewhere 301"), [])
+
+    def test_a_header_that_changes_the_response_fails(self):
+        with (self.public / "_headers").open("a", encoding="utf-8") as headers:
+            headers.write("\n/schemas/0.2/*\n  Location: /elsewhere\n")
+        problems = self.check()
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("sets location on /schemas/0.2/config", problems[0])
+
+    def test_a_wrong_content_type_fails(self):
+        with (self.public / "_headers").open("a", encoding="utf-8") as headers:
+            headers.write("\n/*\n  Content-Type: text/html\n")
+        problems = self.check()
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("content-type", problems[0])
+
+    def test_a_removed_cors_header_fails(self):
+        with (self.public / "_headers").open("a", encoding="utf-8") as headers:
+            headers.write("\n/schemas/:version/config\n  ! Access-Control-Allow-Origin\n")
+        self.assertIn("access-control-allow-origin", self.check()[0])
+
+
+class BuiltTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.repo = Repo(self._tmp.name)
+        self.repo.write("0.2/config", schema("0.2/config"))
+        self.repo.write("config.yml", schema("config.yml"))
+        # What Astro does with public/: copy it into dist/.
+        self.dist = self.repo.root / "dist"
+        shutil.copytree(self.repo.root / "public", self.dist)
+
+    def check(self):
+        return check_schemas.check_built(self.repo.root, self.dist)
+
+    def test_an_exact_copy_passes(self):
+        self.assertEqual(self.check(), [])
+
+    def test_changed_bytes_fail(self):
+        (self.dist / "schemas" / "config.yml").write_text(schema("config.yml", title="x"), encoding="utf-8")
+        problems = self.check()
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("dist/schemas/config.yml: differs", problems[0])
+
+    def test_a_missing_file_fails(self):
+        (self.dist / "schemas" / "0.2" / "config").unlink()
+        self.assertIn("dist/schemas/0.2/config: not built", self.check()[0])
+
+    def test_a_page_beside_a_schema_fails(self):
+        (self.dist / "schemas" / "0.2" / "config.html").write_text("<p>hi</p>", encoding="utf-8")
+        problems = self.check()
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("dist/schemas/0.2/config.html: built but not in public/schemas/", problems[0])
+
+    def test_a_built_redirect_fails(self):
+        (self.dist / "_redirects").write_text("/schemas/* /elsewhere 302\n", encoding="utf-8")
+        self.assertIn("dist/_redirects:1", self.check()[0])
+
+    def test_a_worker_fails(self):
+        (self.dist / "_worker.js").write_text("export default {}", encoding="utf-8")
+        self.assertIn("Pages Function", self.check()[0])
 
 
 class ImmutableTest(unittest.TestCase):
