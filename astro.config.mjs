@@ -11,27 +11,37 @@ export default defineConfig({
     // The 404 and the signup confirmation are noindex, so they stay out of the sitemap too.
     sitemap({ filter: (page) => !/\/(404|waitlist-confirmed)\/?$/.test(page) }),
   ],
-  // Self-hosted fonts: Astro downloads these from Fontsource at build time and
-  // serves them from the site, with metric-adjusted fallbacks. Only the weights
-  // the styles use, and the Latin subset.
+  // Self-hosted fonts, from the Fontsource packages at the versions in the
+  // lockfile, so a build never fetches a font. Astro serves them from the site
+  // with metric-adjusted fallbacks. Only the weights the styles use, and the
+  // Latin subset.
   fonts: [
     {
-      provider: fontProviders.fontsource(),
+      provider: fontProviders.local(),
       name: 'Instrument Sans',
       cssVariable: '--font-sans',
-      weights: [400, 500, 600, 700],
-      styles: ['normal'],
-      subsets: ['latin'],
       fallbacks: ['system-ui', 'sans-serif'],
+      options: {
+        variants: [
+          { weight: 400, style: 'normal', src: ['@fontsource/instrument-sans/files/instrument-sans-latin-400-normal.woff2'] },
+          { weight: 500, style: 'normal', src: ['@fontsource/instrument-sans/files/instrument-sans-latin-500-normal.woff2'] },
+          { weight: 600, style: 'normal', src: ['@fontsource/instrument-sans/files/instrument-sans-latin-600-normal.woff2'] },
+          { weight: 700, style: 'normal', src: ['@fontsource/instrument-sans/files/instrument-sans-latin-700-normal.woff2'] },
+        ],
+      },
     },
     {
-      provider: fontProviders.fontsource(),
+      provider: fontProviders.local(),
       name: 'JetBrains Mono',
       cssVariable: '--font-mono',
-      weights: [400, 500, 700],
-      styles: ['normal'],
-      subsets: ['latin'],
       fallbacks: ['ui-monospace', 'monospace'],
+      options: {
+        variants: [
+          { weight: 400, style: 'normal', src: ['@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2'] },
+          { weight: 500, style: 'normal', src: ['@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2'] },
+          { weight: 700, style: 'normal', src: ['@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2'] },
+        ],
+      },
     },
   ],
   server: {
