@@ -108,4 +108,4 @@ The hooks of one release run at the same time, and the hooks of releases of diff
 
 ## Retry a hook
 
-Press Retry on the release check, or, in GitHub, re-run all of the hook run's jobs, as Retry does. A re-run of only its failed jobs does no work of the hook's, because the hook job runs only in the attempt whose own `verify` job asked Intentional Release.
+Press Retry on the release check. Retry re-runs every job of the hook's `run-<hook>.yml` run, so its `verify` job asks Intentional Release again in the same attempt as the hook's work. A run of `run-<hook>.yml` that you start by hand, or re-run directly in GitHub, stops before it does the hook's work and points you to the release check.
