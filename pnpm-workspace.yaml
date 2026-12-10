@@ -17,3 +17,11 @@ supportedArchitectures:
   libc:
     - current
     - musl
+
+# Advisories judged unreachable here, each ignored until its review date. Remove an entry once a fix can be installed.
+auditConfig:
+  ignoreGhsas:
+    # css-what 7.0.0, through astro > svgo > css-select 6, which needs css-what 7. The fix is css-what 8.1.0, which css-select 6 does not accept. svgo only parses this repository's own SVGs at build time, so no outside input reaches the selector parser. Review by 2027-01-10, or when Astro updates svgo.
+    - GHSA-4x64-245j-54h4
+    - GHSA-2xp8-p559-r942
+    - GHSA-9j36-46c5-8qff
