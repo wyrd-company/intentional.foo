@@ -7,7 +7,7 @@ const { id } = Astro.props;
 const confirmed = new URL('/waitlist-confirmed/', Astro.site).href;
 ---
 <div class="s-ep" data-s-ep>
-  <form data-s-ep-form action="https://api.staticforms.dev/submit" method="POST" novalidate>
+  <form data-s-ep-form action="https://api.staticforms.dev/submit" method="POST">
     <input type="hidden" name="apiKey" value="sf_3ha45db65ai25lcglfme20fj" />
     <input type="hidden" name="redirectTo" value={confirmed} />
     <input type="hidden" name="subject" value="Intentional Release early preview" />
@@ -43,6 +43,8 @@ const confirmed = new URL('/waitlist-confirmed/', Astro.site).href;
     });
     addEventListener('pageshow', (e) => { if (e.persisted) { sent = false; button.disabled = false; } });
     input.addEventListener('input', () => { err.textContent = ''; input.removeAttribute('aria-invalid'); });
+    // Without JavaScript the browser's own validation still runs; the custom message replaces it only once the handler above is attached.
+    form.noValidate = true;
   });
 </script>
 <style is:global>
