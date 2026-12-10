@@ -28,7 +28,7 @@ A rerun with the same artifact changes nothing. A rerun after `main` moved, or w
 | `component` | input, string | yes | `intentional` or `intentional-release` |
 | `version` | input, string | yes | The version released, SemVer without a leading `v` or build metadata, such as `0.2.0` or `1.0.0-rc.1` |
 | `artifact` | input, string | yes | The name of the artifact uploaded earlier in the same run |
-| `date` | input, string | no | The release date, `YYYY-MM-DD`. Default: the date of a page already published for this version, else today in UTC |
+| `date` | input, string | yes | The release date, `YYYY-MM-DD`, such as the date of the release's tag. It is the date on the release page, so pass the same date on every retry of a release |
 | `dry-run` | input, boolean | no | Validate and place the files and show the diff, but open no pull request. Default `false`. Needs no secrets |
 | `app-client-id` | secret | unless dry run | The Client ID of the GitHub App |
 | `app-private-key` | secret | unless dry run | A private key of the GitHub App |
@@ -63,6 +63,7 @@ jobs:
       contents: write
     outputs:
       version: ${{ steps.release.outputs.version }}
+      date: ${{ steps.release.outputs.date }}
     steps:
       # ... release, then gather the generated files:
       - uses: actions/upload-artifact@<sha>  # vX.Y.Z
@@ -79,6 +80,7 @@ jobs:
       component: intentional
       version: ${{ needs.release.outputs.version }}
       artifact: intentional-foo
+      date: ${{ needs.release.outputs.date }}
     secrets:
       app-client-id: ${{ secrets.INTENTIONAL_FOO_APP_CLIENT_ID }}
       app-private-key: ${{ secrets.INTENTIONAL_FOO_APP_PRIVATE_KEY }}

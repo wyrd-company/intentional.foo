@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import base64
 import contextlib
-import datetime as dt
 import io
 import json
 import os
@@ -20,7 +19,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import publish_release as pr  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures" / "publish-release"
-TODAY = dt.date(2026, 12, 9)
+DATE = "2026-12-09"
 
 
 class Workspace(unittest.TestCase):
@@ -37,8 +36,8 @@ class Workspace(unittest.TestCase):
         shutil.copytree(FIXTURES / name, dest)
         return dest
 
-    def place(self, artifact: Path, component: str = "intentional", version: str = "0.2.0", date: str | None = None) -> dict:
-        return pr.place(component, version, artifact, self.repo, date, TODAY)
+    def place(self, artifact: Path, component: str = "intentional", version: str = "0.2.0", date: str = DATE) -> dict:
+        return pr.place(component, version, artifact, self.repo, date)
 
     def assertRefused(self, artifact: Path, message: str, **kwargs) -> None:
         with self.assertRaises(pr.PublishError) as caught:
@@ -87,13 +86,10 @@ class PlaceTest(Workspace):
         self.assertIn('title: "Intentional Release 1.0.0"', page)
         self.assertIn('date: "2026-12-09"', page)
 
-    def test_rerun_changes_nothing_and_keeps_the_first_date(self) -> None:
+    def test_rerun_changes_nothing(self) -> None:
         artifact = self.artifact("intentional-0.2.0")
-        first = self.place(artifact)
-        self.assertEqual(first["date"], "2026-12-09")
-        later = pr.place("intentional", "0.2.0", artifact, self.repo, None, dt.date(2026, 12, 20))
-        self.assertEqual(later["changes"], [])
-        self.assertEqual(later["date"], "2026-12-09")
+        self.place(artifact)
+        self.assertEqual(self.place(artifact)["changes"], [])
 
     def test_an_explicit_date_updates_the_page(self) -> None:
         artifact = self.artifact("intentional-0.2.0")
@@ -138,6 +134,9 @@ class InputTest(Workspace):
         for version in ["v1.0.0", "1.0", "01.0.0", "1.0.0+build.1", "1.0.0-", "1.0.0/../x", "1.0.0\n", " 1.0.0"]:
             with self.subTest(version=version), self.assertRaises(pr.PublishError):
                 pr.validate_version(version)
+
+    def test_a_date_is_required(self) -> None:
+        self.assertRefused(self.artifact("intentional-0.2.0"), "is not YYYY-MM-DD", date="")
 
     def test_date(self) -> None:
         self.assertEqual(pr.validate_date("2026-02-28"), "2026-02-28")
@@ -297,7 +296,7 @@ class CommandLineTest(Workspace):
     def test_an_error_exits_nonzero_with_a_message(self) -> None:
         code, _, err = self.run_main(
             "place", "--component", "nope", "--version", "0.2.0", "--artifact", str(self.tmp),
-            "--repo", str(self.repo), "--summary", str(self.tmp / "s.json"),
+            "--repo", str(self.repo), "--date", DATE, "--summary", str(self.tmp / "s.json"),
         )
         self.assertEqual(code, 1)
         self.assertIn("error: component 'nope'", err)
