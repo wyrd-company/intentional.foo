@@ -2,7 +2,9 @@
 minimumReleaseAge: 4320
 
 # Only packages that compile or fetch native code may run install scripts.
+# @wyrd-company/intentional downloads its binary from the GitHub release of the same version and checks it against the release's SHA256SUMS.
 allowBuilds:
+  '@wyrd-company/intentional': true
   esbuild: true
   sharp: true
   # Its install script only runs `lefthook install`, which `task install` runs.
@@ -13,6 +15,7 @@ allowBuilds:
 onlyBuiltDependencies:
   - esbuild
   - sharp
+  - '@wyrd-company/intentional'
 
 # ryl ships only a musl binary for linux-x64, and its static binary runs on glibc too.
 supportedArchitectures:
