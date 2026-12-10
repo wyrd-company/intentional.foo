@@ -21,6 +21,16 @@ Open a pull request against `main`. Its description says what changed and why, a
 
 By submitting a contribution you license it to Wyrd Company as [LICENSE](LICENSE) says.
 
+## Recording a change
+
+The site is versioned with [`intentional`](https://intentional.foo/) as one release unit, `intentional-foo`, whose version lives in `package.json`. A change a visitor can see or use, such as a new page, a fixed page or new documentation, records a change intent in the same pull request:
+
+```sh
+pnpm exec intentional add --release-unit intentional-foo:minor --message "Add the install guide for intentional."
+```
+
+The bump says how significant the change is: `major` breaks something a reader relied on, `minor` adds a capability and `patch` fixes a defect. Before 1.0.0, `major` gives `0.(x+1).0` and the others give `0.x.(y+1)`. Write the message as the line a reader of the changelog should see, and commit the new file under `.intentional/intents/` with the change. A change nobody sees, such as a tooling or CI change, needs no intent. Never edit the version in `package.json` or `CHANGELOG.md` by hand: `intentional apply` writes both when a release is prepared. `task check` validates the intents.
+
 ## Checking a change
 
 Run every check CI runs, before pushing:
