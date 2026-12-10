@@ -1,16 +1,20 @@
 ---
 title: Documentation
-description: How to use intentional and Intentional Release.
+description: Learn, use and look up intentional, the release command line tool, and Intentional Release, the release service.
 ---
 
 ## intentional
 
-`intentional` versions a repository from the changes you declare, and records each release as annotated Git tags.
+`intentional` versions a repository from the changes you declare, writes the versions into your manifests and changelogs, and records each release as annotated Git tags you can verify.
 
-- [Get started](cli/get-started.md)
+- Start with [Get started](cli/get-started.md), a ten-minute tutorial from a new repository to a verified release.
+- [Install intentional](cli/install.md) with Homebrew, Cargo or npm.
+- [Initialize a repository](cli/initialization.md), including one that has released before, or [adopt a Changesets repository](cli/changesets-adoption.md).
+- [Release changes](cli/usage.md), [verify a release](cli/release-verification.md), and [run intentional in GitHub Actions](cli/release-automation.md).
+- Look up the [configuration](cli/config.md) and the [supported platforms](cli/platforms.md), or read [how Intentional works](cli/overview.md).
 
 ## Intentional Release
 
-Intentional Release takes a tagged version from your repository to everywhere your users get it.
+Intentional Release takes a tagged version from your repository to everywhere your users get it. It is in early preview.
 
-- [Adopt a repository](release/adopt.md)
+- [Adopt a repository](release/adopt.md) from a short interview.
