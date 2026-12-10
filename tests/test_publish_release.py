@@ -294,5 +294,24 @@ class CommandLineTest(Workspace):
         self.assertIn("error: component 'nope'", err)
 
 
+class HeadingTest(unittest.TestCase):
+    def test_notes_starting_at_h3_start_at_h2(self) -> None:
+        notes = "### Features\n\n- one\n\n#### Detail\n"
+        self.assertEqual(pr.shift_headings(notes), "## Features\n\n- one\n\n### Detail\n")
+
+    def test_notes_starting_at_h1_start_at_h2(self) -> None:
+        self.assertEqual(pr.shift_headings("# Fixes\n"), "## Fixes\n")
+
+    def test_fenced_code_is_left_alone(self) -> None:
+        notes = "### Changed\n\n```sh\n# a shell comment\n```\n"
+        self.assertEqual(pr.shift_headings(notes), "## Changed\n\n```sh\n# a shell comment\n```\n")
+
+    def test_notes_without_headings_are_unchanged(self) -> None:
+        self.assertEqual(pr.shift_headings("Fixed a bug.\n"), "Fixed a bug.\n")
+
+    def test_hash_without_a_space_is_not_a_heading(self) -> None:
+        self.assertEqual(pr.shift_headings("### A\n#tag\n"), "## A\n#tag\n")
+
+
 if __name__ == "__main__":
     unittest.main()
