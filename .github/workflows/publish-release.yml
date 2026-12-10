@@ -1,0 +1,195 @@
+name: Publish release
+
+# A reusable workflow. A component's release workflow (intentional-cli or
+# intentional-release) calls it, in the caller's own run, to open a pull
+# request here with the release's generated files. How to call it, and what
+# the artifact holds, is in docs/developer/publish-release.md.
+
+on:
+  workflow_call:
+    inputs:
+      component:
+        description: "The component released: intentional or intentional-release"
+        required: true
+        type: string
+      version:
+        description: "The version released, SemVer without a leading v, such as 0.2.0"
+        required: true
+        type: string
+      artifact:
+        description: "The name of an Actions artifact uploaded earlier in the same run, holding release-notes.md and optionally CHANGELOG.md and schemas/"
+        required: true
+        type: string
+      date:
+        description: "The release date, YYYY-MM-DD. Default: kept from a page already published for this version, else today (UTC)"
+        required: false
+        type: string
+        default: ""
+      dry-run:
+        description: "Validate and place the files, and show the diff, but open no pull request. Needs no secrets"
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      app-client-id:
+        description: "The Client ID of the GitHub App installed on wyrd-company/intentional.foo"
+        required: false
+      app-private-key:
+        description: "A private key of that GitHub App"
+        required: false
+    outputs:
+      pull-request-url:
+        description: "The URL of the pull request opened or updated; empty when the release is already on main, or on a dry run"
+        value: ${{ jobs.publish.outputs.pull-request-url }}
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The job needs no GITHUB_TOKEN permissions: the artifact is in the same
+    # run, and everything on intentional.foo uses the App's token.
+    permissions: {}
+    concurrency:
+      group: publish-release-${{ inputs.component }}-${{ inputs.version }}
+      cancel-in-progress: false
+    outputs:
+      pull-request-url: ${{ steps.publish.outputs.pull-request-url }}
+    env:
+      REPOSITORY: wyrd-company/intentional.foo
+      COMPONENT: ${{ inputs.component }}
+      VERSION: ${{ inputs.version }}
+      RELEASE_DATE: ${{ inputs.date }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Download the release artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: ${{ inputs.artifact }}
+          path: ${{ runner.temp }}/release-artifact
+
+      - name: Require the App credentials
+        if: ${{ !inputs.dry-run }}
+        env:
+          APP_CLIENT_ID: ${{ secrets.app-client-id }}
+          APP_PRIVATE_KEY: ${{ secrets.app-private-key }}
+        run: |
+          if [ -z "$APP_CLIENT_ID" ] || [ -z "$APP_PRIVATE_KEY" ]; then
+            echo "::error title=publish-release::Pass the secrets app-client-id and app-private-key, or set dry-run: true."
+            exit 1
+          fi
+
+      - name: Mint a token for intentional.foo
+        id: app-token
+        if: ${{ !inputs.dry-run }}
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ secrets.app-client-id }}
+          private-key: ${{ secrets.app-private-key }}
+          owner: wyrd-company
+          repositories: intentional.foo
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Check out intentional.foo
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        with:
+          repository: wyrd-company/intentional.foo
+          ref: main
+          path: site
+          token: ${{ steps.app-token.outputs.token || github.token }}
+          persist-credentials: false
+
+      - name: Place the release files
+        id: place
+        working-directory: site
+        run: |
+          set -euo pipefail
+          python3 scripts/publish_release.py place \
+            --component "$COMPONENT" \
+            --version "$VERSION" \
+            --date "$RELEASE_DATE" \
+            --artifact "$RUNNER_TEMP/release-artifact" \
+            --repo . \
+            --summary "$RUNNER_TEMP/summary.json" \
+            --body "$RUNNER_TEMP/body.md" \
+            --run-url "$RUN_URL"
+          git add --all -- public/schemas docs/user/changelogs docs/user/releases
+          {
+            echo "### Publish $COMPONENT $VERSION"
+            echo
+            echo '```'
+            git diff --cached --stat
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          changed=true
+          if git diff --cached --quiet; then
+            echo "::notice title=publish-release::$COMPONENT $VERSION is already on main; there is nothing to publish."
+            changed=false
+          fi
+          {
+            echo "changed=$changed"
+            echo "base=$(git rev-parse HEAD)"
+            echo "tree=$(git write-tree)"
+            echo "branch=$(jq -r .branch "$RUNNER_TEMP/summary.json")"
+            echo "title=$(jq -r .title "$RUNNER_TEMP/summary.json")"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the pull request
+        id: publish
+        if: ${{ !inputs.dry-run && steps.place.outputs.changed == 'true' }}
+        working-directory: site
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          BASE: ${{ steps.place.outputs.base }}
+          TREE: ${{ steps.place.outputs.tree }}
+          BRANCH: ${{ steps.place.outputs.branch }}
+          TITLE: ${{ steps.place.outputs.title }}
+        run: |
+          set -euo pipefail
+          # The branch holds one commit on top of main. When it already holds
+          # exactly these files on top of this main, a rerun leaves it alone;
+          # otherwise it is reset to main and the commit is made again.
+          head=""
+          if head=$(gh api "repos/$REPOSITORY/git/ref/heads/$BRANCH" --jq .object.sha 2>/dev/null); then
+            current_tree=$(gh api "repos/$REPOSITORY/git/commits/$head" --jq .tree.sha)
+          else
+            head=""
+            current_tree=""
+          fi
+          if [ "$current_tree" = "$TREE" ]; then
+            echo "$BRANCH already holds these files."
+          else
+            if [ -n "$head" ]; then
+              gh api --method PATCH "repos/$REPOSITORY/git/refs/heads/$BRANCH" -f sha="$BASE" -F force=true > /dev/null
+            else
+              gh api --method POST "repos/$REPOSITORY/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$BASE" > /dev/null
+            fi
+            # Commit through the API, so GitHub signs the commit as the App.
+            python3 scripts/publish_release.py payload \
+              --summary "$RUNNER_TEMP/summary.json" \
+              --repo . \
+              --repository "$REPOSITORY" \
+              --head-oid "$BASE" \
+              --run-url "$RUN_URL" \
+              --output "$RUNNER_TEMP/payload.json"
+            gh api graphql --input "$RUNNER_TEMP/payload.json" --jq .data.createCommitOnBranch.commit.url
+          fi
+          url=$(gh pr list --repo "$REPOSITORY" --head "$BRANCH" --base main --state open --json url --jq '.[0].url // ""')
+          if [ -n "$url" ]; then
+            gh pr edit "$url" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md" > /dev/null
+            echo "Updated $url"
+          else
+            url=$(gh pr create --repo "$REPOSITORY" --base main --head "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md")
+            echo "Opened $url"
+          fi
+          echo "pull-request-url=$url" >> "$GITHUB_OUTPUT"
+          echo "Pull request: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Show the diff of a dry run
+        if: ${{ inputs.dry-run }}
+        working-directory: site
+        run: git diff --cached
