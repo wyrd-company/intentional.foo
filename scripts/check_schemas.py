@@ -24,6 +24,11 @@ SCHEMAS = "public/schemas"
 URL_BASE = "https://intentional.foo/schemas/"
 
 
+def reject_constant(name: str):
+    """Refuse NaN, Infinity and -Infinity, which Python accepts but JSON does not."""
+    raise ValueError(f"{name} is not JSON")
+
+
 def check_content(root: Path) -> list[str]:
     """Return one message for each schema file that is not valid and in place."""
     problems = []
@@ -34,7 +39,7 @@ def check_content(root: Path) -> list[str]:
     for path in files:
         rel = path.relative_to(base).as_posix()
         try:
-            document = json.loads(path.read_text(encoding="utf-8"))
+            document = json.loads(path.read_text(encoding="utf-8"), parse_constant=reject_constant)
         except (ValueError, OSError) as error:
             # JSON is also valid YAML, so a .yml URL serves JSON too.
             problems.append(f"{SCHEMAS}/{rel}: not valid JSON: {error}")
