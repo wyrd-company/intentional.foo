@@ -1,4 +1,0 @@
-rules:
-  # zizmor suggests GitHub's `$/` self-repository syntax for local actions (GitHub changelog, 2026-07-30), but actionlint 1.7.12 rejects it as an action missing its ref. Keep `./` until actionlint accepts `$/`.
-  self-repository:
-    disable: true

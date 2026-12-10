@@ -82,7 +82,8 @@ jobs:
         with:
           persist-credentials: false
       - id: deploy
-        uses: ./.github/actions/deploy-cf-pages
+        # zizmor suggests the `$/` self-repository syntax, but actionlint 1.7.12 rejects it as an action missing its ref. Keep `./` until actionlint accepts `$/`.
+        uses: ./.github/actions/deploy-cf-pages  # zizmor: ignore[self-repository]
         with:
           cloudflare-api-token: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
           cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -105,4 +106,5 @@ jobs:
         with:
           persist-credentials: false
       - id: deploy
-        uses: ./.github/actions/deploy-gh-pages
+        # zizmor suggests the `$/` self-repository syntax, but actionlint 1.7.12 rejects it as an action missing its ref. Keep `./` until actionlint accepts `$/`.
+        uses: ./.github/actions/deploy-gh-pages  # zizmor: ignore[self-repository]
