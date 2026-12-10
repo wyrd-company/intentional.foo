@@ -15,6 +15,8 @@ Usage: check_schemas.py content
 
 import argparse
 import json
+import os
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -29,11 +31,43 @@ def reject_constant(name: str):
     raise ValueError(f"{name} is not JSON")
 
 
+def schema_files(root: Path) -> tuple[list[Path], list[str]]:
+    """Return the files under public/schemas/, and one message for each entry that is not a regular file or directory.
+
+    A symlink would publish bytes from outside the protected tree, which the immutability check never sees change, so every symlink is refused: to a file, to a directory, and on the way to public/schemas/ itself.
+    """
+    problems = []
+    for part in (root / "public", root / SCHEMAS):
+        if part.is_symlink():
+            problems.append(f"{part.relative_to(root).as_posix()}: a symlink. Schemas must be regular files in the repository.")
+    if problems:
+        return [], problems
+    base = root / SCHEMAS
+    if not base.is_dir():
+        return [], []
+    files = []
+    for directory, dirnames, filenames in os.walk(base, followlinks=False):
+        for name in sorted(dirnames + filenames):
+            path = Path(directory) / name
+            rel = f"{SCHEMAS}/{path.relative_to(base).as_posix()}"
+            mode = path.lstat().st_mode
+            if stat.S_ISLNK(mode):
+                problems.append(f"{rel}: a symlink. Schemas must be regular files in the repository.")
+            elif stat.S_ISREG(mode):
+                files.append(path)
+            elif not stat.S_ISDIR(mode):
+                problems.append(f"{rel}: not a regular file")
+        # os.walk lists a symlink to a directory among the directories; it was refused above, and is not entered.
+        dirnames[:] = [d for d in dirnames if not (Path(directory) / d).is_symlink()]
+    return sorted(files), problems
+
+
 def check_content(root: Path) -> list[str]:
     """Return one message for each schema file that is not valid and in place."""
-    problems = []
     base = root / SCHEMAS
-    files = sorted(p for p in base.rglob("*") if p.is_file()) if base.is_dir() else []
+    files, problems = schema_files(root)
+    if problems:
+        return problems
     if not files:
         return [f"no schemas found under {SCHEMAS}/"]
     for path in files:
