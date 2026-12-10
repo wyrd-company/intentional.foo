@@ -1,0 +1,32 @@
+# Contributing to intentional.foo
+
+## Reporting an issue
+
+Report a bug, a wrong or missing page, or an idea in [GitHub issues](https://github.com/wyrd-company/intentional.foo/issues). Say which page or path it concerns, what you expected and what you saw, and the browser and screen width when it is about how the site looks.
+
+## Setting up
+
+Open the repository in its dev container, which brings Node, pnpm, Task and Lefthook. Then install the dependencies and the git hooks, and start the site:
+
+```sh
+task install
+task dev
+```
+
+## Making a change
+
+Branch from `main` with a short semantic name, such as `fix/docs-nav-overflow`. Write each commit as a [Conventional Commit](https://www.conventionalcommits.org), such as `fix: keep the docs navigation inside the viewport`, and say why in the body. The `commit-msg` hook checks the subject.
+
+Open a pull request against `main`. Its description says what changed and why, and how you checked it. A change to how the site looks includes the page and screen width you checked it at. Every pull request needs `task check` green in CI and a review before it merges.
+
+By submitting a contribution you license it to Wyrd Company as [LICENSE](LICENSE) says.
+
+## Checking a change
+
+Run every check CI runs, before pushing:
+
+```sh
+task check
+```
+
+`task lint` and `task format` run the linters and the formatter on their own, and `task build` builds the site into `dist/`.
