@@ -67,6 +67,8 @@ This version of the template offers Tracked only, whatever it suggests: every re
 
 Toha writes the workflows and records your answers in `.toha.json`, and the template lists the setup your answers call for. Commit what it wrote and `.toha.json`, then do the setup once:
 
+- Retire the repository's previous release and publication workflows, and any scripts only they used, so they cannot publish alongside the chain. A workflow that still needs to run in each release becomes a release hook: see [Run your workflows as release hooks](hooks.md).
+- If you use Renovate, add the rule in [Renovate](#renovate) to your configuration.
 - Install the Intentional Release GitHub App on the repository. Installing it registers the repository with Intentional Release.
 - Add the actions your answers name: the build and smoke test actions for the GitHub Release, the formula action for Homebrew, and the announcement action, with the inputs [The release chain template](release-chain.md#actions-you-provide) lists.
 - On crates.io and npmjs.com, add a trusted publisher for the repository and the workflow `publish-crates-io.yml` or `publish-npm.yml` to each crate and package.
@@ -75,6 +77,25 @@ Toha writes the workflows and records your answers in `.toha.json`, and the temp
 - With the up-to-date wait, require branches to be up to date before they merge in the default branch's rules, and make the check `Release contents` required.
 - On either route, let GitHub Actions create, force-push and delete branches matching `intentional-release/**/*` in your branch protection rules and rulesets. Each cut that tags a release pushes a record branch under `intentional-release/cut/` together with its tags, so a rule that blocks the record also refuses the tags. See [Branches](release-chain.md#branches).
 - For each release hook, change its workflow as [Run your workflows as release hooks](hooks.md#change-the-hooks-workflow) describes.
+
+### Renovate
+
+The template owns the Node.js version in `publish-npm.yml`, `release.yml` and `smoke.yml`. To change it, take a newer template as [Update the template](#update-the-template) describes, not a Renovate update to those files. Add this object to the `packageRules` array of your Renovate configuration, creating the array if it has none:
+
+```json
+{
+  "description": "The release-chain template owns the Node.js version in these generated workflows.",
+  "matchManagers": ["github-actions"],
+  "matchDepTypes": ["uses-with"],
+  "matchPackageNames": ["actions/node-versions"],
+  "matchFileNames": [
+    ".github/workflows/publish-npm.yml",
+    ".github/workflows/release.yml",
+    ".github/workflows/smoke.yml"
+  ],
+  "enabled": false
+}
+```
 
 ## What happens on release
 
