@@ -154,9 +154,46 @@ def front_matter_date(text: str) -> str | None:
     return None
 
 
+def shift_headings(notes: str) -> str:
+    """Shift the notes' Markdown headings so the highest is level 2, under the page's own title.
+
+    Release tooling often starts notes at `###`; a page whose h1 is followed by an h3 skips a level.
+    Lines inside fenced code blocks are left alone.
+    """
+    lines = notes.split("\n")
+    fence = None
+    levels = []
+    marks = []
+    for line in lines:
+        opener = re.match(r"^\s{0,3}(`{3,}|~{3,})", line)
+        if fence is None and opener:
+            fence = opener.group(1)[0]
+            marks.append(None)
+            continue
+        if fence is not None:
+            if re.match(rf"^\s{{0,3}}{re.escape(fence)}{{3,}}\s*$", line):
+                fence = None
+            marks.append(None)
+            continue
+        heading = re.match(r"^(#{1,6})(\s.*|)$", line)
+        marks.append(len(heading.group(1)) if heading else None)
+        if heading:
+            levels.append(len(heading.group(1)))
+    if not levels:
+        return notes
+    shift = 2 - min(levels)
+    out = []
+    for line, level in zip(lines, marks):
+        if level is None:
+            out.append(line)
+        else:
+            out.append("#" * min(6, level + shift) + line[level:])
+    return "\n".join(out)
+
+
 def release_page(component: str, version: str, date: str, notes: str) -> str:
     title = f"{COMPONENTS[component]} {version}"
-    body = notes.lstrip("\n")
+    body = shift_headings(notes.lstrip("\n"))
     if not body.endswith("\n"):
         body += "\n"
     return (
