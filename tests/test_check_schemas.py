@@ -79,6 +79,48 @@ class ContentTest(unittest.TestCase):
         self.assertEqual(len(self.check()), 1)
 
 
+class SymlinkTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.repo = Repo(self._tmp.name)
+        self.repo.write("0.2/config", schema("0.2/config"))
+        self.outside = self.repo.root / "outside"
+        self.outside.mkdir()
+        (self.outside / "config").write_text(schema("0.3/config"), encoding="utf-8")
+
+    def check(self):
+        return check_schemas.check_content(self.repo.root)
+
+    def test_a_file_symlink_fails(self):
+        (self.repo.root / check_schemas.SCHEMAS / "0.2" / "init-plan").symlink_to(self.outside / "config")
+        problems = self.check()
+        self.assertEqual(len(problems), 1)
+        self.assertIn("public/schemas/0.2/init-plan: a symlink", problems[0])
+
+    def test_a_directory_symlink_fails(self):
+        (self.repo.root / check_schemas.SCHEMAS / "0.3").symlink_to(self.outside, target_is_directory=True)
+        problems = self.check()
+        self.assertEqual(len(problems), 1)
+        self.assertIn("public/schemas/0.3: a symlink", problems[0])
+
+    def test_a_symlinked_schemas_folder_fails(self):
+        base = self.repo.root / check_schemas.SCHEMAS
+        real = self.repo.root / "real-schemas"
+        base.rename(real)
+        base.symlink_to(real, target_is_directory=True)
+        problems = self.check()
+        self.assertEqual(len(problems), 1)
+        self.assertIn("public/schemas: a symlink", problems[0])
+
+    def test_a_symlinked_public_folder_fails(self):
+        public = self.repo.root / "public"
+        real = self.repo.root / "real-public"
+        public.rename(real)
+        public.symlink_to(real, target_is_directory=True)
+        self.assertIn("public: a symlink", self.check()[0])
+
+
 class ImmutableTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
