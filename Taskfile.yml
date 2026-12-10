@@ -55,6 +55,12 @@ tasks:
       - pnpm exec rumdl fmt .
       - pnpm exec ryl format .
 
+  docs:demo:
+    desc: Record the CLI overview's demo GIF again, with the intentional on the PATH (needs vhs and gifsicle)
+    cmds:
+      - vhs docs/user/cli/assets/demo.tape
+      - gifsicle --batch --optimize=3 --colors 256 docs/user/cli/assets/demo.gif
+
   check:licenses:
     desc: Check every dependency's license is allowed, from the installed packages
     cmds:
