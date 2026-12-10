@@ -9,3 +9,9 @@ allowBuilds:
 onlyBuiltDependencies:
   - esbuild
   - sharp
+
+# ryl ships only a musl binary for linux-x64, and its static binary runs on glibc too.
+supportedArchitectures:
+  libc:
+    - current
+    - musl

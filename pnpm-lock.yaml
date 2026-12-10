@@ -26,6 +26,13 @@ importers:
       tailwindcss:
         specifier: ^4.2.1
         version: 4.3.3
+    devDependencies:
+      '@owenlamont/ryl':
+        specifier: ^0.30.0
+        version: 0.30.0
+      rumdl:
+        specifier: ^0.3.11
+        version: 0.3.11
 
 packages:
 
@@ -571,6 +578,58 @@ packages:
   '@oslojs/encoding@1.1.0':
     resolution: {integrity: sha512-70wQhgYmndg4GCPxPPxPGevRKqTIJ2Nh4OkiMWmDAVYsTQ+Ta7Sq+rPevXyXGdzr30/qZBnyOalCszoMxlyldQ==}
 
+  '@owenlamont/ryl-darwin-arm64@0.30.0':
+    resolution: {integrity: sha512-MBvw9thKlJ/qUVuJyqdFztClAs4pFnqHZS0AfHfbHXipM/1O/O29RDNvUPOIWZtMi6PS81DBo1oRAflelFDk5g==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@owenlamont/ryl-linux-arm64-musl@0.30.0':
+    resolution: {integrity: sha512-kI0ob25Yyn/eLPtVSqgnZnu2GVs0bzqzcoYwXDWr663kAoBeNgSHazerhxkq0KwrymovKNwCeHD1CRHUnU8mfw==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@owenlamont/ryl-linux-armv7-gnu@0.30.0':
+    resolution: {integrity: sha512-1xRWiFK+aiCzuZIqkO8hd9C3uC4yXNasAxNXS6udTnouODl+rv/A/ZhFqHhVlrdwpt+FprrvFfHPZwfOx9RARQ==}
+    cpu: [arm]
+    os: [linux]
+
+  '@owenlamont/ryl-linux-ia32-gnu@0.30.0':
+    resolution: {integrity: sha512-hWuYteWbIIGk6CyHmIA0laM6huZrFLahlHZ42l2wmvpgV+KHEErrakazz/YNOonHhksKjoTvTs9ZllJuJKh8KQ==}
+    cpu: [ia32]
+    os: [linux]
+
+  '@owenlamont/ryl-linux-ppc64le-gnu@0.30.0':
+    resolution: {integrity: sha512-TOa7pFLI/6MZTfGStw630s4yILy3SRlsd49F2v72i6J5OI2UdKzWLIJroL6rQ83OSpHcOU+oee0LhPsZ8UYypA==}
+    cpu: [ppc64]
+    os: [linux]
+
+  '@owenlamont/ryl-linux-s390x-gnu@0.30.0':
+    resolution: {integrity: sha512-afNyHTh9I2aa/MRYz+nB3nfmBwN780K5Fo7zDDFl7jIwPXlPUqSiIVhgAQgvKhiTEsNEoZZ2GQYfYD+hTetxBg==}
+    cpu: [s390x]
+    os: [linux]
+
+  '@owenlamont/ryl-linux-x64-musl@0.30.0':
+    resolution: {integrity: sha512-zbba57nIiR4wzPxbT6/UfpsGaC71nmZTBNAmMgLPLs2r2xhN//aYzwTwKixhGjq2nHwZQQlVPH+oTl8pU3V1Vg==}
+    cpu: [x64]
+    os: [linux]
+
+  '@owenlamont/ryl-win32-arm64-msvc@0.30.0':
+    resolution: {integrity: sha512-n9p9mg9UqnfzxlAmrBbK0JrBZ5i+Mgih5CIf36m/kaCQg43fbtoeM04FefKrmWU0K6aRcE9zeDc8LSRBe8oa3Q==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@owenlamont/ryl-win32-x64-msvc@0.30.0':
+    resolution: {integrity: sha512-BqEX2ytA32hXrJsjeqtQp1lCNhF+sNu/TxoZ4fyraGE5IuiA3Q8RjdsGEZYcUFz+S6jaJVlIau+BjKul6uydSQ==}
+    cpu: [x64]
+    os: [win32]
+
+  '@owenlamont/ryl@0.30.0':
+    resolution: {integrity: sha512-fdx9CaczQ9qyPza2Hs6aBtVJfvzlWy0gTIuiOeH1pipNpbdtGtkurDtNZvMbnDMOP0O82fa104uwOWftVIbQtw==}
+    engines: {node: '>=18.0.0'}
+    cpu: [x64, arm64, arm, ia32, ppc64, s390x]
+    os: [darwin, linux, win32]
+    hasBin: true
+
   '@rollup/pluginutils@5.4.0':
     resolution: {integrity: sha512-MfPp06CjRLfXQ3wY0R8vJDYBy/MvVcc9OulEfR0B8Iv9ko+GCNaRZ+EpJYFl27LhKsZK0o420sYCRHCjfCgeUg==}
     engines: {node: '>=14.0.0'}
@@ -715,6 +774,52 @@ packages:
 
   '@rollup/rollup-win32-x64-msvc@4.62.2':
     resolution: {integrity: sha512-BfzEnDJOt9T8M989/lA37EcJgat01wLRnoi5dQf3QzOH7jzpqTAzdDbVfRljVr5r+jzKqpbHeyOfAaXxAd0PAA==}
+    cpu: [x64]
+    os: [win32]
+
+  '@rumdl/cli-darwin-arm64@0.3.11':
+    resolution: {integrity: sha512-+aUC2Mtz1mmBxrlng5qJcp6HBK3ZsIJhPRIHwGX+9IGYmcLjBTHt4uHSRSzg8xuz9TN8LiJa/pfgznk3lcXGPw==}
+    engines: {node: '>=18.0.0'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@rumdl/cli-darwin-x64@0.3.11':
+    resolution: {integrity: sha512-N7MdfU0TvVE91QzxLTp/nyeX2t2PuAGcQN5wXHAFKWp++z0meIPJ8Vx/qL7D8Ydb760HMyhM+dxp7RypE+dzPg==}
+    engines: {node: '>=18.0.0'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@rumdl/cli-linux-arm64-musl@0.3.11':
+    resolution: {integrity: sha512-J9GQtv7aYUTcMANasouq0xO+vNFbPGh8k7WaoeRKVpysXpUUFST3jaKenzvX4a+7NGGsajQF2VNMczbQj5sdwg==}
+    engines: {node: '>=18.0.0'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@rumdl/cli-linux-arm64@0.3.11':
+    resolution: {integrity: sha512-/09NUKvr7Oa8PcBC1/ifg6NMVo/X2SDuJMc5Mik3LGWV6sfbC1P2FBj1dwtatoFgcgAJZOm/DmJYHoWHS+qkCQ==}
+    engines: {node: '>=18.0.0'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@rumdl/cli-linux-x64-musl@0.3.11':
+    resolution: {integrity: sha512-Cc7Lbz9yQ1bcjmlOzzRZ5f3fCqFxAPzqUsbF0wcR/c3nFbKxptpCepqv6t9Fh+wphOXuAGilD8VxMi8Wqcr+Zw==}
+    engines: {node: '>=18.0.0'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@rumdl/cli-linux-x64@0.3.11':
+    resolution: {integrity: sha512-dTrhrh98AljxDXc5nCSqa9PSBJacKzI+O+OZd1ic/wmliFq54Fk7hEF0/9JRROgXCe/XIpevvkzZ9WljNDxoCQ==}
+    engines: {node: '>=18.0.0'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@rumdl/cli-win32-x64@0.3.11':
+    resolution: {integrity: sha512-fkSuvPcfI0P/itPVzFJZqut0zNabGQ2msCcAp4F3S4R1pgVXjGxagjJGCCgX+kdQmuHmWbEH7VxRKECSK+igag==}
+    engines: {node: '>=18.0.0'}
     cpu: [x64]
     os: [win32]
 
@@ -1557,6 +1662,11 @@ packages:
     engines: {node: '>=18.0.0', npm: '>=8.0.0'}
     hasBin: true
 
+  rumdl@0.3.11:
+    resolution: {integrity: sha512-oNk9mTaHZagORtQeNv4vaHZ7jPEcWbIy3IaQnsQIh5+GNvSe/eXy5BNYbGqfkVDn14rJxRzCr7+62CmTYq7bzA==}
+    engines: {node: '>=18.0.0'}
+    hasBin: true
+
   sax@1.6.0:
     resolution: {integrity: sha512-6R3J5M4AcbtLUdZmRv2SygeVaM7IhrLXu9BmnOGmmACak8fiUtOsYNWUS4uK7upbmHIBbLBeFeI//477BKLBzA==}
     engines: {node: '>=11.0.0'}
@@ -2189,6 +2299,45 @@ snapshots:
 
   '@oslojs/encoding@1.1.0': {}
 
+  '@owenlamont/ryl-darwin-arm64@0.30.0':
+    optional: true
+
+  '@owenlamont/ryl-linux-arm64-musl@0.30.0':
+    optional: true
+
+  '@owenlamont/ryl-linux-armv7-gnu@0.30.0':
+    optional: true
+
+  '@owenlamont/ryl-linux-ia32-gnu@0.30.0':
+    optional: true
+
+  '@owenlamont/ryl-linux-ppc64le-gnu@0.30.0':
+    optional: true
+
+  '@owenlamont/ryl-linux-s390x-gnu@0.30.0':
+    optional: true
+
+  '@owenlamont/ryl-linux-x64-musl@0.30.0':
+    optional: true
+
+  '@owenlamont/ryl-win32-arm64-msvc@0.30.0':
+    optional: true
+
+  '@owenlamont/ryl-win32-x64-msvc@0.30.0':
+    optional: true
+
+  '@owenlamont/ryl@0.30.0':
+    optionalDependencies:
+      '@owenlamont/ryl-darwin-arm64': 0.30.0
+      '@owenlamont/ryl-linux-arm64-musl': 0.30.0
+      '@owenlamont/ryl-linux-armv7-gnu': 0.30.0
+      '@owenlamont/ryl-linux-ia32-gnu': 0.30.0
+      '@owenlamont/ryl-linux-ppc64le-gnu': 0.30.0
+      '@owenlamont/ryl-linux-s390x-gnu': 0.30.0
+      '@owenlamont/ryl-linux-x64-musl': 0.30.0
+      '@owenlamont/ryl-win32-arm64-msvc': 0.30.0
+      '@owenlamont/ryl-win32-x64-msvc': 0.30.0
+
   '@rollup/pluginutils@5.4.0(rollup@4.62.2)':
     dependencies:
       '@types/estree': 1.0.9
@@ -2270,6 +2419,27 @@ snapshots:
     optional: true
 
   '@rollup/rollup-win32-x64-msvc@4.62.2':
+    optional: true
+
+  '@rumdl/cli-darwin-arm64@0.3.11':
+    optional: true
+
+  '@rumdl/cli-darwin-x64@0.3.11':
+    optional: true
+
+  '@rumdl/cli-linux-arm64-musl@0.3.11':
+    optional: true
+
+  '@rumdl/cli-linux-arm64@0.3.11':
+    optional: true
+
+  '@rumdl/cli-linux-x64-musl@0.3.11':
+    optional: true
+
+  '@rumdl/cli-linux-x64@0.3.11':
+    optional: true
+
+  '@rumdl/cli-win32-x64@0.3.11':
     optional: true
 
   '@shikijs/core@4.3.1':
@@ -3462,6 +3632,16 @@ snapshots:
       '@rollup/rollup-win32-x64-gnu': 4.62.2
       '@rollup/rollup-win32-x64-msvc': 4.62.2
       fsevents: 2.3.3
+
+  rumdl@0.3.11:
+    optionalDependencies:
+      '@rumdl/cli-darwin-arm64': 0.3.11
+      '@rumdl/cli-darwin-x64': 0.3.11
+      '@rumdl/cli-linux-arm64': 0.3.11
+      '@rumdl/cli-linux-arm64-musl': 0.3.11
+      '@rumdl/cli-linux-x64': 0.3.11
+      '@rumdl/cli-linux-x64-musl': 0.3.11
+      '@rumdl/cli-win32-x64': 0.3.11
 
   sax@1.6.0: {}
 
