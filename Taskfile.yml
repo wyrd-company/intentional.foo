@@ -47,14 +47,19 @@ tasks:
   lint:release:
     desc: Check the Intentional configuration, the pending change intents and the version (needs the release tags)
     cmds:
-      # Until the first baseline tag exists (it is made after this setup merges to main), check
-      # cannot pass, so validate the configuration and intents with status instead.
+      # Until the first baseline tag exists (it is made on main after this setup merges), check
+      # cannot pass here. So it checks a throwaway clone of HEAD given a local baseline tag: the
+      # configuration, the intents and the release model are all checked, and no tag is made here.
       - |
           if [ -n "$(git tag --list)" ]; then
             pnpm exec intentional check
           else
-            echo "No release tag yet: run 'pnpm exec intentional tag --baseline' on main and push it. Until then only status runs."
-            pnpm exec intentional status
+            echo "No release tag yet: checking a clone of HEAD with a local baseline. Run 'pnpm exec intentional tag --baseline' on main and push it."
+            bin="$(pnpm bin)/intentional"
+            clone="$(mktemp -d)"
+            trap 'rm -rf "$clone"' EXIT
+            git clone --quiet --no-local . "$clone"
+            (cd "$clone" && "$bin" tag --baseline >/dev/null && "$bin" check)
           fi
 
   lint:commit-msg:
