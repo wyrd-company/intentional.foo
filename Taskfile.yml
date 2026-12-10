@@ -47,7 +47,15 @@ tasks:
   lint:release:
     desc: Check the Intentional configuration, the pending change intents and the version (needs the release tags)
     cmds:
-      - pnpm exec intentional check
+      # Until the first baseline tag exists (it is made after this setup merges to main), check
+      # cannot pass, so validate the configuration and intents with status instead.
+      - |
+          if [ -n "$(git tag --list)" ]; then
+            pnpm exec intentional check
+          else
+            echo "No release tag yet: run 'pnpm exec intentional tag --baseline' on main and push it. Until then only status runs."
+            pnpm exec intentional status
+          fi
 
   lint:commit-msg:
     desc: Check a commit message follows Conventional Commits
