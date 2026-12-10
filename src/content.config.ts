@@ -22,4 +22,21 @@ const docs = defineCollection({
   }),
 });
 
-export const collections = { docs };
+// One release's notes: docs/user/releases/<component>/<version>.md. The id is the path, such as intentional/0.4.0.
+const releases = defineCollection({
+  loader: glob({ base: './docs/user/releases', pattern: '*/*.md', generateId: ({ entry }) => entry.replace(/\.md$/, '') }),
+  schema: z.object({
+    component: z.enum(['intentional', 'intentional-release']),
+    version: z.string(),
+    date: z.coerce.date(),
+    title: z.string(),
+  }),
+});
+
+// A component's whole changelog, verbatim: docs/user/changelogs/<component>.md. The id is the component.
+const changelogs = defineCollection({
+  loader: glob({ base: './docs/user/changelogs', pattern: '*.md', generateId: ({ entry }) => entry.replace(/\.md$/, '') }),
+  schema: z.object({}).passthrough(),
+});
+
+export const collections = { docs, releases, changelogs };

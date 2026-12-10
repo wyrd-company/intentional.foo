@@ -14,10 +14,18 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const preview = entry.data['early-preview'];
-const toc = preview ? [...headings, { depth: 2, slug: 'early-preview', text: 'Join the early preview' }] : headings;
+const home = entry.id === 'index';
+const withPreview = preview ? [...headings, { depth: 2, slug: 'early-preview', text: 'Join the early preview' }] : headings;
+const toc = home ? [...withPreview, { depth: 2, slug: 'releases', text: 'Releases' }] : withPreview;
 ---
 <DocsLayout title={entry.data.title} description={entry.data.description} section={sectionOf(entry.id)} current={entry.id} headings={toc}>
   <Content />
+  {home && (
+    <>
+      <h2 id="releases">Releases</h2>
+      <p>See <a href="/releases/">what changed in each release</a> of both products, or subscribe to the <a href="/releases.xml">release feed</a>.</p>
+    </>
+  )}
   {preview && (
     <>
       <h2 id="early-preview">Join the early preview</h2>

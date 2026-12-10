@@ -1,0 +1,27 @@
+---
+// A component's whole changelog, as its repository generates it.
+import { render } from 'astro:content';
+import DocsLayout from '../../../components/docs/DocsLayout.astro';
+import { components } from '../../../lib/site';
+import { changelogOf, githubReleases } from '../../../lib/releases';
+
+export const getStaticPaths = () => components.map((component) => ({ params: { component: component.id }, props: { component } }));
+const { component } = Astro.props;
+const entry = await changelogOf(component);
+const rendered = entry && (await render(entry));
+---
+<DocsLayout title={`${component.name} changelog`} description={`Every change of every release of ${component.name}, newest first.`} current="releases" headings={rendered?.headings ?? []} eyebrow="Releases" pager={false} report={component.section} markdown={`/releases/${component.id}/changelog.md`}>
+  {rendered ? (
+    <div class="d-changelog"><rendered.Content /></div>
+  ) : (
+    <div class="d-empty">
+      <p>The changelog of {component.name} has not been published here yet. It appears on this page with its first release.</p>
+      <p>Meanwhile, read <a href={githubReleases(component)}>{component.name}'s releases on GitHub</a>.</p>
+    </div>
+  )}
+  <p><a href={`/releases/${component.id}/`}>All releases of {component.name}</a></p>
+</DocsLayout>
+<style is:global>
+  /* The generated file opens with its own title, which the page's heading already says. */
+  .docs .d-changelog > h1:first-child { display: none; }
+</style>
