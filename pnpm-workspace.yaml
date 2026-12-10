@@ -1,9 +1,11 @@
+# Do not install a version published in the last 3 days (minutes).
+minimumReleaseAge: 4320
+
+# Only packages that compile or fetch native code may run install scripts.
 allowBuilds:
   esbuild: true
   sharp: true
-  workerd: true
 
 onlyBuiltDependencies:
   - esbuild
   - sharp
-  - workerd
