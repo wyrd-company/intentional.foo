@@ -7,8 +7,6 @@ allowBuilds:
   '@wyrd-company/intentional': true
   # Astro's bundler: checks its prebuilt platform binary is installed.
   esbuild: true
-  # Astro's image service: checks its prebuilt libvips binary is installed, and builds from source only when none fits the platform.
-  sharp: true
   # Its install script only runs `lefthook install`, which `task install` runs.
   lefthook: false
   # Wrangler's local Workers runtime. Its install script only sets up the platform binary, and `wrangler pages deploy` never runs it.
@@ -16,7 +14,6 @@ allowBuilds:
 
 onlyBuiltDependencies:
   - esbuild
-  - sharp
   - '@wyrd-company/intentional'
 
 # ryl ships only a musl binary for linux-x64, and its static binary runs on glibc too.
