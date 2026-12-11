@@ -75,6 +75,7 @@ A release depends on your build and smoke test actions working on their runners,
 It runs:
 
 - on every pull request from a branch of this repository, or, if you named path patterns, on those that change them, `rehearse.yml`, the chain's own actions, or a build or smoke test action in this repository. A pattern that starts with `!` leaves paths out, but never those last ones;
+- on each push to the default branch you name in the interview, with the same path patterns, so a change merged from a fork's pull request is rehearsed once it lands;
 - every Monday at 06:17 UTC, because a runner image changes without a pull request;
 - by hand, from the Actions tab.
 
