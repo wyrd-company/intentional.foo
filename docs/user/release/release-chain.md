@@ -84,6 +84,8 @@ A newer run for the same pull request or branch cancels the one before. It reads
 
 To stop a pull request that breaks a build from merging, make the rehearsal's checks required in the default branch's rules, but only when every pull request is rehearsed. A pull request that your path patterns skip reports no rehearsal check, and GitHub holds a pull request whose required check never reports. A skipped job, such as a fork's, counts as passing.
 
+On the release pull request route, `version.yml` opens and updates the release pull request with its `GITHUB_TOKEN`, so GitHub holds that pull request's rehearsal until someone with write access selects **Approve workflows to run** in its merge box. With the rehearsal's checks required, approve its runs each time the release pull request is opened or updated, or it waits for checks that have not started.
+
 Each rehearsal costs the runner minutes of your release's builds and smoke tests. GitHub sends a scheduled run's failure to whoever last changed its schedule in `rehearse.yml`, and disables a scheduled workflow in a public repository after 60 days with no activity.
 
 ## crates.io
