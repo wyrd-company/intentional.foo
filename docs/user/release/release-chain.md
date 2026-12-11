@@ -14,13 +14,14 @@ The release chain template writes the plan Intentional Release follows for each 
 | `.github/intentional/plan.json` | The plan data: each publish target, the gates and the workflow of each step. |
 | `.github/workflows/version.yml` | Runs when your CI workflow succeeds for a push to the default branch. It applies the pending intents and runs your after-apply command. Then it commits the version to the default branch, or to `intentional-release/next` for the release pull request. Once the version commit has landed, it tags it with `intentional tag --plan` and reports that the release has started, with the release plan. One cut runs at a time. |
 | `.github/workflows/release.yml` | The first step of each release, which Intentional Release dispatches at the release's tag. It checks the release with `intentional verify`. It runs your build action once for each GitHub Release build, and writes `SHA256SUMS`. It packages the crates with the pinned Cargo, packs the npm packages and runs your formula action. Then it stages everything on the release's draft GitHub Release and reports the staged files with their SHA-256 digests. |
-| `.github/workflows/smoke.yml` | Tests the staged files of one publish target for each dispatch, before the target is published. |
+| `.github/workflows/smoke.yml` | Tests the staged files of one publish target for each dispatch, before the target is published. For the GitHub Release, it first extracts each build's archive you named. |
+| `.github/workflows/rehearse.yml` | When you chose the rehearsal. Builds and smoke tests the GitHub Release's files on pull requests, every week and by hand, before a release depends on them. See [Rehearsal](#rehearsal). |
 | `.github/workflows/publish-<target>.yml` | One for each publish target you chose: `publish-github-release.yml`, `publish-crates-io.yml`, `publish-npm.yml`, `publish-homebrew.yml` and `publish-github-action-major-tag.yml`. Each publishes the staged release to its target. |
 | `.github/workflows/announce.yml` | When you chose to announce releases. Runs your announcement action last, once the service has seen the release at every publish target. |
 | `.github/workflows/abandon.yml` | Run by hand with a release's version tag to abandon that release. Abandon on the release check does the same. |
 | `.github/workflows/release-contents.yml` | When the release pull request waits until it is up to date. The check `Release contents` fails when merging the release pull request would leave a pending intent. Every other pull request passes it. |
 | `.github/workflows/run-<hook>.yml` | One for each release hook. Intentional Release dispatches it at the version tag of the hook's release unit, and it calls your workflow from the tagged commit and reports the result. See [Run your workflows as release hooks](hooks.md). |
-| `.github/actions/intentional-release/` | The actions the workflows share. They check each dispatch against the run ID and attempt Intentional Release recorded for it, and report each workflow's event to Intentional Release, signed with the run's OIDC token. They also install the pinned `intentional`, cut a release, describe a release from its tags and stage its files. |
+| `.github/actions/intentional-release/` | The actions and scripts the workflows share. They check each dispatch against the run ID and attempt Intentional Release recorded for it, and report each workflow's event to Intentional Release, signed with the run's OIDC token. They also install the pinned `intentional`, cut a release, describe a release from its tags, collect the builds' files, extract an archive and stage the files. |
 | `.toha.json` | Toha's record of your answers, which `--update` replays. |
 
 At the Tracked level, each job that does a step's work first checks its run ID and attempt with Intentional Release, which accepts only the run and attempt it recorded for the step. A refused attempt fails before it does any work, and its log points to the release check; Intentional Release ignores any report from that attempt. So a run you start by hand, or a re-run you start directly in GitHub, does none of the step's work. To run a failed step again, use Retry on the release check.
@@ -42,14 +43,44 @@ Name each action as `./`, or `./` and a folder of this repository, or as `owner/
 
 | Action | Default | Runs in | Inputs |
 | --- | --- | --- | --- |
-| Build | `./.github/actions/build-release` | `release.yml`, in a checkout of the tagged commit, once for each GitHub Release build | `target`, the build's name, and `output-directory`, the folder to write that build's files to |
-| Smoke test | `./.github/actions/smoke-release` | `smoke.yml`, on the build's smoke runner | `target`, the build's name, `version`, the version of its release unit, and `files-directory`, the checked files downloaded from the draft. It installs and tests the files of that build. |
+| Build | `./.github/actions/build-release` | `release.yml`, in a checkout of the tagged commit, once for each GitHub Release build; and `rehearse.yml`, in a checkout of the commit it rehearses | `target`, the build's name, and `output-directory`, the folder to write that build's files to. `rehearse.yml` also passes `rehearsal` as `true`: the commit has no version tag, so skip any check that needs one. |
+| Smoke test | `./.github/actions/smoke-release` | `smoke.yml` and `rehearse.yml`, on the build's smoke runner | `target`, the build's name, `version`, the version of its release unit, `files-directory`, the checked files of every build, and, when you named any build's archive, `archive-directory`, the folder the chain extracted this build's archive into, empty for a build with no archive named. It tests the files of that build. |
 | Homebrew formula | `./.github/actions/homebrew-formula` | `release.yml`, after the builds | `release`, the staging GitHub Release's tag, such as `package@1.2.3`, `version`, the release unit's bare version, such as `1.2.3`, `files-directory`, the folder that holds the GitHub Release's files, and `output`, the file to write the formula to. Use `release` in archive download URLs and `version` as the formula's version. |
 | Announcement | `./.github/actions/announce-release` | `announce.yml`, after the release is complete | `release`, the release's tag, `release-url`, the public GitHub Release URL or empty when there is no GitHub Release target, and `notes`, the Markdown release notes |
 
 The announcement's `release` tag can name a different release unit from the GitHub Release unit that supplies `release-url` and `notes`. If the announcement action needs a credential, set the Actions secret `INTENTIONAL_ANNOUNCEMENT_SECRET`; the action receives it as an environment variable of that name. If the destination needs several values, store them together in that secret, for example as JSON.
 
 When the root Action installs its release's files from the GitHub Release, have the smoke test action add the installed files to `PATH` through `GITHUB_PATH`. The root Action must default to the files of its own commit's version, and use the installed files when their version matches.
+
+## Archives
+
+When you name a build's archive in the interview, the chain extracts it before your smoke test action runs, so your action tests the extracted files and does not depend on which extraction tools a runner image carries. Write `{version}` where the file name carries the release unit's version, as in `app-{version}-linux.tar.gz`. The chain uses only what the runner's operating system provides:
+
+| Runner | `.tar.gz` or `.tgz` | `.zip` |
+| --- | --- | --- |
+| Windows | Windows' own `tar.exe`, in `%SystemRoot%\System32` | The same `tar.exe` |
+| macOS | `/usr/bin/tar` | The same `tar` |
+| Linux | `tar` | `unzip` or `bsdtar`, whichever the runner has; the step fails, naming both, when it has neither |
+
+The folder holds what the archive holds: for an archive whose files are under `app/`, your action finds them under `archive-directory/app/`. A smoke test action that does not declare `archive-directory` keeps working; GitHub warns about the input it did not expect.
+
+## Rehearsal
+
+A release depends on your build and smoke test actions working on their runners, and either can break with no change to the release chain: a change to the repository, or a new runner image. `rehearse.yml` runs them as a release does, before a release depends on them:
+
+1. It builds each build with your build action on its build runner, from the commit it rehearses, with `rehearsal` set to `true`.
+2. It collects the files and writes `SHA256SUMS` as `release.yml` does, so a build that writes no files, or two builds that write the same file, fail here too.
+3. It extracts each build's archive you named and runs your smoke test action on the build's smoke runner, with the version `intentional status` reports for the GitHub Release's release unit at that commit.
+
+It runs:
+
+- on every pull request, or, if you named path patterns, on pull requests that change them, `rehearse.yml`, the chain's own actions, or a build or smoke test action in this repository;
+- every Monday at 06:17 UTC, because a runner image changes without a pull request;
+- by hand, from the Actions tab.
+
+A newer run for the same pull request or branch cancels the one before. It reads the repository and nothing more, uses no secrets and reports nothing to Intentional Release. To stop a pull request that breaks a build from merging, make its checks required in the default branch's rules.
+
+Each rehearsal costs the runner minutes of your release's builds and smoke tests. GitHub sends a scheduled run's failure to whoever last changed its schedule in `rehearse.yml`, and disables a scheduled workflow in a public repository after 60 days with no activity.
 
 ## crates.io
 
