@@ -69,16 +69,20 @@ The folder holds what the archive holds: for an archive whose files are under `a
 A release depends on your build and smoke test actions working on their runners, and either can break with no change to the release chain: a change to the repository, or a new runner image. `rehearse.yml` runs them as a release does, before a release depends on them:
 
 1. It builds each build with your build action on its build runner, from the commit it rehearses, with `rehearsal` set to `true`.
-2. It collects the files and writes `SHA256SUMS` as `release.yml` does, so a build that writes no files, or two builds that write the same file, fail here too.
-3. It extracts each build's archive you named and runs your smoke test action on the build's smoke runner, with the version `intentional status` reports for the GitHub Release's release unit at that commit.
+2. It collects the files and writes `SHA256SUMS` as `release.yml` does, so a build that writes no files, two builds that write the same file, or a file whose name has a space, a backslash or a control character, fail here too.
+3. It extracts each build's archive you named and runs your smoke test action on the build's smoke runner, with the version the commit's manifests carry for the GitHub Release's release unit. On a version commit that is not tagged yet, such as a release pull request's, that is the new version.
 
 It runs:
 
-- on every pull request, or, if you named path patterns, on pull requests that change them, `rehearse.yml`, the chain's own actions, or a build or smoke test action in this repository;
+- on every pull request from a branch of this repository, or, if you named path patterns, on those that change them, `rehearse.yml`, the chain's own actions, or a build or smoke test action in this repository. A pattern that starts with `!` leaves paths out, but never those last ones;
 - every Monday at 06:17 UTC, because a runner image changes without a pull request;
 - by hand, from the Actions tab.
 
-A newer run for the same pull request or branch cancels the one before. It reads the repository and nothing more, uses no secrets and reports nothing to Intentional Release. To stop a pull request that breaks a build from merging, make its checks required in the default branch's rules.
+A pull request from a fork is not rehearsed: your build runners may be the hosts that build your releases, and a fork's build code must not run there. Its rehearsal jobs show as skipped. To rehearse a fork's change, push it to a branch of this repository after you have read it.
+
+A newer run for the same pull request or branch cancels the one before. It reads the repository and nothing more, uses no secrets and reports nothing to Intentional Release.
+
+To stop a pull request that breaks a build from merging, make the rehearsal's checks required in the default branch's rules, but only when every pull request is rehearsed. A pull request that your path patterns skip reports no rehearsal check, and GitHub holds a pull request whose required check never reports. A skipped job, such as a fork's, counts as passing.
 
 Each rehearsal costs the runner minutes of your release's builds and smoke tests. GitHub sends a scheduled run's failure to whoever last changed its schedule in `rehearse.yml`, and disables a scheduled workflow in a public repository after 60 days with no activity.
 
