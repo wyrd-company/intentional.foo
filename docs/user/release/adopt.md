@@ -29,7 +29,7 @@ Choose each publish target: `github-release` for files attached to a GitHub Rele
 
 For each target you choose, it asks which release unit the target publishes, when the Release Model has more than one, and then:
 
-- GitHub Release: each build, as its name, its build runner and optionally a different smoke runner, such as `linux-x86_64 ubuntu-latest` or `linux-arm64 ubuntu-latest ubuntu-24.04-arm`; "Which action builds the GitHub Release's files for one build?"; and "Which action installs and tests the GitHub Release's files for one build?"
+- GitHub Release: each build, as its name, its build runner and optionally a different smoke runner, such as `linux-x86_64 ubuntu-latest` or `linux-arm64 ubuntu-latest ubuntu-24.04-arm`; "Which action builds the GitHub Release's files for one build?"; "Which action installs and tests the GitHub Release's files for one build?"; each build's archive, as the build's name and the archive's file name, such as `windows-x86_64 app-windows-x86_64.zip`, for the chain to extract before the smoke test (see [Archives](release-chain.md#archives)); and "Rehearse the builds and their smoke tests on pull requests and every week?", and if so, the path patterns whose changes in a pull request rehearse them, or none to rehearse every pull request (see [Rehearsal](release-chain.md#rehearsal)).
 - crates.io: each crate, listing a crate before any crate that depends on it, and "Do the crates download files from the GitHub Release when they build or install?"
 - npm: each package; "Smoke test the npm packages through a stand-in registry?"; and "Do the npm packages download files from the GitHub Release when they install?"
 - Homebrew: "Which GitHub repository is the Homebrew tap?", "Where is the formula in the tap?", "Which action writes the Homebrew formula?" and "Does the formula download its files from the GitHub Release?"
@@ -71,6 +71,8 @@ Toha writes the workflows and records your answers in `.toha.json`, and the temp
 - If you use Renovate, add the rule in [Renovate](#renovate) to your configuration.
 - Install the Intentional Release GitHub App on the repository. Installing it registers the repository with Intentional Release.
 - Add the actions your answers name: the build and smoke test actions for the GitHub Release, the formula action for Homebrew, and the announcement action, with the inputs [The release chain template](release-chain.md#actions-you-provide) lists.
+- When you named a build's archive, have the smoke test action test the folder in its input `archive-directory`, where the chain extracted the archive, instead of extracting it again.
+- When you chose the rehearsal, have the build action take the input `rehearsal`, `false` by default, and skip any check that needs a version tag when it is `true`.
 - On crates.io and npmjs.com, add a trusted publisher for the repository and the workflow `publish-crates-io.yml` or `publish-npm.yml` to each crate and package.
 - For Homebrew, add a deploy key with write access to the tap, and save its private key in the repository as the Actions secret `HOMEBREW_TAP_DEPLOY_KEY`.
 - On the release pull request route, turn on Allow GitHub Actions to create and approve pull requests, under Actions, General, in the repository's settings.
