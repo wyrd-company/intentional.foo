@@ -48,9 +48,7 @@ tasks:
   lint:release:
     desc: Check the Intentional configuration, the pending change intents and the version (needs the release tags)
     cmds:
-      # In a clone with no release tags, check cannot pass. So it checks a throwaway clone of
-      # HEAD given a local baseline tag: the configuration, the intents and the release model
-      # are all checked, and no tag is made here.
+      # With no Git tags at all, check cannot pass, so the fallback checks a throwaway clone of HEAD given a local baseline tag: the configuration, the intents and the release model are all checked, and no tag is made here. With any tag present, check runs directly.
       - |
           if [ -n "$(git tag --list)" ]; then
             pnpm exec intentional check
