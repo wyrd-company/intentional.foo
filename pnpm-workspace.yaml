@@ -7,6 +7,8 @@ allowBuilds:
   sharp: true
   # Its install script only runs `lefthook install`, which `task install` runs.
   lefthook: false
+  # Wrangler's local Workers runtime. Its install script only sets up the platform binary, and `wrangler pages deploy` never runs it.
+  workerd: false
 
 onlyBuiltDependencies:
   - esbuild

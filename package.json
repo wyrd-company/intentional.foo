@@ -25,6 +25,7 @@
   "devDependencies": {
     "@owenlamont/ryl": "^0.30.0",
     "lefthook": "^2.3.1",
-    "rumdl": "^0.3.11"
+    "rumdl": "^0.3.11",
+    "wrangler": "4.171.1"
   }
 }
