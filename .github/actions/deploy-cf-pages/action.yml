@@ -42,6 +42,7 @@ runs:
       shell: bash
       run: pnpm build
 
+    # With no wranglerVersion, the action uses the wrangler the install above put in node_modules, the devDependency pinned in package.json. Otherwise it installs its own, whose build scripts pnpm refuses.
     - name: Deploy to Cloudflare Pages
       id: wrangler
       uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd  # v3.15.0
