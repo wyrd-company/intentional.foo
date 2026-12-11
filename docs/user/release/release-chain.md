@@ -70,7 +70,7 @@ A release depends on your build and smoke test actions working on their runners,
 
 1. It builds each build with your build action on its build runner, from the commit it rehearses, with `rehearsal` set to `true`.
 2. It collects the files and writes `SHA256SUMS` as `release.yml` does, so a build that writes no files, two builds that write the same file, or a file whose name has a space, a backslash or a control character, fail here too.
-3. It extracts each build's archive you named and runs your smoke test action on the build's smoke runner, with the version the commit's manifests carry for the GitHub Release's release unit. On a version commit that is not tagged yet, such as a release pull request's, that is the new version.
+3. It extracts each build's archive you named and runs your smoke test action on the build's smoke runner, with the version the commit's manifests carry for the GitHub Release's release unit. On a version commit that is not tagged yet, such as a release pull request's, that is the new version. `intentional status` reports it. If the release unit has injected projections, the rehearsal of such a commit stops: status lists an injected placeholder as drift without saying which projection it belongs to, so the rehearsal cannot tell the placeholder from the new version. [intentional-cli#79](https://github.com/wyrd-company/intentional-cli/issues/79) tracks naming each entry's projection.
 
 It runs:
 
