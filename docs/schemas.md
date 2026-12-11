@@ -6,7 +6,7 @@
 
 For each version tag `0.1.0` to `0.6.2` of the `intentional` CLI, `git grep` listed every `intentional.foo/schemas` and `wyrd.foo` schema address in the source. Then each address was traced to the code that writes it, such as a `schema: ...to_owned()` field set when serializing, and to the file it lands in. An address that only appears in a schema file's `$id`, a `$ref`, a test or an unused constant was not written. The wyrd.foo search found no address written by the tool: `wyrd.foo/schemas/docs/v1.json` (from `0.3.0`) is the editor hint in the repository's own `docs/user/docs.yml`, and `wyrd.foo/toha/schemas/applied-record/1` (from `0.6.0`) is in the repository's own `.toha.json`.
 
-The tags, checked on 2026-12-10: `wyrd-company/intentional-cli` and `wyrd-company/intentional` on GitHub both have `0.1.0` to `0.6.1`, and a stray tag `0` on the `0.6.1` commit. `0.6.0` is tagged but has no GitHub release and is not on crates.io. `0.6.2` is the `0.6.2` release commit of the CLI's former history, but neither repository on GitHub has the tag, it has no GitHub release, and crates.io stops at `0.6.1`. It is covered anyway, since a release from that commit would write its addresses: it writes no address `0.6.1` does not, and its only schema change is the stricter `0.2/config` definition in the table below.
+`wyrd-company/intentional-cli` and `wyrd-company/intentional` on GitHub both have the tags `0.1.0` to `0.6.1`, and a stray tag `0` on the `0.6.1` commit; later releases are in `wyrd-company/intentional-cli`. `0.6.0` is tagged but has no GitHub release and is not on crates.io. `0.6.2` was never published: its GitHub release stayed a draft, crates.io has no `0.6.2`, and `0.6.3` replaced it. It is covered anyway, since a release from that commit would write its addresses: it writes no address `0.6.1` does not, and its only schema change is the stricter `0.2/config` definition in the table below. `0.6.3` changes no schema and writes no address `0.6.2` does not.
 
 ## Addresses written, and served
 
@@ -43,7 +43,7 @@ Released versions never wrote these, so they are not required. The first three a
 | Address | Why served or not |
 |---|---|
 | `0.2/change-intent`, `0.2/tag-record` | Served. The `$id` of schemas that `0.5.0` and later embed, but no code writes them into a file. Each is the same blob in every tag from `0.5.0` to `0.6.2`, served as it is. |
-| `release-messages/1` | Served. The `$id` of Intentional Release's message schema, `docs/specifications/release-messages.schema.v1.json` on `main` of `wyrd-company/intentional-release`, served as it is. Intentional Release has no release yet, so no released version wrote it. |
+| `release-messages/1` | Served. The `$id` of Intentional Release's message schema, `docs/specifications/release-messages.schema.v1.json` on `main` of `wyrd-company/intentional-release`, served as it is. It is served because that `$id` names it, not because a released version wrote it into a user's file. |
 | `release-plan.yml`, `tag-record.yml` (`0.1.2` to `0.4.1`) | Not served. Only the `$id` of the schema files of those tags, and the code never wrote them. |
 | `change-intent.yml` (`0.5.0` to `0.6.2`) | Not served. An unused constant, and no schema ever had it as `$id`. |
 | `0.2/release-plan`, `0.3/config`, `1/config`, `release-model/2` | Not served. Only in tests, fixtures and design text. |
