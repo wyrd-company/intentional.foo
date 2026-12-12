@@ -108,16 +108,18 @@ The chain runs the Intentional CLI release your repository records in `.github/a
 
 The template writes it once, and `--update` keeps whatever that line says. Your dependency bot moves it to each new CLI release within the template's compatibility line: before 1.0 a line is `0.<minor>`, such as `0.6`, and from 1.0 the major. The template's setup names the line and the oldest release in it that the template runs.
 
-- Renovate: add `local>OWNER/REPO//.github/intentional/renovate`, with your repository's owner and name, to `extends` in your Renovate configuration. The template writes that preset and keeps it in step with its line. Renovate then proposes only stable releases in the line, and waits until the date Renovate has for a release, which can be its commit's date rather than its publication, is a day old. The checks below refuse a release that is not published yet.
-- Dependabot: add `/.github/actions/intentional` to the `directories` of your `github-actions` update, and ignore the versions beyond the line:
+- Renovate: add `local>OWNER/REPO//.github/intentional/renovate`, with your repository's owner and name, to `extends` in your Renovate configuration. The template writes that preset and keeps it in step with its line. It holds only the recorded file to the line; your other workflows' uses of the CLI's Action update as before. Renovate then proposes only stable releases in the line, and waits until the date Renovate has for a release, which can be its commit's date rather than its publication, is a day old. The checks below refuse a release that is not published yet.
+- Dependabot: give `/.github/actions/intentional` a `github-actions` update of its own that ignores the versions beyond the line, so the ignore reaches only the recorded pin and not your other workflows' uses of the CLI's Action:
 
 ```yaml
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directories:
-      - /
-      - /.github/actions/intentional
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /.github/actions/intentional
     schedule:
       interval: weekly
     ignore:
