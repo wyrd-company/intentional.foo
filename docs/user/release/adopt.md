@@ -133,7 +133,7 @@ Keep the rest of the file as the template wrote it: the chain refuses the file i
 
 When a bot proposes a tag whose release is never published, such as one the CLI abandoned, the check fails on its pull request. Close the pull request; for Dependabot, also ignore that exact version so it is not proposed again. To move on without waiting for the bot, pick the newest published release in the line that is newer than the one you record, find its commit with `git ls-remote https://github.com/wyrd-company/intentional-cli 'refs/tags/<tag>^{}'`, write that commit and the tag into the `uses:` line, and open a pull request; `cli-pin.yml` checks it.
 
-When a newer template changes the line, or runs only releases newer than the one you record, move the recorded CLI by hand, as above, to a release the new template's setup allows, in the same pull request as the template update. The new template refuses the old release, and with a new line the old template refuses the new release.
+When a newer template changes the line, or runs only releases newer than the one you record, move the recorded CLI by hand, as above, to a release the new template's setup allows, in the same pull request as the template update. When the line changes and you use Dependabot, change its `ignore` to the versions the new setup names in that pull request too; the old one would hold back every release in the new line. The new template refuses the old release, and with a new line the old template refuses the new release.
 
 ## What happens on release
 
