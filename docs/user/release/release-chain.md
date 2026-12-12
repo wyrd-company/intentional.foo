@@ -21,7 +21,9 @@ The release chain template writes the plan Intentional Release follows for each 
 | `.github/workflows/abandon.yml` | Run by hand with a release's version tag to abandon that release. Abandon on the release check does the same. |
 | `.github/workflows/release-contents.yml` | When the release pull request waits until it is up to date. The check `Release contents` fails when merging the release pull request would leave a pending intent. Every other pull request passes it. |
 | `.github/workflows/run-<hook>.yml` | One for each release hook. Intentional Release dispatches it at the version tag of the hook's release unit, and it calls your workflow from the tagged commit and reports the result. See [Run your workflows as release hooks](hooks.md). |
-| `.github/actions/intentional-release/` | The actions and scripts the workflows share. They check each dispatch against the run ID and attempt Intentional Release recorded for it, and report each workflow's event to Intentional Release, signed with the run's OIDC token. They also install the pinned `intentional`, cut a release, describe a release from its tags, collect the builds' files, extract an archive and stage the files. |
+| `.github/actions/intentional-release/` | The actions and scripts the workflows share. They check each dispatch against the run ID and attempt Intentional Release recorded for it, and report each workflow's event to Intentional Release, signed with the run's OIDC token. They also check and install the recorded `intentional`, cut a release, describe a release from its tags, collect the builds' files, extract an archive and stage the files. |
+| `.github/actions/intentional/action.yml` | The Intentional CLI release the chain runs, recorded as the commit of the CLI's Action with the release tag after it. Renovate, or you, move it; `--update` keeps it. See [The Intentional CLI](adopt.md#the-intentional-cli). |
+| `.github/intentional/renovate.json` | A Renovate preset that keeps the recorded CLI within the template's compatibility line, for your Renovate configuration to extend. |
 | `.toha.json` | Toha's record of your answers, which `--update` replays. |
 
 At the Tracked level, each job that does a step's work first checks its run ID and attempt with Intentional Release, which accepts only the run and attempt it recorded for the step. A refused attempt fails before it does any work; Intentional Release ignores any report from that attempt. So a run you start by hand, or a re-run you start directly in GitHub, does none of the step's work. To run a failed step again, use Retry on the release check.
@@ -76,7 +78,7 @@ A release depends on your build and smoke test actions working on their runners,
 
 It runs:
 
-- on every pull request from a branch of this repository, or, if you named path patterns, on those that change them, `rehearse.yml`, the chain's own actions, or a build or smoke test action in this repository. A pattern that starts with `!` leaves paths out, but never those last ones;
+- on every pull request from a branch of this repository, or, if you named path patterns, on those that change them, `rehearse.yml`, the chain's own actions, the Intentional CLI it records, or a build or smoke test action in this repository. A pattern that starts with `!` leaves paths out, but never those last ones;
 - on each push to the default branch you name in the interview, with the same path patterns, so a change merged from a fork's pull request is rehearsed once it lands;
 - every Monday at 06:17 UTC, because a runner image changes without a pull request;
 - by hand, from the Actions tab.
