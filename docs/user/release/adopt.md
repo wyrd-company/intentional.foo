@@ -106,9 +106,9 @@ The template owns the Node.js version in `publish-npm.yml`, `release.yml` and `s
 
 The chain runs the Intentional CLI release your repository records in `.github/actions/intentional/action.yml`, as the commit of the CLI's Action with the release tag after it, such as `uses: wyrd-company/intentional-cli@79fd1a3a9eed9c38f1dce347f91c2f651b6f4316 # 0.6.3`.
 
-The template writes it once, and `--update` keeps whatever that line says. Your dependency bot moves it to each new CLI release within the template's compatibility line, which the template's setup names: before 1.0 a line is `0.<minor>`, such as `0.6`, and from 1.0 the major.
+The template writes it once, and `--update` keeps whatever that line says. Your dependency bot moves it to each new CLI release within the template's compatibility line: before 1.0 a line is `0.<minor>`, such as `0.6`, and from 1.0 the major. The template's setup names the line and the oldest release in it that the template runs.
 
-- Renovate: add `local>OWNER/REPO//.github/intentional/renovate`, with your repository's owner and name, to `extends` in your Renovate configuration. The template writes that preset and keeps it in step with its line. Renovate then proposes only stable releases in the line, a day after their tag.
+- Renovate: add `local>OWNER/REPO//.github/intentional/renovate`, with your repository's owner and name, to `extends` in your Renovate configuration. The template writes that preset and keeps it in step with its line. Renovate then proposes only stable releases in the line, and waits until the date Renovate has for a release, which can be its commit's date rather than its publication, is a day old. The checks below refuse a release that is not published yet.
 - Dependabot: add `/.github/actions/intentional` to the `directories` of your `github-actions` update, and ignore the versions beyond the line:
 
 ```yaml
@@ -125,13 +125,13 @@ updates:
         versions: [">= 0.7.0"]
 ```
 
-Before any of the CLI runs, the chain checks the recorded release: its tag is a stable version in the line and not older than the oldest release in the line the template works with, the tag points at the recorded commit, the release is published and immutable, and GitHub's attestation of the release gives the SHA-256 of the archive for the runner. The CLI's Action then installs that archive only if its SHA-256 matches. When a check fails, the workflow stops with an error that says what is wrong and names the file to change.
+Keep the rest of the file as the template wrote it: the chain refuses the file if anything but the `uses:` line differs, so the one step it checks is all that runs. Before any of the CLI runs, the chain checks the recorded release: its tag is a stable version in the line and not older than the oldest release in the line the template works with, the tag points at the recorded commit, the release is published and immutable, and GitHub's attestation of the release gives the SHA-256 of the archive for the runner. The CLI's Action then installs that archive only if its SHA-256 matches. When a check fails, the workflow stops with an error that says what is wrong and names the file to change.
 
 `cli-pin.yml` runs the same checks, then `intentional check` and `intentional status`, on each pull request that changes `.github/actions/intentional/` or `.github/actions/intentional-release/`, so you see a bad update fail before you merge it. It is advisory: do not make it a required check, because it does not run on other pull requests. GitHub runs a Dependabot pull request's workflows as it runs a fork's, so your Actions settings for fork pull requests decide whether it runs there without your approval.
 
-When a bot proposes a tag whose release is never published, such as one the CLI abandoned, the check fails on its pull request. Close the pull request and wait for the next release; for Dependabot, ignore that exact version so it is not proposed again.
+When a bot proposes a tag whose release is never published, such as one the CLI abandoned, the check fails on its pull request. Close the pull request; for Dependabot, also ignore that exact version so it is not proposed again. To move to a newer release yourself, find its commit with `git ls-remote https://github.com/wyrd-company/intentional-cli 'refs/tags/<tag>^{}'`, write that commit and the tag into the `uses:` line, and open a pull request; `cli-pin.yml` checks it.
 
-When a newer template changes the line, or works only with releases newer than the one you record, move the recorded CLI to a release that qualifies in the same pull request as the template update, as its setup says. The new template refuses the old release, and with a new line the old template refuses the new release.
+When a newer template changes the line, or runs only releases newer than the one you record, move the recorded CLI by hand, as above, to a release the new template's setup allows, in the same pull request as the template update. The new template refuses the old release, and with a new line the old template refuses the new release.
 
 ## What happens on release
 
