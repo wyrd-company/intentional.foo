@@ -5,21 +5,24 @@ kind: how-to
 order: 7
 ---
 
-The `wyrd-company/intentional-cli` Action installs `intentional` on a Linux x64 or arm64 runner, reusing a matching binary on `PATH` or downloading one, and runs one command. It does not publish packages or orchestrate the rest of your release.
+The `wyrd-company/intentional-cli` Action makes `intentional` available on a Linux x64 or arm64 runner. It can run an Intentional command or install the CLI for later steps.
 
 ## Run a command
 
-Pin the Action to a release tag from [intentional-cli releases], a plain SemVer version without a `v` prefix. For a version published before the CLI moved to `intentional-cli`, keep the original `wyrd-company/intentional` Action reference.
+Pin the Action to a release tag from [intentional-cli releases], such as `0.6.3`. These tags use a plain version without a `v` prefix. For a version published before the CLI moved to `intentional-cli`, keep the original `wyrd-company/intentional` Action reference.
 
 ```yaml
-- uses: wyrd-company/intentional-cli@<release-tag>
+- uses: actions/checkout@v6
+  with:
+    fetch-depth: 0
+- uses: wyrd-company/intentional-cli@0.6.3
   with:
     command: check
 ```
 
 Omitting `command` runs `check`. The Action accepts `init`, `check`, `status`, `plan`, `stamp`, `apply` and `tag`, and `none` to install only.
 
-`intentional check` reads the release commit's first parent, so check out the full history before it runs, such as with `fetch-depth: 0` on `actions/checkout`.
+Use `fetch-depth: 0` to make Git history and tags available to `intentional check`.
 
 ## Choose the version
 
@@ -29,39 +32,39 @@ Omitting `command` runs `check`. The Action accepts `init`, `check`, `status`, `
 | A release tag without a `v` prefix | The specified release in `wyrd-company/intentional-cli`. |
 | `latest` | The latest GitHub Release. The Action always downloads it. |
 
-For the default or a pinned version, the Action runs `intentional --version` from `PATH`, and on an exact match reuses that binary without downloading.
+For the default or a pinned version, the Action reuses an exact version match on `PATH` when you omit `archive-sha256`.
 
 ## Pin the archive digest
 
-`archive-sha256` is optional. Get the selected version's SHA-256 digest of the archive for each runner, in 64 hexadecimal characters of either case:
+`archive-sha256` is optional. To verify the download against a digest you trust, supply the expected SHA-256 digest for the selected version and runner architecture. Use 64 hexadecimal characters in either case.
 
 | Runner | Archive |
 | --- | --- |
 | Linux x64 | `intentional-linux-x86_64.tar.gz` |
 | Linux arm64 | `intentional-linux-arm64.tar.gz` |
 
-Pass the digest for the runner's architecture:
+Replace `<arm64-sha256>` and `<x64-sha256>` with the expected digests for the version you pinned. The example selects the digest for the current runner.
 
 ```yaml
-- uses: wyrd-company/intentional-cli@<release-tag>
+- uses: wyrd-company/intentional-cli@0.6.3
   with:
     command: check
-    archive-sha256: ${{ runner.arch == 'ARM64' && '<arm64>' || '<x64>' }}
+    archive-sha256: ${{ runner.arch == 'ARM64' && '<arm64-sha256>' || '<x64-sha256>' }}
 ```
 
 - With a digest, the Action always downloads the archive and checks it. A mismatch stops the Action before installation or command execution.
-- Without a digest, the default or a pinned version reuses an exact version match on `PATH`, and a download is checked against the release's `SHA256SUMS`.
+- Without a digest, any download is checked against the selected release's `SHA256SUMS`.
 - Up to 5 retries can start within 2 minutes of the first download attempt.
 - Each download attempt stops after 5 minutes.
 
-Use the digest with a fixed version: the default or a pin. With `latest`, the Action fails once a newer release ships.
+Use the digest with a fixed version. If `intentional-version` is `latest`, the supplied digest must match the archive that GitHub serves when the workflow runs.
 
 ## Install without running a command
 
 Set `command` to `none` to put `intentional` on `PATH` for later steps:
 
 ```yaml
-- uses: wyrd-company/intentional-cli@<release-tag>
+- uses: wyrd-company/intentional-cli@0.6.3
   with:
     command: none
 - run: intentional --version
@@ -71,12 +74,12 @@ Install-only mode reads `intentional-version` and `archive-sha256`, ignores the 
 
 ## Inputs
 
-Each command input passes the matching `intentional` option, and is an error with any other command.
+Use command-specific inputs only with the commands shown. The Action ignores them when `command` is `none`.
 
 | Input | Commands | Passes |
 | --- | --- | --- |
 | `command` | | The command to run, or `none`. Default `check`. |
-| `working-directory` | all | `--directory`. Default `.`. |
+| `working-directory` | all except `none` | `--directory`. Default `.`. |
 | `channel` | `plan`, `apply`, `tag` | `--channel` |
 | `prerelease` | `stamp` | `--prerelease` |
 | `phase` | `tag` | `--phase`, `before-publication` or `after-publication` |
@@ -96,6 +99,6 @@ Boolean inputs are `true` or `false`.
 | Output | Value |
 | --- | --- |
 | `plan` | With `plan`, the canonical release plan JSON. Empty for any other command. |
-| `changed` | With `plan`, `true` when the plan changes at least one release unit, else `false`. `false` for any other command. |
+| `changed` | With `plan`, `true` when the plan changes at least one release unit, else `false`. Empty for `none`. `false` for other commands. |
 
 [intentional-cli releases]: https://github.com/wyrd-company/intentional-cli/releases
