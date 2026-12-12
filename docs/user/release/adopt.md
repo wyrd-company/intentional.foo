@@ -74,6 +74,7 @@ Toha writes the workflows and records your answers in `.toha.json`, and the temp
 - When you named a build's archive, have the smoke test action test the folder in its input `archive-directory`, where the chain extracted the archive, instead of extracting it again.
 - When you chose the rehearsal, have the build action take the input `rehearsal`, `false` by default, and skip any check that needs a version tag when it is `true`.
 - On crates.io and npmjs.com, add a trusted publisher for the repository and the workflow `publish-crates-io.yml` or `publish-npm.yml` to each crate and package.
+- For crates.io, keep `.cargo/config.toml` and `.cargo/config` out of the repository's root: the crates.io publisher refuses to publish from a commit that has either (see [crates.io](release-chain.md#cratesio)).
 - For Homebrew, add a deploy key with write access to the tap, and save its private key in the repository as the Actions secret `HOMEBREW_TAP_DEPLOY_KEY`.
 - On the release pull request route, turn on Allow GitHub Actions to create and approve pull requests, under Actions, General, in the repository's settings.
 - With the up-to-date wait, require branches to be up to date before they merge in the default branch's rules, and make the check `Release contents` required.
