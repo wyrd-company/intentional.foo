@@ -93,6 +93,14 @@ On the release pull request route, `version.yml` opens and updates the release p
 
 Each rehearsal costs the runner minutes of your release's builds and smoke tests. GitHub sends a scheduled run's failure to whoever last changed its schedule in `rehearse.yml`, and disables a scheduled workflow in a public repository after 60 days with no activity.
 
+## npm
+
+`publish-npm.yml` publishes each package's staged tarball with `npm publish`, under the dist-tag `latest` for a stable version and `next` for a prerelease. Run again, for example by Retry, it does not publish a version that npm already has with the same integrity as the staged tarball; it refuses one that has different bytes.
+
+On every attempt, once the version is on npm, the step also checks the package's dist-tag for the release. When the tag points at another version, or at none, because an earlier attempt published the version and failed before the tag was set or because someone moved the tag, the step points it at this version with `npm dist-tag add`. It leaves a tag alone when it already points at this version, or at a newer version by [SemVer](https://semver.org/) precedence, such as when a later release has already moved it.
+
+Setting a dist-tag over trusted publishing needs the **Allow npm dist-tag** option on the package's trusted publisher, which is off by default, and npm 11.21.0 or later, which the chain's pinned npm is. When the step must set a tag and the option is off, it fails and names the option. Turn it on and press Retry. See [npm's documentation on trusted publishing](https://docs.npmjs.com/trusted-publishers/).
+
 ## crates.io
 
 The GitHub Release, npm and Homebrew publish the staged files as they are. crates.io is the exception: `cargo publish` packages the crate again and uploads that package, not the staged `.crate` file.
