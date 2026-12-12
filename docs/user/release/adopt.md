@@ -70,7 +70,7 @@ Toha writes the workflows and records your answers in `.toha.json`, and the temp
 - Retire the repository's previous release and publication workflows, and any scripts only they used, so they cannot publish alongside the chain. A workflow that still needs to run in each release becomes a release hook: see [Run your workflows as release hooks](hooks.md).
 - If you use Renovate, add the rule in [Renovate](#renovate) to your configuration.
 - Let your dependency bot move the Intentional CLI the chain runs, as [The Intentional CLI](#the-intentional-cli) describes.
-- If your organization or repository allows only selected actions, allow `wyrd-company/intentional-cli`, whose Action installs Intentional in every workflow of the chain.
+- If your organization or repository allows only selected actions, add `wyrd-company/intentional-cli@*` to the allowed actions. Its Action installs Intentional in every workflow of the chain, and an entry for one commit would block each new pin your dependency bot proposes.
 - Install the Intentional Release GitHub App on the repository. Installing it registers the repository with Intentional Release.
 - Add the actions your answers name: the build and smoke test actions for the GitHub Release, the formula action for Homebrew, and the announcement action, with the inputs [The release chain template](release-chain.md#actions-you-provide) lists.
 - When you named a build's archive, have the smoke test action test the folder in its input `archive-directory`, where the chain extracted the archive, instead of extracting it again.
@@ -129,7 +129,7 @@ Keep the rest of the file as the template wrote it: the chain refuses the file i
 
 `cli-pin.yml` runs the same checks, then `intentional check` and `intentional status`, on each pull request that changes `.github/actions/intentional/` or `.github/actions/intentional-release/`, so you see a bad update fail before you merge it. It is advisory: do not make it a required check, because it does not run on other pull requests. GitHub runs a Dependabot pull request's workflows as it runs a fork's, so your Actions settings for fork pull requests decide whether it runs there without your approval.
 
-When a bot proposes a tag whose release is never published, such as one the CLI abandoned, the check fails on its pull request. Close the pull request; for Dependabot, also ignore that exact version so it is not proposed again. To move to a newer release yourself, find its commit with `git ls-remote https://github.com/wyrd-company/intentional-cli 'refs/tags/<tag>^{}'`, write that commit and the tag into the `uses:` line, and open a pull request; `cli-pin.yml` checks it.
+When a bot proposes a tag whose release is never published, such as one the CLI abandoned, the check fails on its pull request. Close the pull request; for Dependabot, also ignore that exact version so it is not proposed again. To move on without waiting for the bot, pick the newest published release in the line that is newer than the one you record, find its commit with `git ls-remote https://github.com/wyrd-company/intentional-cli 'refs/tags/<tag>^{}'`, write that commit and the tag into the `uses:` line, and open a pull request; `cli-pin.yml` checks it.
 
 When a newer template changes the line, or runs only releases newer than the one you record, move the recorded CLI by hand, as above, to a release the new template's setup allows, in the same pull request as the template update. The new template refuses the old release, and with a new line the old template refuses the new release.
 
