@@ -69,6 +69,8 @@ Toha writes the workflows and records your answers in `.toha.json`, and the temp
 
 - Retire the repository's previous release and publication workflows, and any scripts only they used, so they cannot publish alongside the chain. A workflow that still needs to run in each release becomes a release hook: see [Run your workflows as release hooks](hooks.md).
 - If you use Renovate, add the rule in [Renovate](#renovate) to your configuration.
+- Let your dependency bot move the Intentional CLI the chain runs, as [The Intentional CLI](#the-intentional-cli) describes.
+- If your organization or repository allows only selected actions, allow `wyrd-company/intentional-cli`, whose Action installs Intentional in every workflow of the chain.
 - Install the Intentional Release GitHub App on the repository. Installing it registers the repository with Intentional Release.
 - Add the actions your answers name: the build and smoke test actions for the GitHub Release, the formula action for Homebrew, and the announcement action, with the inputs [The release chain template](release-chain.md#actions-you-provide) lists.
 - When you named a build's archive, have the smoke test action test the folder in its input `archive-directory`, where the chain extracted the archive, instead of extracting it again.
@@ -99,6 +101,37 @@ The template owns the Node.js version in `publish-npm.yml`, `release.yml` and `s
   "enabled": false
 }
 ```
+
+### The Intentional CLI
+
+The chain runs the Intentional CLI release your repository records in `.github/actions/intentional/action.yml`, as the commit of the CLI's Action with the release tag after it, such as `uses: wyrd-company/intentional-cli@79fd1a3a9eed9c38f1dce347f91c2f651b6f4316 # 0.6.3`.
+
+The template writes it once, and `--update` keeps whatever that line says. Your dependency bot moves it to each new CLI release within the template's compatibility line, which the template's setup names: before 1.0 a line is `0.<minor>`, such as `0.6`, and from 1.0 the major.
+
+- Renovate: add `local>OWNER/REPO//.github/intentional/renovate`, with your repository's owner and name, to `extends` in your Renovate configuration. The template writes that preset and keeps it in step with its line. Renovate then proposes only stable releases in the line, a day after their tag.
+- Dependabot: add `/.github/actions/intentional` to the `directories` of your `github-actions` update, and ignore the versions beyond the line:
+
+```yaml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/intentional
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: wyrd-company/intentional-cli
+        versions: [">= 0.7.0"]
+```
+
+Before any of the CLI runs, the chain checks the recorded release: its tag is a stable version in the line and not older than the oldest release in the line the template works with, the tag points at the recorded commit, the release is published and immutable, and GitHub's attestation of the release gives the SHA-256 of the archive for the runner. The CLI's Action then installs that archive only if its SHA-256 matches. When a check fails, the workflow stops with an error that says what is wrong and names the file to change.
+
+`cli-pin.yml` runs the same checks, then `intentional check` and `intentional status`, on each pull request that changes `.github/actions/intentional/` or `.github/actions/intentional-release/`, so you see a bad update fail before you merge it. It is advisory: do not make it a required check, because it does not run on other pull requests. GitHub runs a Dependabot pull request's workflows as it runs a fork's, so your Actions settings for fork pull requests decide whether it runs there without your approval.
+
+When a bot proposes a tag whose release is never published, such as one the CLI abandoned, the check fails on its pull request. Close the pull request and wait for the next release; for Dependabot, ignore that exact version so it is not proposed again.
+
+When a newer template changes the line, or works only with releases newer than the one you record, move the recorded CLI to a release that qualifies in the same pull request as the template update, as its setup says. The new template refuses the old release, and with a new line the old template refuses the new release.
 
 ## What happens on release
 
