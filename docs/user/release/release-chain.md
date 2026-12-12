@@ -109,7 +109,7 @@ The step stops, and Retry runs it again after you have looked, in these cases:
 
 - The tap changed your formula's file after the step checked it out. Someone else changed your formula, so the step does not push over it. Read the tap's history for that file, then press Retry.
 - The tap refused the push for another reason, such as a branch protection rule or a hook. Read the push's output in the step's log.
-- Five pushes in a row lost to newer commits.
+- All five pushes lost to newer commits.
 
 If the tap's formula already matches the staged file, the step ends without a commit.
 
