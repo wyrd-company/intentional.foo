@@ -1,6 +1,6 @@
 ---
 title: Run intentional in GitHub Actions
-description: Install intentional on a GitHub Actions runner, run one of its commands, and read the release plan it produces.
+description: Install intentional on a GitHub Actions runner, run a command, and verify the download against a checksum you supply.
 kind: how-to
 order: 7
 ---
@@ -29,8 +29,10 @@ Use `fetch-depth: 0` to make Git history and tags available to `intentional chec
 | `intentional-version` | Binary version |
 | --- | --- |
 | Omitted | The Intentional version of the Action ref you use. |
-| A release tag without a `v` prefix | The specified release in `wyrd-company/intentional-cli`. |
+| A plain `X.Y.Z` version, such as `0.6.3` | The specified release in `wyrd-company/intentional-cli`. |
 | `latest` | The latest GitHub Release. The Action always downloads it. |
+
+An explicit version uses three dot-separated numbers. Leave out the `v` prefix, prerelease suffix, and build metadata.
 
 For the default or a pinned version, the Action reuses an exact version match on `PATH` when you omit `archive-sha256`.
 
@@ -43,9 +45,12 @@ For the default or a pinned version, the Action reuses an exact version match on
 | Linux x64 | `intentional-linux-x86_64.tar.gz` |
 | Linux arm64 | `intentional-linux-arm64.tar.gz` |
 
-Replace `<arm64-sha256>` and `<x64-sha256>` with the expected digests for the version you pinned. The example selects the digest for the current runner.
+Replace `<arm64-sha256>` and `<x64-sha256>` with the expected digests for the version you pinned. The example selects the digest for the current runner. If your workflow or job sets explicit token permissions, grant `contents: read` for the checkout.
 
 ```yaml
+- uses: actions/checkout@v6
+  with:
+    fetch-depth: 0
 - uses: wyrd-company/intentional-cli@0.6.3
   with:
     command: check
