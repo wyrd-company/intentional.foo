@@ -69,8 +69,8 @@ Toha writes the workflows and records your answers in `.toha.json`, and the temp
 
 - Retire the repository's previous release and publication workflows, and any scripts only they used, so they cannot publish alongside the chain. A workflow that still needs to run in each release becomes a release hook: see [Run your workflows as release hooks](hooks.md).
 - If you use Renovate, add the rule in [Renovate](#renovate) to your configuration.
-- Let your dependency bot move the Intentional CLI the chain runs, as [The Intentional CLI](#the-intentional-cli) describes.
-- If your organization or repository allows only selected actions, add `wyrd-company/intentional-cli@*` to the allowed actions. Its Action installs Intentional in every workflow of the chain, and an entry for one commit would block each new pin your dependency bot proposes.
+- Let Renovate move the Intentional CLI the chain runs, or move it by hand, as [The Intentional CLI](#the-intentional-cli) describes.
+- If your organization or repository allows only selected actions, add `wyrd-company/intentional-cli@*` to the allowed actions. Its Action installs Intentional in every workflow of the chain, and an entry for one commit would block each new pin.
 - Install the Intentional Release GitHub App on the repository. Installing it registers the repository with Intentional Release.
 - Add the actions your answers name: the build and smoke test actions for the GitHub Release, the formula action for Homebrew, and the announcement action, with the inputs [The release chain template](release-chain.md#actions-you-provide) lists.
 - When you named a build's archive, have the smoke test action test the folder in its input `archive-directory`, where the chain extracted the archive, instead of extracting it again.
@@ -106,34 +106,20 @@ The template owns the Node.js version in `publish-npm.yml`, `release.yml` and `s
 
 The chain runs the Intentional CLI release your repository records in `.github/actions/intentional/action.yml`, as the commit of the CLI's Action with the release tag after it, such as `uses: wyrd-company/intentional-cli@79fd1a3a9eed9c38f1dce347f91c2f651b6f4316 # 0.6.3`.
 
-The template writes it once, and `--update` keeps whatever that line says. Your dependency bot moves it to each new CLI release within the template's compatibility line: before 1.0 a line is `0.<minor>`, such as `0.6`, and from 1.0 the major. The template's setup names the line and the oldest release in it that the template runs.
+The template writes it once, and `--update` keeps whatever that line says. Renovate moves it to each new CLI release within the template's compatibility line: before 1.0 a line is `0.<minor>`, such as `0.6`, and from 1.0 the major. The template's setup names the line and the oldest release in it that the template runs.
 
 - Renovate: add `local>OWNER/REPO//.github/intentional/renovate`, with your repository's owner and name, to `extends` in your Renovate configuration. The template writes that preset and keeps it in step with its line. It holds only the recorded file to the line; your other workflows' uses of the CLI's Action update as before. Renovate then proposes only stable releases in the line, and waits until the date Renovate has for a release, which can be its commit's date rather than its publication, is a day old. The checks below refuse a release that is not published yet.
-- Dependabot: give `/.github/actions/intentional` a `github-actions` update of its own that ignores the versions beyond the line, so the ignore reaches only the recorded pin and not your other workflows' uses of the CLI's Action:
-
-```yaml
-version: 2
-updates:
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-  - package-ecosystem: github-actions
-    directory: /.github/actions/intentional
-    schedule:
-      interval: weekly
-    ignore:
-      - dependency-name: wyrd-company/intentional-cli
-        versions: [">= 0.7.0"]
-```
+- Dependabot is not supported yet ([wyrd-company/intentional-release#93](https://github.com/wyrd-company/intentional-release/issues/93)). With Dependabot, or with no bot, move the recorded release by hand.
 
 Keep the rest of the file as the template wrote it: the chain refuses the file if anything but the `uses:` line differs, so the one step it checks is all that runs. Before any of the CLI runs, the chain checks the recorded release: its tag is a stable version in the line and not older than the oldest release in the line the template works with, the tag points at the recorded commit, the release is published and immutable, and GitHub's attestation of the release gives the SHA-256 of the archive for the runner. The CLI's Action then installs that archive only if its SHA-256 matches. When a check fails, the workflow stops with an error that says what is wrong and names the file to change.
 
-`cli-pin.yml` runs the same checks, then `intentional check` and `intentional status`, on each pull request that changes `.github/actions/intentional/` or `.github/actions/intentional-release/`, so you see a bad update fail before you merge it. It is advisory: do not make it a required check, because it does not run on other pull requests. GitHub runs a Dependabot pull request's workflows as it runs a fork's, so your Actions settings for fork pull requests decide whether it runs there without your approval.
+When you chose the [rehearsal](release-chain.md#rehearsal), it runs on each pull request that changes `.github/actions/intentional/`, whatever path patterns you named, and installs the CLI through these checks, so a bad update fails on its pull request before you merge it. So does the release contents check, on every pull request, when you chose it. Without either, the next chain workflow after the merge refuses a bad pin before any of the CLI runs.
 
-When a bot proposes a tag whose release is never published, such as one the CLI abandoned, the check fails on its pull request. Close the pull request; for Dependabot, also ignore that exact version so it is not proposed again. To move on without waiting for the bot, pick the newest published release in the line that is newer than the one you record, find its commit with `git ls-remote https://github.com/wyrd-company/intentional-cli 'refs/tags/<tag>^{}'`, write that commit and the tag into the `uses:` line, and open a pull request; `cli-pin.yml` checks it.
+To move the recorded release by hand, pick the newest published release in the line, find its commit with `git ls-remote https://github.com/wyrd-company/intentional-cli 'refs/tags/<tag>^{}'`, write that commit and the tag into the `uses:` line, and open a pull request.
 
-When a newer template changes the line, or runs only releases newer than the one you record, move the recorded CLI by hand, as above, to a release the new template's setup allows, in the same pull request as the template update. When the line changes and you use Dependabot, change its `ignore` to the versions the new setup names in that pull request too; the old one would hold back every release in the new line. The new template refuses the old release, and with a new line the old template refuses the new release.
+When Renovate proposes a tag whose release is never published, such as one the CLI abandoned, the rehearsal fails on its pull request, when you chose it. Close the pull request; Renovate does not propose that version again. If a newer release than the one you record is published, move to it by hand.
+
+When a newer template changes the line, or runs only releases newer than the one you record, move the recorded release by hand to one the new template's setup allows, in the same pull request as the template update. The new template refuses the old release, and with a new line the old template refuses the new release.
 
 ## What happens on release
 
