@@ -101,6 +101,18 @@ Once crates.io serves the crate, Intentional Release compares the checksum in th
 
 `publish-crates-io.yml` refuses to publish when the tagged commit has `.cargo/config.toml` or `.cargo/config` at the repository's root. It runs Cargo there with the crates.io token, and a Cargo config can choose a credential provider, proxy or registry that receives the token. Its log names the file. To release, take the file out of the root of the commit you tag: move a build-only setting into `Cargo.toml` or a `CARGO_*` environment variable of your build where Cargo supports one, and otherwise remove the file, then cut a new release. Some settings have neither, such as source replacement for vendored dependencies, so a repository that needs one at the root cannot publish to crates.io through the chain. Within the repository, the publisher refuses only the root's `.cargo` folder, as Cargo reads no other there; a Cargo config the runner provides, above the checkout or in `CARGO_HOME`, gets a warning instead. A `.cargo` folder inside a package's folder, such as `crates/app/.cargo`, does not stop it, but if your crate's manifest is at the repository root, its `.cargo` is the root's.
 
+## Homebrew tap
+
+`publish-homebrew.yml` commits the staged formula to the tap's default branch with the deploy key. A tap is often shared by several products, so another product can commit between the step's checkout and its push. When the push fails because the tap has a newer commit, the step takes the tap's new tip, puts its one formula commit on top of it, and pushes again, for five pushes in all. You do not need to press Retry for this.
+
+The step stops, and Retry runs it again after you have looked, in these cases:
+
+- The tap changed your formula's file after the step checked it out. Someone else changed your formula, so the step does not push over it. Read the tap's history for that file, then press Retry.
+- The tap refused the push for another reason, such as a branch protection rule or a hook. Read the push's output in the step's log.
+- All five pushes lost to newer commits.
+
+If the tap's formula already matches the staged file, the step ends without a commit.
+
 ## Homebrew runners
 
 When the Homebrew formula downloads its files from the GitHub Release, the interview requires at least one build with a macOS or native x86-64 Linux smoke runner. The x86-64 Linux labels it accepts are `ubuntu-latest`, `ubuntu-22.04`, `ubuntu-24.04`, `ubuntu-26.04`, `ubuntu-slim`, `linux-x64` and `linux-x86_64`, in any letter case. The formula is tested on `ubuntu-latest` when a build names one of these, and on the first macOS smoke runner when a build names one. If your x86-64 build uses a custom label, keep its build runner and set its separate smoke runner to `ubuntu-latest`.
