@@ -103,7 +103,7 @@ Once crates.io serves the crate, Intentional Release compares the checksum in th
 
 ## Homebrew tap
 
-`publish-homebrew.yml` commits the staged formula to the tap's default branch with the deploy key. A tap is often shared by several products, so another product can commit between the step's checkout and its push. When the push fails because the tap has a newer commit, the step takes the tap's new tip, puts its one formula commit on top of it, and pushes again, for five pushes in all. You do not need to press Retry for this.
+`publish-homebrew.yml` commits the staged formula to the tap's default branch with the SSH key in the Actions secret `FORMULAE_PUBLISH_KEY`. A tap is often shared by several products, so another product can commit between the step's checkout and its push. When the push fails because the tap has a newer commit, the step takes the tap's new tip, puts its one formula commit on top of it, and pushes again, for five pushes in all. You do not need to press Retry for this.
 
 The step stops, and Retry runs it again after you have looked, in these cases:
 
