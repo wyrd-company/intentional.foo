@@ -10,8 +10,27 @@ Intentional Release takes a tagged version from your repository to everywhere yo
 
 ## Before you start
 
-- The repository versions its releases with `intentional`, and has the Release Model it writes, `.intentional/release-model.json`, committed: see [Initialize a repository](../cli/initialization.md). The interview reads the release units from it.
+- The repository versions its releases with `intentional`: see [Initialize a repository](../cli/initialization.md).
+- The Release Model, `.intentional/release-model.json`, is committed. The interview reads the release units from it, and cannot continue without it. See [Commit the Release Model](#commit-the-release-model) to tell whether yours is missing.
 - [Toha](https://wyrd.foo/docs/toha/) 0.5.1 or later is installed. The release chain template is a Toha template.
+
+## Commit the Release Model
+
+A repository that already uses `intentional` may never have written its Release Model. Check from the repository's root:
+
+```console
+git ls-files .intentional/release-model.json
+```
+
+If it prints nothing, the model is not committed. Applying the template without it reports `release_model` as required. Write it, and commit it with the root `.gitattributes` that `intentional model` also writes:
+
+```console
+intentional model
+git add .intentional/release-model.json .gitattributes
+git commit -m "chore: add the Release Model"
+```
+
+If the file is committed, check that it is current with `intentional check`. It reports `release-model-stale` when the model differs from the repository's configuration and manifests: run `intentional model` and commit the result again. See [Write the Release Model](../cli/usage.md#write-the-release-model).
 
 ## Run the interview
 
