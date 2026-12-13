@@ -19,7 +19,7 @@ Intentional Release takes a tagged version from your repository to everywhere yo
 A repository that already uses `intentional` may never have written its Release Model. Check from the repository's root:
 
 ```console
-git ls-files .intentional/release-model.json
+git ls-tree HEAD .intentional/release-model.json
 ```
 
 If it prints nothing, the model is not committed. Applying the template without it reports `release_model` as required. Write it, and commit it with the root `.gitattributes` that `intentional model` also writes:
