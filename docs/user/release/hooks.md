@@ -101,6 +101,8 @@ A workflow that starts when a GitHub Release is published, and reads it from the
 
 On the standalone chain, all hooks run under `release.yml`. In each hook, `github.workflow` is `Release`, `github.event.inputs` holds the dispatch's `release` and `plan`, and `inputs` holds the values passed to your workflow's `workflow_call` inputs, such as the hook's tag input. A concurrency group keyed only on `github.workflow` is shared by every hook that uses that key. Include a hook-specific value if you want the hooks to run independently. [GitHub's reusable workflow context](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations#limitations-of-reusable-workflows)
 
+If a standalone hook requests a permission that its `permissions=` answer does not grant, GitHub ends the entire **Release** run with the conclusion `startup_failure`. No jobs start, so nothing builds or publishes. GitHub cannot retry the run. Fix the hook configuration, then [abandon the release](recover-standalone.md#abandon-the-release) and ship a newer version.
+
 On the service chain, `github.workflow` is the name declared in `run-<hook>.yml`. Both `inputs` and `github.event.inputs` hold the chain's `release` and `step`, so an input named `release` or `step` reads the chain's value. If the hook asks for a permission its line does not grant, GitHub ends the run as `startup_failure` and shows the cause on the run's page.
 
 ## When the chain refuses a hook

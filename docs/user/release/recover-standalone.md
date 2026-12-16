@@ -15,6 +15,8 @@ If **Version** tagged the release and no **Release** run started, open that **Ve
 2. In the **Release** run, choose **Re-run jobs** → **Re-run failed jobs**, then confirm. GitHub reruns the failed jobs and the jobs that depend on them. The retry uses the successful jobs' outputs and artifacts so the publish jobs use the build that passed testing.
 3. Check that the run finishes successfully and that each target and hook shows the expected result. The run clears the in-flight branch and starts **Version** to pick up pending intents.
 
+A **Release** run that ends in `startup_failure` cannot be retried because no jobs started. For example, a hook can request a permission the chain did not grant. Go to [Abandon the release](#abandon-the-release).
+
 GitHub allows up to 50 reruns within 30 days of the original run. A rerun can also fail if a required artifact has expired or the staged draft was changed. Keep [artifact and log retention](adopt.md#commit-and-set-up) at 30 days or more.
 
 ## Abandon the release
