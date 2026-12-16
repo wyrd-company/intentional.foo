@@ -31,7 +31,7 @@ The chain keeps one release in flight using `intentional-release/in-flight`. Cut
 | `.github/workflows/publish-<target>.yml` | Publishes one configured target. The template writes the relevant workflows for GitHub Releases, Homebrew and the GitHub Action's floating major tag. |
 | `.github/workflows/announce.yml` | Runs the announcement after publication and hooks, when enabled. |
 | `.github/workflows/abandon.yml` | Lets a maintainer abandon a release from the default branch using a version tag. |
-| `.github/workflows/rehearse.yml` | Runs the build and smoke tests before publication when rehearsal is enabled. See [Rehearsal](#rehearsal). |
+| `.github/workflows/rehearse.yml` | When enabled, exercises the build and smoke tests in a separate run on eligible pull requests, pushes to the default branch, a weekly schedule, or manual dispatch. See [Rehearsal](#rehearsal). |
 | `.github/workflows/release-contents.yml` | Checks that the release pull request leaves no intent pending when the up-to-date requirement is enabled. |
 | `.github/actions/intentional-release/` | Holds the reusable actions and scripts for cutting, building, staging, publishing and ending releases. |
 | `.github/actions/intentional/action.yml` | Records the Intentional CLI version the workflows install. |
