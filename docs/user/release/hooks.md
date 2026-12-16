@@ -41,7 +41,7 @@ Change each hook's workflow in five ways:
 2. Remove every trigger that starts it on a tag push, a tag's creation or a GitHub Release: a `push` without a filter, one with `tags` or `tags-ignore`, or one with no `branches` filter, `create`, and `release`. A `push` that also serves branches keeps them with a `branches` filter. Its other triggers, such as a `workflow_dispatch` for a run by hand, stay.
 3. Make every check of the event accept the hook's run, whose `github.event_name` is `workflow_dispatch`. A check of `github.event_name == 'push'`, `github.event_name == 'release'` or `github.event.action == 'published'` would skip its job, and the hook's step would succeed with no work done. An event guard that checks for a tag with `startsWith(github.ref, 'refs/tags/')` still works.
 4. Read the commit from `github.sha` and the tag from `github.ref_name` or the [standalone hook's tag input](#pass-a-unit-tag-to-a-standalone-hook). A hook that reads the GitHub Release follows `github-release`, so the release is public when it runs. Look it up by the tag of the GitHub Release target's unit, using `gh release view` with that tag.
-5. Declare under `workflow_call`'s `secrets:` key each repository or organization secret it reads, and name the same secrets in the hook's `secrets=`. `run-<hook>.yml` passes your workflow those secrets by name and no others, so a secret it reads that the hook does not name is empty. GitHub documents a call that passes a secret the workflow does not declare as an error, and actionlint reports one. A job that names an environment still reads that environment's secrets, and a reusable workflow your workflow calls in turn still receives only the secrets you pass it.
+5. Declare under `workflow_call`'s `secrets:` key each repository or organization secret it reads, and name the same secrets in the hook's `secrets=`. `release.yml` on the standalone chain or `run-<hook>.yml` on the service chain passes your workflow those secrets by name, so a secret it reads that the hook does not name is empty. GitHub documents a call that passes a secret the workflow does not declare as an error, and actionlint reports one. A job that names an environment still reads that environment's secrets, and a reusable workflow your workflow calls in turn still receives only the secrets you pass it.
 
 Intentional's `publish-docs.yml` changes like this:
 
@@ -99,11 +99,21 @@ A workflow that starts when a GitHub Release is published, and reads it from the
          run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.tar.gz'
 ```
 
-Inside a hook, `github.workflow` is the name of `run-<hook>.yml`, and both `inputs` and `github.event.inputs` hold the chain's `release` and `step`, so an input of your workflow named `release` or `step` reads the chain's value. A hook whose workflow asks for a permission its line does not grant does not start: GitHub ends the run as `startup_failure` with no jobs, and shows the cause only on the run's page.
+On the standalone chain, all hooks run under `release.yml`. In each hook, `github.workflow` is `Release`, `github.event.inputs` holds the dispatch's `release` and `plan`, and `inputs` holds the values passed to your workflow's `workflow_call` inputs, such as the hook's tag input. A concurrency group keyed only on `github.workflow` is shared by every hook that uses that key. Include a hook-specific value if you want the hooks to run independently. [GitHub's reusable workflow context](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations#limitations-of-reusable-workflows)
+
+On the service chain, `github.workflow` is the name declared in `run-<hook>.yml`. Both `inputs` and `github.event.inputs` hold the chain's `release` and `step`, so an input named `release` or `step` reads the chain's value. If the hook asks for a permission its line does not grant, GitHub ends the run as `startup_failure` and shows the cause on the run's page.
 
 ## When the chain refuses a hook
 
-Before it tags a release, `version.yml` checks each hook's workflow at the commit it tags. It refuses one that does not declare `workflow_call`, needs an input, or starts on a tag push, a tag's creation or a GitHub Release, and its log says what to change:
+Before it tags a release, `version.yml` checks each hook's workflow at the commit it tags. It refuses a hook that omits `workflow_call`, declares a required input, or starts on a tag push, a tag's creation or a GitHub Release.
+
+On the standalone chain, the cut also refuses these calls:
+
+- A hook names `tag-input=` but the called workflow lacks a matching string input under `workflow_call.inputs`.
+- A hook passes an undeclared secret or omits a required one.
+- The release calls more than 50 distinct reusable workflows, or a chain of calls exceeds ten workflow levels including `release.yml`.
+
+The cut's log tells you what to change.
 
 - On the default branch route, it checks the version commit before it pushes the commit and its tags together, so a refused hook lands nothing. Fix the workflow on the default branch, and the next cut releases.
 - On the release pull request route, each rebuild of `intentional-release/next` checks the release pull request. A refused hook puts the problem at the top of the pull request's description and fails the run, but does not block the merge. Once the pull request has merged, `version.yml` refuses to tag a landed commit whose hook is refused, every time it runs. Land the fix with an intent for a release unit the release carries, so the next run folds it into the waiting release, then merge the release pull request again:

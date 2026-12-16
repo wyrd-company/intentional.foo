@@ -9,7 +9,9 @@ When a [standalone release](adopt.md#standalone-chain) fails, it holds later rel
 
 ## Retry the failed jobs
 
-1. In the repository, open **Actions** → **Release**, then open the failed run for the version tag. Read the failed job's log and resolve the problem. If **Version** tagged the release but failed to start **Release**, rerun the failed jobs of that **Version** run first.
+If **Version** tagged the release and no **Release** run started, open that **Version** run, fix the issue shown in the failed job's log, and choose **Re-run jobs** → **Re-run failed jobs**. When **Release** starts, follow its progress. If a job fails in **Release**, use the steps below.
+
+1. In the repository, open **Actions** → **Release**, then open the failed run for the version tag. Read the failed job's log and resolve the problem.
 2. In the **Release** run, choose **Re-run jobs** → **Re-run failed jobs**, then confirm. GitHub reruns the failed jobs and the jobs that depend on them. The retry uses the successful jobs' outputs and artifacts so the publish jobs use the build that passed testing.
 3. Check that the run finishes successfully and that each target and hook shows the expected result. The run clears the in-flight branch and starts **Version** to pick up pending intents.
 

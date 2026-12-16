@@ -150,7 +150,7 @@ On either chain, a successful CI run on the default branch with pending intents 
 
 ### Standalone chain
 
-`version.yml` starts one **Release** run at the tag. The run builds from the tagged commit, stages and smoke-tests the files, then publishes to the configured targets for the release units that changed. Public repositories get GitHub build attestations for staged files. Hooks run once smoke tests and their required publishers succeed, and the announcement runs last if enabled. A release that carries only a docs hook can run without publishing a GitHub Release.
+`version.yml` starts one **Release** run at the tag. The run builds from the tagged commit, stages and smoke-tests the files, then publishes to the configured targets for the release units that changed. Public repositories get GitHub build attestations for staged files. Hooks run once smoke tests and their required publishers succeed, and the announcement runs last if enabled. A release that carries only a unit without a GitHub Release target, such as a docs unit, runs its hooks without publishing a GitHub Release.
 
 Only one release runs at a time. Intents that arrive while a release is in flight wait for the next release. If a release fails, [retry or abandon it in GitHub Actions](recover-standalone.md).
 
