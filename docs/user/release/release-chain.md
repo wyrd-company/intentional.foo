@@ -19,7 +19,26 @@ The chain keeps one release in flight using `intentional-release/in-flight`. Cut
 
 ## Files
 
-This table covers the service chain.
+### Standalone chain
+
+| File | What it does |
+| --- | --- |
+| `.github/intentional/plan.json` | Records the configured publish targets, hooks and workflows. |
+| `.github/workflows/version.yml` | Applies pending intents after successful CI on the default branch. It lands the version commit directly or through a release pull request, tags it, then starts the **Release** run at the tag. |
+| `.github/workflows/release.yml` | Runs one release. It calls the build, smoke tests, publishers, hooks and optional announcement, then clears the in-flight branch. |
+| `.github/workflows/build.yml` | Verifies the tagged release, builds its files and stages them with their digests. On public repositories it attests the staged files. |
+| `.github/workflows/smoke.yml` | Tests the staged files of each target before publication. |
+| `.github/workflows/publish-<target>.yml` | Publishes one configured target. The template writes the relevant workflows for GitHub Releases, Homebrew and the GitHub Action's floating major tag. |
+| `.github/workflows/announce.yml` | Runs the announcement after publication and hooks, when enabled. |
+| `.github/workflows/abandon.yml` | Lets a maintainer abandon a release from the default branch using a version tag. |
+| `.github/workflows/rehearse.yml` | Runs the build and smoke tests before publication when rehearsal is enabled. See [Rehearsal](#rehearsal). |
+| `.github/workflows/release-contents.yml` | Checks that the release pull request leaves no intent pending when the up-to-date requirement is enabled. |
+| `.github/actions/intentional-release/` | Holds the reusable actions and scripts for cutting, building, staging, publishing and ending releases. |
+| `.github/actions/intentional/action.yml` | Records the Intentional CLI version the workflows install. |
+| `.github/intentional/renovate.json` | Keeps updates to that CLI pin within the template's compatibility line when you use the preset. |
+| `.toha.json` | Records the answers Toha replays with `--update`. |
+
+### Service chain
 
 | File | What it does |
 | --- | --- |
