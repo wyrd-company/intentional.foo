@@ -7,7 +7,19 @@ order: 1
 
 The release chain template writes the plan Intentional Release follows for each release, and the workflows that cut, build, test, stage and publish each release. [Adopt a repository](adopt.md) runs it.
 
+## Standalone chain
+
+The template uses the standalone chain for GitHub Releases, Homebrew taps and GitHub Actions floating major version tags. `version.yml` cuts the release and starts `release.yml` at the tag. That run calls `build.yml` to verify, build and stage the files, calls `smoke.yml` to test them, then calls the publish workflows and your hooks. The announcement, when configured, follows publication and hooks. On public repositories, `build.yml` adds a GitHub build attestation for each staged file. To verify an attestation after downloading a file, substitute the path and GitHub repository in this command:
+
+```sh
+gh attestation verify <file> --repo <owner>/<repository>
+```
+
+The chain keeps one release in flight using `intentional-release/in-flight`. Cut records and release claims live under `refs/intentional-release/`. See [Commit and set up](adopt.md#commit-and-set-up) for ruleset exemptions and [Recover a standalone release](recover-standalone.md) for failures.
+
 ## Files
+
+This table covers the service chain.
 
 | File | What it does |
 | --- | --- |
@@ -34,6 +46,8 @@ A release names only the publish targets and release hooks for the release units
 
 ## Branches
 
+These branches belong to the service chain. See [Standalone chain](#standalone-chain) for its branches and refs.
+
 The chain reserves branches under `intentional-release/`: the cut records under `intentional-release/cut/`, `intentional-release/next`, `intentional-release/candidate` and the branches under `intentional-release/anchor/`. On either route, the default branch or the release pull request, let GitHub Actions create, force-push and delete branches matching `intentional-release/**/*` in your branch protection rules and rulesets.
 
 - Each cut that tags a release pushes a record branch under `intentional-release/cut/` in one atomic push with its tags, so a rule that blocks the record branch also refuses the tags. The report job of `version.yml` deletes the record once Intentional Release accepts the release event. Leave a record that was not reported in place while its run can still be re-run. If the tags landed and the release never opened, re-run that `Version` run in GitHub: it reads its record, recovers the cut and sends the release event again. If you never re-run that run, the record stays until you delete it after GitHub's re-run window closes.
@@ -47,9 +61,9 @@ Name each action as `./`, or `./` and a folder of this repository, or as `owner/
 
 | Action | Default | Runs in | Inputs |
 | --- | --- | --- | --- |
-| Build | `./.github/actions/build-release` | `release.yml`, in a checkout of the tagged commit, once for each GitHub Release build; and `rehearse.yml`, in a checkout of the commit it rehearses | `target`, the build's name, and `output-directory`, the folder to write that build's files to. `rehearse.yml` also passes `rehearsal` as `true`: the commit has no version tag, so skip any check that needs one. |
+| Build | `./.github/actions/build-release` | `build.yml` on the standalone chain or `release.yml` on the service chain, in a checkout of the tagged commit, once for each GitHub Release build; and `rehearse.yml`, in a checkout of the commit it rehearses | `target`, the build's name, and `output-directory`, the folder to write that build's files to. `rehearse.yml` also passes `rehearsal` as `true`: the commit has no version tag, so skip any check that needs one. |
 | Smoke test | `./.github/actions/smoke-release` | `smoke.yml` and `rehearse.yml`, on the build's smoke runner | `target`, the build's name, `version`, the version of its release unit, `files-directory`, the checked files of every build, and, when you named any build's archive, `archive-directory`, the folder the chain extracted this build's archive into, empty for a build with no archive named. It tests the files of that build. |
-| Homebrew formula | `./.github/actions/homebrew-formula` | `release.yml`, after the builds; and `rehearse.yml`, in a checkout of the commit it rehearses | `release`, the staging GitHub Release's tag, such as `package@1.2.3`, `version`, the release unit's bare version, such as `1.2.3`, `files-directory`, the folder that holds the GitHub Release's files, and `output`, the file to write the formula to. Use `release` in archive download URLs and `version` as the formula's version. |
+| Homebrew formula | `./.github/actions/homebrew-formula` | `build.yml` on the standalone chain or `release.yml` on the service chain, after the builds; and `rehearse.yml`, in a checkout of the commit it rehearses | `release`, the staging GitHub Release's tag, such as `package@1.2.3`, `version`, the release unit's bare version, such as `1.2.3`, `files-directory`, the folder that holds the GitHub Release's files, and `output`, the file to write the formula to. Use `release` in archive download URLs and `version` as the formula's version. |
 | Announcement | `./.github/actions/announce-release` | `announce.yml`, after the release is complete | `release`, the release's tag, `release-url`, the public GitHub Release URL or empty when there is no GitHub Release target, and `notes`, the Markdown release notes |
 
 The announcement's `release` tag can name a different release unit from the GitHub Release unit that supplies `release-url` and `notes`. If the announcement action needs a credential, set the Actions secret `INTENTIONAL_ANNOUNCEMENT_SECRET`; the action receives it as an environment variable of that name. If the destination needs several values, store them together in that secret, for example as JSON.
@@ -104,11 +118,11 @@ Once crates.io serves the crate, Intentional Release compares the checksum in th
 
 ## Homebrew tap
 
-`publish-homebrew.yml` commits the staged formula to the tap's default branch with the SSH key in the Actions secret `FORMULAE_PUBLISH_KEY`. A tap is often shared by several products, so another product can commit between the step's checkout and its push. When the push fails because the tap has a newer commit, the step takes the tap's new tip, puts its one formula commit on top of it, and pushes again, for five pushes in all. You do not need to press Retry for this.
+`publish-homebrew.yml` commits the staged formula to the tap's default branch with the SSH key in the Actions secret `FORMULAE_PUBLISH_KEY`. A tap is often shared by several products, so another product can commit between the step's checkout and its push. When the push fails because the tap has a newer commit, the step takes the tap's new tip, puts its one formula commit on top of it, and pushes again, for five pushes in all. The job handles that retry automatically.
 
-The step stops, and Retry runs it again after you have looked, in these cases:
+The step stops in these cases. After investigating, [retry the failed jobs](recover-standalone.md#retry-the-failed-jobs) on the standalone chain or choose **Retry** on the release check on the service chain.
 
-- The tap changed your formula's file after the step checked it out. Someone else changed your formula, so the step does not push over it. Read the tap's history for that file, then press Retry.
+- The tap changed your formula's file after the step checked it out. Someone else changed your formula, so the step does not push over it. Read the tap's history for that file before retrying.
 - The tap refused the push for another reason, such as a branch protection rule or a hook. Read the push's output in the step's log.
 - All five pushes lost to newer commits.
 
