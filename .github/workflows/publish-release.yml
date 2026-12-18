@@ -97,7 +97,7 @@ jobs:
       # caller pinned, not from main. job.workflow_* name the called workflow;
       # github.workflow_sha would name the caller's.
       - name: Check out the publishing code at this workflow's commit
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
@@ -108,7 +108,7 @@ jobs:
 
       # main is what the release is compared with and committed on top of.
       - name: Check out intentional.foo main
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: wyrd-company/intentional.foo
           ref: main
