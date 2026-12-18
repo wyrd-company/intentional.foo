@@ -142,11 +142,11 @@ To take a newer version of the template, run the same command with `--update`, w
 toha apply gh:wyrd-company/intentional-release#templates/release-chain . --update
 ```
 
-Add `--reanswer` to change your answers. Commit the changed files and `.toha.json` on your update branch. When moving from the service chain, land that branch only at step 4 below.
+Add `--reanswer` to change your answers. Commit the changed files and `.toha.json` on your update branch. When moving from the service chain, land that branch only at the merge step below.
 
 ### Move from the service chain
 
-The template prints the move steps when the release-chain application in your old `.toha.json` records a `level` answer, such as `"tracked"`. The two chains must not both publish. Keep the update off the default branch until step 4, after you disable `version.yml` and confirm the old releases have ended.
+The template prints the move steps when the release-chain application in your old `.toha.json` records a `level` answer, such as `"tracked"`. The two chains must not both publish. Keep the update off the default branch until the step that says to merge it, after you disable `version.yml` and confirm the old releases have ended.
 
 Use the interactive command above or stage the update and apply it when the interview completes. In Toha 0.5.1, a scripted update with `--answers` omits the setup list. [Toha issue](https://github.com/wyrd-company/toha/issues/115)
 
@@ -155,7 +155,7 @@ toha stage gh:wyrd-company/intentional-release#templates/release-chain . --updat
 toha apply .
 ```
 
-Follow the list in order. It includes the registry steps for the targets you chose.
+Follow the printed list in order. It includes only the registry steps for the targets you chose, so its numbers can differ from the full list below.
 
 1. If you publish to crates.io, add a trusted publisher naming `release.yml` to each crate alongside the one naming `publish-crates-io.yml`.
 2. Disable `version.yml` in the **Actions** tab or run `gh workflow disable version.yml`. Wait until none of its runs are queued or in progress.
