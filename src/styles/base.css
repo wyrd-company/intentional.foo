@@ -15,8 +15,8 @@
   --on-ink-mute: #b8b8b8;   /* placeholder text on an ink field */
   --rule: #dcdcdc;          /* thin dividers in the docs */
   --wash: #f3f3f3;          /* the docs' inline code background */
-  --edge: #4a4a4a;          /* the raised edge of the Approve button */
-  --shade-press: rgb(0 0 0 / .2);   /* the Approve button's shadow, pressed */
+  --edge: #4a4a4a;          /* the raised edge of the Run the example button */
+  --shade-press: rgb(0 0 0 / .2);   /* the Run the example button's shadow, pressed */
   --shade-rest: rgb(0 0 0 / .28);   /* at rest */
   --shade-lift: rgb(0 0 0 / .32);   /* hovered */
 }
