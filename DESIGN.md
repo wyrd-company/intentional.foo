@@ -111,7 +111,7 @@ motion:
     duration: 120ms
     delay: 0ms
     timingFunction: ease
-  approve-pulse:
+  example-pulse:
     duration: 1800ms
     delay: 0ms
     timingFunction: ease-out
@@ -122,7 +122,7 @@ components:
     typography: "{typography.button}"
     rounded: "{rounded.none}"
     padding: 14px
-  button-approve:
+  button-example:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.canvas}"
     typography: "{typography.button}"
@@ -174,7 +174,7 @@ components:
   docs-divider:
     backgroundColor: "{colors.rule}"
     height: 1px
-  approve-edge:
+  example-edge:
     backgroundColor: "{colors.edge}"
     height: 6px
 ---
@@ -199,7 +199,7 @@ Black on white. The only dark surfaces are code, the terminal demo and the email
 - **Mute, subdued and inactive (`mute`, `subdued`, `inactive`):** three greys for text that has stepped back, each the lightest that holds its contrast on the canvas: 6.4:1 for secondary text in the docs, 5.3:1 for steps not yet reached and placeholders, and 4.6:1 for the levels above the chosen one.
 - **On-ink mute (`on-ink-mute`):** placeholder text on the ink email field.
 - **Rule and wash (`rule`, `wash`):** the docs' thin dividers and inline-code background.
-- **Edge and shades (`edge`, `shade-*`):** the Approve button's raised edge and its three shadows.
+- **Edge and shades (`edge`, `shade-*`):** the Run the example button's raised edge and its three shadows.
 
 ## Typography
 
@@ -216,22 +216,22 @@ Instrument Sans for text, very heavy and tight for headings. JetBrains Mono for 
 
 ## Elevation & Depth
 
-The page is flat. Hierarchy comes from size, weight and the line, not from surfaces. The one raised element is the Approve button on the Release page (see Components), which carries a drop shadow and a raised edge, its depth declared once.
+The page is flat. Hierarchy comes from size, weight and the line, not from surfaces. The one raised element is the Run the example button on the Release page (see Components), which carries a drop shadow and a raised edge, its depth declared once.
 
 ## Shapes
 
-No radius anywhere, except the Approve pill and the round nodes (`rounded.none`, `rounded.full`). Buttons, fields, code blocks and diffs are flat rectangles.
+No radius anywhere, except the Run the example pill and the round nodes (`rounded.none`, `rounded.full`). Buttons, fields, code blocks and diffs are flat rectangles.
 
 ## Motion
 
-Motion shows the line being drawn and the release moving along it, and nothing else moves. Nodes fill as the reader reaches them, branches and lanes draw in, a changed line in the file picker is struck and its replacement wiped in, and the release route publishes down each lane in turn. The Approve button's ring pulses slowly and holds still while the button is off screen or the tab is hidden. The demo video loops with a pause control. Moving between pages crossfades.
+Motion shows the line being drawn and the release moving along it, and nothing else moves. Nodes fill as the reader reaches them, branches and lanes draw in, a changed line in the file picker is struck and its replacement wiped in, and the example draws the publish lanes and shows a registry wait timing out and being retried. The Run the example button's ring pulses slowly and holds still while the button is off screen or the tab is hidden. The demo video loops with a pause control. Moving between pages crossfades.
 
 Under `prefers-reduced-motion: reduce`, spatial motion and looping stop: nodes are drawn filled, the demo shows its finished frame until played, the pulse holds still, and page transitions are plain navigation.
 
 ## Components
 
 - **Buttons (`button`):** flat black rectangles with no radius, white bold text.
-- **Approve button (`button-approve`):** the one exception, and the page's call to act on the Release page: a raised pill with a drop shadow and a slow pulsing ring, which presses down on click and holds still under reduced motion.
+- **Run the example button (`button-example`):** the one exception, and the page's call to act on the Release page: a raised pill with a drop shadow and a slow pulsing ring, which presses down on click and holds still under reduced motion.
 - **Early preview submit on the product pages (`button-preview-submit`):** deliberately not a black rectangle. It is an underlined text button with a hollow node before it, in the line's own language, that fills on hover or focus, set beside the black email field (`field-email`). It comes from the chosen design.
 - **Early preview in the docs:** the calmer docs form keeps a bordered field and a black rectangular button.
 - **Code, diffs and state marks (`code-block`, `diff-added`, `chosen-mark`):** white on black; the removed line is struck through instead.

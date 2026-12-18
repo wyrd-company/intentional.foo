@@ -2,7 +2,7 @@
 //  - the head of every indexable page: title, description, an absolute canonical URL for its own address, social tags;
 //  - a redirect is noindex and goes to a built page; the 404 and signup confirmation are noindex, have no canonical, and stay out of the sitemap, and every other page is in it;
 //  - every docs, product and release page links its Markdown copy, which is built and starts with a title; a product copy
-//    says what its page says: its description, and every command and level name the page shows;
+//    says what its page says: its description, and the commands, destinations and interview questions the page shows;
 //  - llms.txt starts with a title and lists every Markdown copy of the docs and the releases, each of which resolves;
 //  - the release feed parses as XML and its item links are built pages;
 //  - public/_headers serves the Markdown copies as text/markdown.
@@ -19,7 +19,7 @@ const read = (p) => readFileSync(path.join(dist, p), 'utf8');
 const attr = (tag, name) => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
 const decode = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const text = (html) => decode(html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim());
-// What a product page shows that its Markdown copy must carry too: every command (without its decorative "$ "), the unit ids, the destinations and the accountability levels.
+// What a product page shows that its Markdown copy must carry too: every command (without its decorative "$ "), the unit ids, the destinations and the interview questions.
 const shown = (html, cls) => [...html.matchAll(new RegExp(`<(\\w+)[^>]*class="[^"]*\\b${cls}\\b[^"]*"[^>]*>([\\s\\S]*?)</\\1>`, 'g'))].map((m) => text(m[2]).replace(/^\$ /, ''));
 
 const pages = [];
@@ -78,7 +78,7 @@ for (const file of htmlFiles) {
       ...all(/<code>([\s\S]*?)<\/code>/g, within('class="s-inst-list"', '</ul>')),
       ...all(/<code class="s-adopt-cmd">([\s\S]*?)<\/code>/g),
       ...all(/aria-label="Release unit configuration in [^"]*: ([^"]+)"/g),
-      ...all(/class="s-lv-name"><span[^>]*><\/span>([^<]+)<\/span>/g),
+      ...all(/<li>([\s\S]*?)<\/li>/g, within('class="s-qs"', '</ol>')),
       ...all(/class="s-r s-r-dest"[\s\S]*?<h3>([^<]*)<\/h3>/g),
     ];
     for (const w of wanted) if (!md.includes(w)) fail(`${copy}: does not carry "${w}", which ${page} shows`);

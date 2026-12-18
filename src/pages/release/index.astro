@@ -3,13 +3,9 @@ import { componentById } from '../../lib/site';
 import Layout from '../../components/site/Layout.astro';
 import Hero from '../../components/site/Hero.astro';
 import PreviewForm from '../../components/site/PreviewForm.astro';
-import { TAG, ADOPT_CMD, dests, levels, levelLabel, questions } from '../../lib/release-content';
+import { TAG, ADOPT_CMD, dests, questions } from '../../lib/release-content';
 
-// The tag is the root of the
-// line; each step of one release is a node below it; at the approval the line
-// forks into five lanes, one for each destination, which rejoin when the same
-// build is everywhere. Then: approvers work in GitHub, setting a repository
-// up once, the ladder, and the early preview.
+// The release branches into five publish targets and rejoins when they succeed.
 const LANES = [1, 2, 3, 4];
 const component = componentById('intentional-release')!;
 ---
@@ -17,45 +13,44 @@ const component = componentById('intentional-release')!;
   <Hero>
     <p class="s-product">Intentional Release <span class="s-label">Early preview</span></p>
     <h1><span class="s-node" data-reach aria-hidden="true"></span>Stop writing release glue for every repository.</h1>
-    <p class="s-lede">Every repository rewrites the same waiting, checking, approving and retrying between release steps. Intentional Release does that work, from the tag to everywhere your users get it.</p>
+    <p class="s-lede">One GitHub Actions run builds, tests and publishes a tagged version. It waits for npm and crates.io to serve the tested bytes when you publish there.</p>
     <div class="s-hero-form"><PreviewForm id="s-ep-hero" /></div>
     <p class="s-herolinks"><a href="/docs/release/adopt/">Read how to adopt a repository</a><a href="/">Start today with the intentional CLI</a></p>
   </Hero>
 
   <section class="s-sec" aria-labelledby="s-run-h">
     <h2 id="s-run-h"><span class="s-node" data-reach aria-hidden="true"></span>See every step. Recover without starting over.</h2>
-    <p class="s-body">A preview of Gated, a planned level where production waits for a person. The early preview offers Tracked: the same steps, and a failed one held in view, without the approval. Approve this one to send the build on.</p>
+    <p class="s-body">This example shows a release whose crates.io upload succeeds before the registry serves the crate.</p>
 
-    <div class="s-route" data-s-route data-approved="yes">
+    <div class="s-route" data-s-route data-started="yes">
       <p class="s-sr" aria-live="polite" data-s-live></p>
 
       <div class="s-r s-r-tag">
         <span class="s-rn s-node" aria-hidden="true"></span>
         <h3><span class="s-sr">The tag </span><code>{TAG}</code></h3>
-        <p>Created by <code>intentional tag</code>. From here the service does the waiting and handing off between steps, and records each one against this tag.</p>
+        <p>The version workflow tags the release and starts the <strong>Release</strong> run at that tag.</p>
       </div>
 
       <div class="s-r" data-row="build" data-st="done">
         <span class="s-rn s-node" aria-hidden="true"></span>
         <h3>Your workflows build it, once.</h3>
-        <p>Building, signing and uploading stay yours. Every later step uses this build.</p>
+        <p>The run builds from the tagged commit and stages the files with their digests.</p>
       </div>
 
       <div class="s-r" data-row="stage" data-st="done">
         <span class="s-rn s-node" aria-hidden="true"></span>
-        <h3>Staging tests the build your users will get.</h3>
-        <p>Each package is tested before anyone can install it. A build that fails here goes no further. A crate is the exception: <a href="/docs/release/release-chain/#cratesio">crates.io</a> gets a package made again at publish time.</p>
+        <h3>Smoke tests run before publishing.</h3>
+        <p>The run tests the staged files. A failed smoke test stops publication.</p>
       </div>
 
-      <div class="s-r s-r-gate" data-row="approve" data-st="done">
+      <div class="s-r s-r-publish" data-row="publish">
         <span class="s-diag" aria-hidden="true"></span>
         {LANES.map((k) => <span class="s-lane is-stub" style={`--k:${k}`} aria-hidden="true"></span>)}
         <span class="s-rn s-node" aria-hidden="true"></span>
-        <h3>Someone you trust vouches for it.</h3>
-        <p>They approve this staged build with one press in GitHub. That is the build that ships.</p>
-        <p class="s-r-state" data-state>Approved</p>
+        <h3 tabindex="-1" data-s-publishing>Publish to the targets you chose.</h3>
+        <p>This example uses all five targets.</p>
         <div class="s-act" data-s-act hidden>
-          <button type="button" class="s-btn is-call" data-s-approve>Approve production</button>
+          <button type="button" class="s-btn is-call" data-s-start>Run the example</button>
         </div>
       </div>
 
@@ -66,11 +61,9 @@ const component = componentById('intentional-release')!;
           <h3>{d.name}</h3>
           <p>{d.text}{d.id === 'crates' && <> <a href="/docs/release/release-chain/#cratesio">How this works</a>.</>}</p>
           <p class="s-r-state" data-state data-done={d.done}>{d.done}</p>
-          {d.fails && <p class="s-static">A failed step does not leave you working out what already shipped. The release holds here, in view. Re-run this step alone; the destinations that succeeded are not redone.</p>}
-          {d.fails && (
+          {d.id === 'crates' && (
             <div class="s-act" data-s-retrybox hidden>
-              <p class="s-act-say">crates.io failed. The release holds here until you re-run it.</p>
-              <button type="button" class="s-btn" data-s-retry>Re-run this step</button>
+              <button type="button" class="s-btn" data-s-retry>Re-run failed jobs</button>
             </div>
           )}
         </div>
@@ -80,8 +73,9 @@ const component = componentById('intentional-release')!;
         {LANES.map((k) => <span class="s-lane is-stub" style={`--k:${k}`} aria-hidden="true"></span>)}
         <span class="s-diag" aria-hidden="true"></span>
         <span class="s-rn s-node" aria-hidden="true"></span>
-        <h3>What you tested is what everyone has.</h3>
-        <p>Every registry, package index and environment the repository releases to has the build that staging tested. None was skipped without you knowing. The crate on crates.io is checked against that build by checksum, after it is published; <a href="/docs/release/release-chain/#cratesio">see how</a>.</p>
+        <h3>The release finishes.</h3>
+        <p>Hooks that follow a registry wait for it to serve the release. The optional announcement follows publication and hooks.</p>
+        <p>If the registry wait times out, choose <strong>Re-run failed jobs</strong> in GitHub Actions. The successful upload carries over, and the wait runs again. <a href="/docs/release/recover-standalone/">Recover a release</a>.</p>
         <div class="s-act" data-s-againbox hidden>
           <button type="button" class="s-btn is-quiet" data-s-again>Run it again</button>
         </div>
@@ -89,45 +83,22 @@ const component = componentById('intentional-release')!;
     </div>
   </section>
 
-  <section class="s-sec" aria-labelledby="s-gh-h">
-    <h2 id="s-gh-h"><span class="s-node" data-reach aria-hidden="true"></span>Know what you're approving.</h2>
-    <p class="s-body"><b>Planned.</b> Approval comes with the Gated level. The early preview does not have it.</p>
-    <p class="s-lede">The release check on the commit shows each step and gate, with links to its runs, so approving does not start with digging through workflows.</p>
-    <p class="s-body">With Gated, one press approves the staged build. The gates are planned to work for private repositories on any GitHub plan, and to use GitHub's own environment reviewers where your plan has them.</p>
-  </section>
-
   <section class="s-sec" aria-labelledby="s-adopt-h">
     <h2 id="s-adopt-h"><span class="s-node" data-reach aria-hidden="true"></span>Answer questions. Get exactly the workflows you need.</h2>
-    <p class="s-body">Each repository gets the workflows its own answers call for, so they differ where your repositories differ and work the same way everywhere else. Each versions with <code>intentional</code> first, and Release reads the release model the CLI writes.</p>
+    <p class="s-body">The template reads the Release Model that the <code>intentional</code> CLI writes and generates the workflows for your repository.</p>
 
     <div class="s-step">
       <h3><span class="s-node" data-reach aria-hidden="true"></span>Run the interview.</h3>
       <code class="s-adopt-cmd"><span aria-hidden="true">$ </span>{ADOPT_CMD}</code>
-      <p class="s-body">You get a chain of small workflows, one for each step, that you can follow, change and re-run alone, and a list of the setup your answers call for. Among other things, it asks:</p>
+      <p class="s-body">Name your publish targets and any workflows you want to run as release hooks. The template prints a setup list based on your answers.</p>
       <ol class="s-qs">
         {questions.map((q) => <li>{q}</li>)}
       </ol>
     </div>
 
     <div class="s-step">
-      <h3 id="s-lv-h"><span class="s-node" data-reach aria-hidden="true"></span>Choose how much accountability.</h3>
-      <p class="s-body">Riskier releases get more ceremony. Your answers suggest a level, and each level adds to the one before it. Only Tracked is available now; the template offers it whatever the answers suggest. Select a level to see what it adds.</p>
-      <fieldset class="s-ladder">
-        <legend class="s-sr">Accountability level for this repository</legend>
-        {levels.map((l) => (
-          <label class="s-lv" data-l={l.n}>
-            <input type="radio" name="s-level" value={l.id} checked={l.id === 'tracked'} />
-            <span class="s-lv-name"><span class="s-node" aria-hidden="true"></span>{l.name}</span>
-            <span class="s-lv-text"><b>{levelLabel(l)}</b>{l.n > 1 && <b>Adds: </b>}{l.text}</span>
-          </label>
-        ))}
-      </fieldset>
-    </div>
-
-    <div class="s-step">
-      <h3><span class="s-node" data-reach aria-hidden="true"></span>Commit the workflows and install the GitHub App.</h3>
-      <p class="s-body">Installing the Intentional Release GitHub App registers the repository. The next time CI passes on your default branch with intents pending, <code>version.yml</code> applies them, commits the version, tags it and starts the release.</p>
-      <p class="s-body">At the planned Proven and Gated levels, you will choose who makes release commits and tags: Intentional Release, or your own GitHub App, with its key kept where you keep it.</p>
+      <h3><span class="s-node" data-reach aria-hidden="true"></span>Commit the workflows and follow the setup list.</h3>
+      <p class="s-body">After setup, a successful CI run on the default branch with change intents pending starts the <strong>Version</strong> workflow. It applies the intents and lands the version commit directly or through a release pull request. After that commit lands, the workflow tags it and starts <strong>Release</strong>.</p>
     </div>
   </section>
 
@@ -139,97 +110,90 @@ const component = componentById('intentional-release')!;
   </section>
 </Layout>
 <script>
-  // Without this script the route is drawn finished. With it, the release
-  // waits at the approval; approving draws the five lanes and publishes down
-  // each in turn. crates.io fails once and holds until its step is re-run.
   const route = document.querySelector<HTMLElement>('[data-s-route]');
   if (route) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const live = route.querySelector<HTMLElement>('[data-s-live]')!;
-    const row = (id: string) => route.querySelector<HTMLElement>(`[data-row="${id}"]`)!;
-    const order = ['gh', 'crates', 'npm', 'brew', 'action'];
     const act = route.querySelector<HTMLElement>('[data-s-act]')!;
-    const approve = route.querySelector<HTMLButtonElement>('[data-s-approve]')!;
+    const start = route.querySelector<HTMLButtonElement>('[data-s-start]')!;
+    const publishing = route.querySelector<HTMLElement>('[data-s-publishing]')!;
     const retryBox = route.querySelector<HTMLElement>('[data-s-retrybox]')!;
     const retry = route.querySelector<HTMLButtonElement>('[data-s-retry]')!;
     const againBox = route.querySelector<HTMLElement>('[data-s-againbox]')!;
     const again = route.querySelector<HTMLButtonElement>('[data-s-again]')!;
+    const destinations = [...route.querySelectorAll<HTMLElement>('.s-r-dest')];
+    const crates = route.querySelector<HTMLElement>('[data-row="crates"]')!;
+    const done = route.querySelector<HTMLElement>('[data-row="done"]')!;
     const step = reduce ? 120 : 900;
-    let failed = false;
-    let timer = 0;
 
-    const set = (id: string, st: string, word?: string) => {
-      const r = row(id);
-      r.dataset.st = st;
-      const w = r.querySelector<HTMLElement>('[data-state]');
-      if (w && word !== undefined) w.textContent = word;
-    };
-    const say = (t: string) => { live.textContent = t; };
+    function setDestination(row: HTMLElement, state: string, label?: string) {
+      row.dataset.st = state;
+      const status = row.querySelector<HTMLElement>('[data-state]')!;
+      status.textContent = label ?? status.dataset.done!;
+    }
+
+    // Keep focus inside the example if the active control is about to disappear.
+    function moveFocus(el: HTMLElement) {
+      if (!route!.contains(document.activeElement)) return;
+      el.focus({ preventScroll: true });
+      el.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+    }
 
     function reset() {
-      window.clearTimeout(timer);
-      failed = false;
-      route!.dataset.js = 'on';
-      route!.dataset.approved = 'no';
-      set('approve', 'waiting', 'Waiting for approval');
-      order.forEach((id) => set(id, 'queued', 'Not started'));
-      set('done', 'queued');
+      route!.dataset.started = 'no';
+      destinations.forEach((row) => setDestination(row, 'queued', 'Not started'));
+      done.dataset.st = 'queued';
       act.hidden = false;
       retryBox.hidden = true;
       againBox.hidden = true;
     }
-    // Move focus only when it is already inside the demo, then bring the control into view.
-    function moveFocus(el: HTMLElement) {
-      const a = document.activeElement;
-      if (!a || a === document.body || !route.contains(a)) return;
-      el.focus({ preventScroll: true });
-      el.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
-    }
-    function go(i: number) {
-      if (i >= order.length) {
-        set('done', 'done');
-        againBox.hidden = false;
-        moveFocus(again);
-        say('Released. The same build is everywhere.');
-        return;
-      }
-      const id = order[i];
-      set(id, 'running', 'Publishing');
-      timer = window.setTimeout(() => {
-        if (id === 'crates' && !failed) {
-          failed = true;
-          set(id, 'failed', 'Failed. Held here');
-          retryBox.hidden = false;
-          say('crates.io failed. The release holds there until you re-run the step.');
-          moveFocus(retry);
-          return;
-        }
-        set(id, 'done', row(id).querySelector<HTMLElement>('[data-state]')!.dataset.done);
-        go(i + 1);
-      }, step);
-    }
-    approve.addEventListener('click', () => {
-      route.dataset.approved = 'yes';
-      set('approve', 'done', 'Approved');
+
+    start.addEventListener('click', () => {
+      route.dataset.started = 'yes';
+      moveFocus(publishing);
       act.hidden = true;
-      row('approve').querySelector<HTMLElement>('[data-state]')!.focus({ preventScroll: true });
-      say('Approved. Publishing the staged build.');
-      timer = window.setTimeout(() => go(0), reduce ? 0 : 500);
+      destinations.forEach((row) => setDestination(row, 'running', 'Publishing'));
+      live.textContent = 'Publishing the tested release.';
+      window.setTimeout(() => {
+        destinations.forEach((row) => setDestination(row, 'done'));
+        setDestination(crates, 'waiting', 'Published. Waiting for the registry.');
+        live.textContent = 'crates.io accepted the upload. The run waits for the crate to become available.';
+        window.setTimeout(() => {
+          setDestination(crates, 'failed', 'The registry wait timed out');
+          retryBox.hidden = false;
+          live.textContent = 'The crates.io wait timed out. Re-run failed jobs to wait again.';
+          moveFocus(retry);
+        }, step);
+      }, step);
     });
+
     retry.addEventListener('click', () => {
+      moveFocus(crates.querySelector<HTMLElement>('[data-state]')!);
       retryBox.hidden = true;
-      say('Re-running crates.io only.');
-      row('crates').querySelector<HTMLElement>('[data-state]')!.focus({ preventScroll: true });
-      go(order.indexOf('crates'));
+      setDestination(crates, 'waiting', 'Published. Waiting for the registry.');
+      live.textContent = 'Waiting for crates.io again. The upload already succeeded.';
+      window.setTimeout(() => {
+        setDestination(crates, 'done');
+        done.dataset.st = 'done';
+        againBox.hidden = false;
+        live.textContent = 'crates.io serves the staged bytes. The release is complete.';
+        moveFocus(again);
+      }, step);
     });
-    again.addEventListener('click', () => { reset(); approve.focus(); say('The release is staged and waiting for approval.'); });
-    // The Approve button's pulse runs only while the button is on screen and the tab is visible.
+
+    again.addEventListener('click', () => {
+      reset();
+      start.focus();
+      live.textContent = 'The example is ready to run again.';
+    });
+
+    // Pulse the start button only while it is on screen and the tab is visible.
     let onScreen = false;
-    const pulse = () => approve.classList.toggle('is-still', !onScreen || document.hidden);
-    new IntersectionObserver((es) => { onScreen = es[es.length - 1].isIntersecting; pulse(); }).observe(approve);
+    const pulse = () => start.classList.toggle('is-still', !onScreen || document.hidden);
+    new IntersectionObserver((entries) => { onScreen = entries[entries.length - 1].isIntersecting; pulse(); }).observe(start);
     document.addEventListener('visibilitychange', pulse);
     pulse();
-    route.querySelectorAll<HTMLElement>('[data-state]').forEach((s) => { s.tabIndex = -1; });
+    route.querySelectorAll<HTMLElement>('[data-state]').forEach((status) => { status.tabIndex = -1; });
     reset();
     requestAnimationFrame(() => requestAnimationFrame(() => { route.dataset.armed = ''; }));
   }
@@ -254,30 +218,28 @@ const component = componentById('intentional-release')!;
   .site .s-r-tag h3 { letter-spacing:-.06em; max-width:none; overflow-wrap:anywhere; }
   .site .s-r-tag h3 code { font-size:1em; }
 
-  /* Lanes 1 to 4. A dest row carries all four, top to bottom; the gate row
+  /* Lanes 1 to 4. A dest row carries all four, top to bottom; the publish row
      drops them from its diagonal; the done row takes them back in. */
   .site .s-lane { position:absolute; left:calc(var(--x0) + var(--k) * var(--ls) - var(--sw) / 2); width:var(--sw); top:-1px; bottom:-1px; background:var(--ink); clip-path:inset(0 0 0 0); }
-  .site .s-r-gate .s-lane { top:calc(var(--ny) + var(--k) * var(--ls) * .66667); }
+  .site .s-r-publish .s-lane { top:calc(var(--ny) + var(--k) * var(--ls) * .66667); }
   .site .s-r-done { --pt:max(var(--sw) * 3, calc(var(--ls) * 2.67 - var(--fs) * .5 + var(--sw))); }
   .site .s-r-done .s-lane { top:-1px; bottom:auto; height:calc(var(--ny) - var(--k) * var(--ls) * .66667 + var(--sw) * .5); }
   .site .s-diag { position:absolute; left:calc(var(--x0) - var(--sw) / 2); top:calc(var(--ny) - var(--sw) / 2); width:calc(var(--ls) * 4 * 1.20185 + var(--sw)); height:var(--sw); border-radius:var(--sw); background:var(--ink); transform-origin:calc(var(--sw) / 2) 50%; transform:rotate(33.69deg); clip-path:inset(0 0 0 0); }
   .site .s-r-done .s-diag { transform:rotate(-33.69deg); }
-  .site [data-approved=no] .s-r-gate .s-diag { clip-path:inset(0 100% 0 0); }
-  .site [data-approved=no] .s-r-done .s-diag { clip-path:inset(0 100% 0 0); }
-  .site [data-approved=no] .s-lane { clip-path:inset(0 0 100% 0); }
-  /* Before approval the branches do not exist, so neither do their nodes. */
-  .site [data-approved=no] .s-r-dest:not([data-row=gh]) .s-rn { opacity:0; }
+  .site [data-started=no] .s-r-publish .s-diag { clip-path:inset(0 100% 0 0); }
+  .site [data-started=no] .s-r-done .s-diag { clip-path:inset(0 100% 0 0); }
+  .site [data-started=no] .s-lane { clip-path:inset(0 0 100% 0); }
+  /* Before publishing the branches do not exist, so neither do their nodes. */
+  .site [data-started=no] .s-r-dest:not([data-row=gh]) .s-rn { opacity:0; }
   .site [data-armed] .s-r-dest .s-rn { transition:opacity .3s .5s; }
   /* Transitions start only once the script has set the route waiting. */
   .site [data-armed] .s-lane { transition:clip-path .55s cubic-bezier(.3,.7,.2,1); }
   .site [data-armed] .s-diag { transition:clip-path .45s cubic-bezier(.3,.7,.2,1); }
-  .site [data-armed][data-approved=yes] .s-r-dest .s-lane { transition-delay:.3s; }
+  .site [data-armed][data-started=yes] .s-r-dest .s-lane { transition-delay:.3s; }
 
   /* Step states. The finished route (no script) is the default. */
   .site .s-r-state { font:700 clamp(14px,1vw,15px)/1.4 var(--font-mono) !important; text-transform:uppercase; letter-spacing:.03em; margin-top:.8em !important; }
   .site .s-r-state:focus { outline:none; }
-  .site .s-static { font-weight:600; }
-  .site [data-js=on] .s-static { display:none; }
   .site .s-r:is([data-st=waiting],[data-st=queued],[data-st=running],[data-st=failed]) .s-rn::after { transform:scale(0); }
   .site .s-r[data-st=queued] :is(h3, p) { color:var(--subdued); }
   .site .s-r:is([data-st=waiting],[data-st=failed]) .s-r-state { display:inline-block; background:var(--ink); color:var(--canvas); padding:2px 8px; }
@@ -285,8 +247,7 @@ const component = componentById('intentional-release')!;
   .site .s-r[data-st=running] .s-rn { animation:s-beat .9s ease-in-out infinite; }
   @keyframes s-beat { 50% { transform:scale(1.3); } }
   .site .s-act { margin-top:clamp(16px,2vw,24px); }
-  .site .s-act-say { margin:0 0 14px; font-size:clamp(20px,2vw,28px); font-weight:700; letter-spacing:-.025em; line-height:1.15; max-width:20em; }
-  .site .s-r-gate .s-btn { font-size:clamp(19px,1.8vw,26px); padding:14px 36px; }
+  .site .s-r-publish .s-btn { font-size:clamp(19px,1.8vw,26px); padding:14px 36px; }
   .site .s-btn.is-call { position:relative; border-radius:999px; box-shadow:0 6px 0 var(--edge), 0 12px 28px var(--shade-rest); transform:translateY(-3px); transition:transform .12s, box-shadow .12s; }
   .site .s-btn.is-call:hover { text-decoration:none; transform:translateY(-5px); box-shadow:0 8px 0 var(--edge), 0 16px 34px var(--shade-lift); }
   .site .s-btn.is-call:active { transform:translateY(3px); box-shadow:0 0 0 var(--edge), 0 3px 8px var(--shade-press); }
@@ -298,34 +259,13 @@ const component = componentById('intentional-release')!;
   .site .s-btn.is-quiet { background:var(--canvas); color:var(--ink); box-shadow:inset 0 0 0 calc(var(--sw) * .6) var(--ink); }
   @media (prefers-reduced-motion:reduce) { .site [data-armed] :is(.s-lane, .s-diag) { transition:none; } .site .s-r[data-st=running] .s-rn { animation:none; } }
 
-  /* ---- Set up once: three steps on the line ---- */
+  /* ---- Set up once ---- */
   .site .s-step { margin-top:clamp(56px,6vw,96px); }
   .site .s-step h3 { margin:0; font-size:clamp(28px,3.4vw,50px); line-height:1.02; letter-spacing:-.04em; font-weight:700; max-width:20ch; }
   .site .s-adopt-cmd { display:block; margin:clamp(20px,2.4vw,32px) 0 0; font-size:clamp(14px,1.5vw,21px); font-weight:700; overflow-wrap:anywhere; }
   .site .s-qs { margin:clamp(18px,2vw,28px) 0 0; padding:0 0 0 1.4em; display:grid; gap:clamp(10px,1.2vw,16px); }
   .site .s-qs li { font-size:clamp(20px,2.2vw,30px); font-weight:700; letter-spacing:-.03em; line-height:1.15; max-width:26ch; padding-left:.2em; }
   .site .s-qs li::marker { font:700 .6em var(--font-mono); }
-
-  /* The ladder: the chosen level and every level before it are filled. */
-  .site .s-ladder { border:0; margin:clamp(28px,3.4vw,48px) 0 0; padding:0; min-width:0; display:grid; gap:clamp(20px,2.4vw,36px); }
-  .site .s-lv { display:grid; grid-template-columns:minmax(0,1fr); gap:4px clamp(20px,3vw,48px); align-items:baseline; cursor:pointer; position:static; }
-  .site .s-lv input { position:absolute; opacity:0; width:1px; height:1px; margin:0; }
-  .site .s-lv-name { font-size:clamp(38px,5.6vw,84px); line-height:1; font-weight:700; letter-spacing:-.055em; }
-  .site .s-lv-text { font-size:clamp(17px,1.5vw,21px); line-height:1.4; max-width:30em; }
-  .site .s-lv:hover .s-lv-name { text-decoration:underline; text-decoration-thickness:.05em; text-underline-offset:.1em; }
-  .site .s-lv:has(input:focus-visible) .s-lv-name { outline:3px solid var(--ink); outline-offset:6px; }
-  .site .s-ladder:has([value=proven]:checked) .s-lv[data-l="4"] .s-node::after,
-  .site .s-ladder:has([value=tracked]:checked) .s-lv:is([data-l="3"],[data-l="4"]) .s-node::after,
-  .site .s-ladder:has([value=versioned]:checked) .s-lv:is([data-l="2"],[data-l="3"],[data-l="4"]) .s-node::after { transform:scale(0); }
-  /* Levels above the chosen one are greyed out (var(--inactive) keeps 4.6:1 on white). */
-  .site .s-ladder:has([value=proven]:checked) .s-lv[data-l="4"] :is(.s-lv-name,.s-lv-text),
-  .site .s-ladder:has([value=tracked]:checked) .s-lv:is([data-l="3"],[data-l="4"]) :is(.s-lv-name,.s-lv-text),
-  .site .s-ladder:has([value=versioned]:checked) .s-lv:is([data-l="2"],[data-l="3"],[data-l="4"]) :is(.s-lv-name,.s-lv-text) { color:var(--inactive); }
-  .site .s-ladder:has([value=proven]:checked) .s-lv[data-l="4"] .s-node,
-  .site .s-ladder:has([value=tracked]:checked) .s-lv:is([data-l="3"],[data-l="4"]) .s-node,
-  .site .s-ladder:has([value=versioned]:checked) .s-lv:is([data-l="2"],[data-l="3"],[data-l="4"]) .s-node { box-shadow:inset 0 0 0 calc(var(--sw) * .6) var(--inactive); }
-  .site .s-lv:has(input:checked) .s-lv-name::after { content:'Chosen'; display:inline-block; margin-left:.9em; vertical-align:.55em; font:700 14px/1 var(--font-mono); letter-spacing:.04em; text-transform:uppercase; background:var(--ink); color:var(--canvas); padding:6px 8px; }
-  @media (min-width:960px) { .site .s-lv { grid-template-columns:minmax(0,.9fr) minmax(0,1fr); } }
 
   .site .s-join-form { margin-top:clamp(32px,4vw,56px); }
   .site .s-back { margin:clamp(40px,5vw,72px) 0 0; font-size:clamp(19px,1.8vw,25px); font-weight:600; letter-spacing:-.015em; line-height:1.3; max-width:34em; }

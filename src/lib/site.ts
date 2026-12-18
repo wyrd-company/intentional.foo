@@ -3,7 +3,7 @@
 // problem" links read it. The product pages keep their own copy; scripts/check-built.mjs
 // fails when a Markdown copy's description drifts from its page's.
 export const SITE_NAME = 'intentional';
-export const SITE_DESCRIPTION = 'The website for intentional, the release command line tool, and Intentional Release, the release service: what they do, and how to use them.';
+export const SITE_DESCRIPTION = 'Documentation for intentional, the release command line tool, and Intentional Release, the release chain for GitHub Actions.';
 export const SITE_REPO = 'wyrd-company/intentional.foo';
 
 export interface Component {
@@ -36,7 +36,7 @@ export const components: Component[] = [
     repo: 'wyrd-company/intentional-release',
     path: '/release/',
     title: 'Intentional Release: stop writing release glue for every repository',
-    description: 'Intentional Release follows each tagged version until the build that staging tested is available everywhere your users get it, and holds, visibly, when a step fails. Approval and a record of who released what are planned. Early preview.',
+    description: 'Intentional Release builds, tests and publishes each tagged version in one GitHub Actions run. Retry failed jobs from the same run. Early preview.',
   },
 ];
 

@@ -136,17 +136,19 @@ Only one release runs at a time. Intents that arrive while a release is in fligh
 
 ## Update the template
 
-To take a newer version of the template, run the same command with `--update`, which replays your recorded answers:
+To take a newer version of the template, run the same command with `--update`, which replays your recorded answers. If the release-chain application in `.toha.json` records a `level` answer, prepare the update on a separate branch and follow [Move from the service chain](#move-from-the-service-chain).
 
 ```console
 toha apply gh:wyrd-company/intentional-release#templates/release-chain . --update
 ```
 
-Add `--reanswer` to change your answers. Commit the changed files and `.toha.json`.
+Add `--reanswer` to change your answers. Commit the changed files and `.toha.json` on your update branch. When moving from the service chain, land that branch only at step 4 below.
 
 ### Move from the service chain
 
-If an earlier version of the template set up the service chain in your repository, follow the setup list from the update that moves it to the standalone chain. Use the interactive command above or stage the update and apply it when the interview completes. In Toha 0.5.1, a scripted update with `--answers` omits the setup list. [Toha issue](https://github.com/wyrd-company/toha/issues/115)
+The template prints the move steps when the release-chain application in your old `.toha.json` records a `level` answer, such as `"tracked"`. The two chains must not both publish. Keep the update off the default branch until step 4, after you disable `version.yml` and confirm the old releases have ended.
+
+Use the interactive command above or stage the update and apply it when the interview completes. In Toha 0.5.1, a scripted update with `--answers` omits the setup list. [Toha issue](https://github.com/wyrd-company/toha/issues/115)
 
 ```console
 toha stage gh:wyrd-company/intentional-release#templates/release-chain . --update
@@ -164,4 +166,4 @@ Follow the list in order. It includes the registry steps for the targets you cho
 7. Enable `version.yml`. Make sure your CI workflow succeeds for a push to the current tip of the default branch while `version.yml` is enabled. Re-run that CI run if it finished while `version.yml` was disabled.
 8. Once the first release has published, uninstall the Intentional Release GitHub App from this repository, delete branches under `intentional-release/cut/` and `intentional-release/anchor/`, and remove every trusted publisher naming `publish-npm.yml` or `publish-crates-io.yml`, including for packages or crates you dropped in the update.
 
-Check the rest of the setup list for any steps your repository still needs.
+Check the rest of the setup list for any steps your repository still needs. If you already use the Renovate rule, replace `.github/workflows/release.yml` with `.github/workflows/build.yml` in its file list to match the [template’s rule](#renovate).
