@@ -59,7 +59,7 @@ A target that downloads files from the GitHub Release is published only once the
 - "Announce each release once every target serves it?", and if so, "Which action announces the release?"
 - The workflows of your own to run in each release as release hooks, one line each, as [Run your workflows as release hooks](hooks.md) describes.
 - "Which workflow builds and tests each push to the default branch?" The chain cuts a release each time it succeeds for a push to the default branch.
-- "Which command brings files that follow the versions, such as a lockfile, up to date?", such as `cargo update --workspace` for a Rust workspace, or none.
+- "Which command brings files that follow the versions, such as a lockfile, up to date?" After `intentional apply` writes a release's new versions, files that record them, such as `Cargo.lock`, can be out of date. `version.yml` runs this command next and commits what it changes with the version commit. Answer `cargo update --workspace` for a Rust workspace, or leave it empty.
 - "Does the default branch require a pull request for every change?" If it does, each version commit lands through a release pull request, which you merge when you want to release. If it does not, the chain commits the version to the default branch itself.
 - If it does, "Should the release pull request wait until it is up to date before it merges?"
 
