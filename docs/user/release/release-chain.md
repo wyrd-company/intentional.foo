@@ -107,7 +107,7 @@ If npm serves different bytes for a version this release published, deprecate th
 
 ### crates.io
 
-`publish-crates-io.yml` packages the crates again and checks each unlisted crate against its staged digest before signing in. A mismatch stops publication. The job publishes in the dependency order you gave in the interview and waits for the index to list each published crate with the staged checksum before moving on to the next.
+When at least one crate's version is missing from the index, `publish-crates-io.yml` packages the crates again and checks each unlisted crate against its staged digest before signing in. A mismatch stops publication. The job publishes in the dependency order you gave in the interview and waits for the index to list each published crate with the staged checksum before moving on to the next.
 
 The `served` job checks the index checksum and the SHA-256 of the `.crate` downloaded from the URL Cargo uses. If crates.io serves different bytes for a version this release published, yank that version, [abandon the release](recover-standalone.md#abandon-the-release) and ship a newer version.
 
