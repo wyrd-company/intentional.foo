@@ -1,6 +1,6 @@
 ---
 title: Documentation
-description: Learn, use and look up intentional, the release command line tool, and Intentional Release, the release service.
+description: Learn, use and look up intentional, the release command line tool, and Intentional Release, the release chain for GitHub Actions.
 ---
 
 ## intentional

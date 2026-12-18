@@ -54,8 +54,6 @@ For each target you choose, it asks which release unit the target publishes, whe
 - Homebrew: "Which GitHub repository is the Homebrew tap?", "Where is the formula in the tap?", "Which action writes the Homebrew formula?" and "Does the formula download its files from the GitHub Release?"
 - The root Action's floating major tag: "Does the Action install its release's files from the GitHub Release?" If it does, also choose `github-release`, with the same release unit as the Action, and give one of its builds a Linux smoke runner, such as `ubuntu-latest` or `ubuntu-24.04-arm`, to supply the files the Action's smoke test installs; the interview stops otherwise. It then asks for the inputs its smoke test uses, as `name=value`, leaving the inputs that choose what the Action installs at their defaults.
 
-The template chooses the chain from your publish targets. If your targets are all GitHub Releases, Homebrew taps or GitHub Actions floating major version tags, you use the **standalone chain**, with optional hooks and an announcement. GitHub Actions runs the release from build to publication. A target such as crates.io or npm uses the **service chain**, where the Intentional Release service waits for the package to become available before it starts steps that depend on it.
-
 A target that downloads files from the GitHub Release is published only once the GitHub Release is public. Then the interview asks:
 
 - "Announce each release once every target serves it?", and if so, "Which action announces the release?"
@@ -67,23 +65,6 @@ A target that downloads files from the GitHub Release is published only once the
 
 [The release chain template](release-chain.md) describes the actions you name and what each answer writes.
 
-## Choose a level
-
-For the service chain, the interview asks what a bad release could reach, and suggests a level on the accountability ladder from your answers. The standalone chain skips these questions.
-
-- "Do people outside this repository's maintainers install or use what it releases?"
-- "Does what this repository releases run inside other projects' builds, CI or release workflows?"
-- "Do people sign in through what this repository releases, or trust it with their data, money or secrets?"
-
-| Level | What your releases carry | Available |
-| --- | --- | --- |
-| Versioned | Versions, changelogs and verifiable tags from `intentional`. | Not yet |
-| Tracked | Every step followed from tag to publication, held and retried when it fails. | Yes |
-| Proven | A record of who released what, from which commit and workflow, and what was checked. | Not yet |
-| Gated | Production waits for a person you trust to approve the staged build. | Not yet |
-
-The service chain currently offers Tracked only: every release runs through the chain, and each job that does a step's work checks its run and attempt with the service first. To run a failed step again, you use Retry on the release check. It asks for no deployment environments.
-
 ## Commit and set up
 
 Toha writes the workflows and records your answers in `.toha.json`, and the template lists the setup your answers call for. Commit what it wrote and `.toha.json`, then do the setup once:
@@ -92,23 +73,22 @@ Toha writes the workflows and records your answers in `.toha.json`, and the temp
 - If you use Renovate, add the rule in [Renovate](#renovate) to your configuration.
 - Let Renovate move the Intentional CLI the chain runs, or move it by hand, as [The Intentional CLI](#the-intentional-cli) describes.
 - If your organization or repository allows only selected actions, add `wyrd-company/intentional-cli@*` to the allowed actions. Its Action installs Intentional in every workflow of the chain, and an entry for one commit would block each new pin.
-- On the service chain, install the Intentional Release GitHub App on the repository to register it with Intentional Release. The standalone chain uses GitHub Actions and needs no app installation.
 - Add the actions your answers name: the build and smoke test actions for the GitHub Release, the formula action for Homebrew, and the announcement action, with the inputs [The release chain template](release-chain.md#actions-you-provide) lists.
 - When you named a build's archive, have the smoke test action test the folder in its input `archive-directory`, where the chain extracted the archive, instead of extracting it again.
 - When you chose the rehearsal, have the build action take the input `rehearsal`, `false` by default, and skip any check that needs a version tag when it is `true`.
-- On crates.io and npmjs.com, add a trusted publisher for the repository and the workflow `publish-crates-io.yml` or `publish-npm.yml` to each crate and package.
+- On crates.io, add a trusted publisher for this repository and the workflow `release.yml` to each crate.
+- On npmjs.com, add a trusted publisher for this repository and the workflow `release.yml` to each package and allow it to publish with `npm publish`. Do this shortly before the first release. npm expires a trusted publisher if no publish uses it within two days. If it expires, delete it, create it again, and [re-run the failed jobs](recover-standalone.md#retry-the-failed-jobs) within two days.
 - For crates.io, keep `.cargo/config.toml` and `.cargo/config` out of the repository's root: the crates.io publisher refuses to publish from a commit that has either (see [crates.io](release-chain.md#cratesio)).
 - For Homebrew, save an SSH key with write access to the tap as the Actions secret `FORMULAE_PUBLISH_KEY`. It can be an organization secret shared by every product that publishes to the tap, so the tap needs no deploy key for each repository.
 - On the release pull request route, turn on Allow GitHub Actions to create and approve pull requests, under Actions, General, in the repository's settings. In an organization, the organization's setting of the same name, under Actions, General, in the organization's settings, must allow it first: while the organization turns it off, the repository cannot turn it on, and `version.yml` cannot open the release pull request.
 - With the up-to-date wait, require branches to be up to date before they merge in the default branch's rules, and make the check `Release contents` required.
-- On the standalone chain, reserve the `intentional-release/` branch prefix. In branch protection rules and rulesets, let GitHub Actions create, force-push and delete `intentional-release/in-flight` and, on the release pull request route, `intentional-release/next` and `intentional-release/candidate`. A rule that blocks creation of the in-flight branch also blocks the tags in the same push. Cut records and claims are custom Git refs outside the branch rules. Once no release pull request is open and the latest release on the default branch has been tagged, you can delete the candidate branch.
-- On the standalone chain, go to **Settings** → **Actions** → **General** and set **Artifact and log retention** to at least 30 days. If an organization policy sets a lower limit, raise it first. A retry can need artifacts from earlier jobs.
-- On the service chain, let GitHub Actions create, force-push and delete branches matching `intentional-release/**/*` in your branch protection rules and rulesets. Each cut that tags a release pushes a record branch under `intentional-release/cut/` together with its tags, so a rule that blocks the record also refuses the tags. The chain deletes the record once Intentional Release accepts the release event. See [Branches](release-chain.md#branches).
+- Reserve the `intentional-release/` branch prefix. In branch protection rules and rulesets, let GitHub Actions create, force-push and delete `intentional-release/in-flight` and, on the release pull request route, `intentional-release/next` and `intentional-release/candidate`. A rule that blocks creation of the in-flight branch also blocks the tags in the same push. Cut records and claims are custom Git refs outside the branch rules. Once no release pull request is open and the latest release on the default branch has been tagged, you can delete the candidate branch.
+- Go to **Settings** → **Actions** → **General** and set **Artifact and log retention** to at least 30 days. If an organization policy sets a lower limit, raise it first. A retry can need artifacts from earlier jobs.
 - For each release hook, change its workflow as [Run your workflows as release hooks](hooks.md#change-the-hooks-workflow) describes.
 
 ### Renovate
 
-The template owns the Node.js version in `publish-npm.yml`, `release.yml` and `smoke.yml`. To change it, take a newer template as [Update the template](#update-the-template) describes, not a Renovate update to those files. Add this object to the `packageRules` array of your Renovate configuration, creating the array if it has none:
+The template owns the Node.js version in `build.yml`, `publish-npm.yml` and `smoke.yml`. To change it, take a newer template as [Update the template](#update-the-template) describes, not a Renovate update to those files. Add this object to the `packageRules` array of your Renovate configuration, creating the array if it has none:
 
 ```json
 {
@@ -117,8 +97,8 @@ The template owns the Node.js version in `publish-npm.yml`, `release.yml` and `s
   "matchDepTypes": ["uses-with"],
   "matchPackageNames": ["actions/node-versions"],
   "matchFileNames": [
+    ".github/workflows/build.yml",
     ".github/workflows/publish-npm.yml",
-    ".github/workflows/release.yml",
     ".github/workflows/smoke.yml"
   ],
   "enabled": false
@@ -146,24 +126,13 @@ When a newer template changes the line, or runs only releases newer than the one
 
 ## What happens on release
 
-On either chain, a successful CI run on the default branch with pending intents starts the **Version** workflow. It applies the intents and lands the version commit directly or through a release pull request. Once the version commit lands, the workflow tags it.
+A successful CI run on the default branch with pending intents starts the **Version** workflow. It applies the intents and lands the version commit directly or through a release pull request. Once the version commit lands, the workflow tags it.
 
 ### Standalone chain
 
-`version.yml` starts one **Release** run at the tag. The run builds from the tagged commit, stages and smoke-tests the files, then publishes to the configured targets for the release units that changed. Public repositories get GitHub build attestations for staged files. Hooks run once smoke tests and their required publishers succeed, and the announcement runs last if enabled. A release that carries only a unit without a GitHub Release target, such as a docs unit, runs its hooks without publishing a GitHub Release.
+`version.yml` starts one **Release** run at the tag. The run builds from the tagged commit, stages and smoke-tests the files, then publishes to the configured targets for the release units that changed. Public repositories get GitHub build attestations for staged files. Hooks run once smoke tests and their required publishers succeed, and the announcement runs last if enabled. The npm and crates.io publishers wait in the same run until their registries serve the staged bytes. A release that carries only a unit without a GitHub Release target, such as a docs unit, runs its hooks without publishing a GitHub Release.
 
 Only one release runs at a time. Intents that arrive while a release is in flight wait for the next release. If a release fails, [retry or abandon it in GitHub Actions](recover-standalone.md).
-
-### Service chain
-
-The Intentional Release service coordinates publication:
-
-1. `version.yml` applies the intents, commits the version to the default branch or the release pull request, and once the version commit has landed, tags it with `intentional tag --plan` and tells Intentional Release the release has started.
-2. Intentional Release starts `release.yml` at the release's tag. It checks the release with `intentional verify`, builds it once, and stages the files on the release's draft GitHub Release with their SHA-256 digests.
-3. `smoke.yml` tests the staged files.
-4. Intentional Release publishes the staged files to each target, except crates.io, where `cargo publish` packages the crate again (see [crates.io](release-chain.md#cratesio)). It starts each next step when the steps before it have finished, and waits until each target serves the release before it starts the steps that follow it. Your release hooks run as steps of the release, and the announcement runs last.
-
-A check on the tagged commit shows each step's state. A failed step holds the release; its Retry button runs the step again without starting the release over. A run of the step that you start by hand, or re-run directly in GitHub, does none of the step's work; use Retry instead.
 
 ## Update the template
 
@@ -174,3 +143,25 @@ toha apply gh:wyrd-company/intentional-release#templates/release-chain . --updat
 ```
 
 Add `--reanswer` to change your answers. Commit the changed files and `.toha.json`.
+
+### Move from the service chain
+
+If an earlier version of the template set up the service chain in your repository, follow the setup list from the update that moves it to the standalone chain. Use the interactive command above or stage the update and apply it when the interview completes. In Toha 0.5.1, a scripted update with `--answers` omits the setup list. [Toha issue](https://github.com/wyrd-company/toha/issues/115)
+
+```console
+toha stage gh:wyrd-company/intentional-release#templates/release-chain . --update
+toha apply .
+```
+
+Follow the list in order. It includes the registry steps for the targets you chose.
+
+1. If you publish to crates.io, add a trusted publisher naming `release.yml` to each crate alongside the one naming `publish-crates-io.yml`.
+2. Disable `version.yml` in the **Actions** tab or run `gh workflow disable version.yml`. Wait until none of its runs are queued or in progress.
+3. Check that every old release has ended using its Intentional Release check. Retry or abandon any release held at a failed step. In **Actions**, confirm there are no queued or active runs of `release.yml`, `smoke.yml`, `announce.yml`, `abandon.yml`, or any of the old `publish-<target>.yml` or `run-<hook>.yml` workflows. Include targets and hooks you dropped in the update.
+4. Merge the update. Remove any files it left from the old chain: `.github/workflows/run-<hook>.yml`, `.github/workflows/publish-<target>.yml` for dropped targets, and `report/`, `verify/` and `publish/older-anchors.mjs` under `.github/actions/intentional-release/`.
+5. Let GitHub Actions create, force-push and delete `intentional-release/in-flight` and, if you use release pull requests, `intentional-release/next` and `intentional-release/candidate`. Set artifact and log retention to at least 30 days.
+6. If you publish to npm, add a trusted publisher for each package naming `release.yml` alongside the one naming `publish-npm.yml` and allow it to publish with `npm publish`. Do this just before the first release so it reaches npm within two days. If the publisher expires, delete it, create it again, and [re-run the failed jobs](recover-standalone.md#retry-the-failed-jobs) within two days.
+7. Enable `version.yml`. Make sure your CI workflow succeeds for a push to the current tip of the default branch while `version.yml` is enabled. Re-run that CI run if it finished while `version.yml` was disabled.
+8. Once the first release has published, uninstall the Intentional Release GitHub App from this repository, delete branches under `intentional-release/cut/` and `intentional-release/anchor/`, and remove every trusted publisher naming `publish-npm.yml` or `publish-crates-io.yml`, including for packages or crates you dropped in the update.
+
+Check the rest of the setup list for any steps your repository still needs.
