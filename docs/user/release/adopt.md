@@ -136,34 +136,10 @@ Only one release runs at a time. Intents that arrive while a release is in fligh
 
 ## Update the template
 
-To take a newer version of the template, run the same command with `--update`, which replays your recorded answers. If the release-chain application in `.toha.json` records a `level` answer, prepare the update on a separate branch and follow [Move from the service chain](#move-from-the-service-chain).
+To take a newer version of the template, run the same command with `--update`, which replays your recorded answers.
 
 ```console
 toha apply gh:wyrd-company/intentional-release#templates/release-chain . --update
 ```
 
-Add `--reanswer` to change your answers. Commit the changed files and `.toha.json` on your update branch. When moving from the service chain, land that branch only at the merge step below.
-
-### Move from the service chain
-
-The template prints the move steps when the release-chain application in your old `.toha.json` records a `level` answer, such as `"tracked"`. The two chains must not both publish. Keep the update off the default branch until the step that says to merge it, after you disable `version.yml` and confirm the old releases have ended.
-
-Use the interactive command above or stage the update and apply it when the interview completes. In Toha 0.5.1, a scripted update with `--answers` omits the setup list. [Toha issue](https://github.com/wyrd-company/toha/issues/115)
-
-```console
-toha stage gh:wyrd-company/intentional-release#templates/release-chain . --update
-toha apply .
-```
-
-Follow the printed list in order. It includes only the registry steps for the targets you chose, so its numbers can differ from the full list below.
-
-1. If you publish to crates.io, add a trusted publisher naming `release.yml` to each crate alongside the one naming `publish-crates-io.yml`.
-2. Disable `version.yml` in the **Actions** tab or run `gh workflow disable version.yml`. Wait until none of its runs are queued or in progress.
-3. Check that every old release has ended using its Intentional Release check. Retry or abandon any release held at a failed step. In **Actions**, confirm there are no queued or active runs of `release.yml`, `smoke.yml`, `announce.yml`, `abandon.yml`, or any of the old `publish-<target>.yml` or `run-<hook>.yml` workflows. Include targets and hooks you dropped in the update.
-4. Merge the update. Remove any files it left from the old chain: `.github/workflows/run-<hook>.yml`, `.github/workflows/publish-<target>.yml` for dropped targets, and `report/`, `verify/` and `publish/older-anchors.mjs` under `.github/actions/intentional-release/`.
-5. Let GitHub Actions create, force-push and delete `intentional-release/in-flight` and, if you use release pull requests, `intentional-release/next` and `intentional-release/candidate`. Set artifact and log retention to at least 30 days.
-6. If you publish to npm, add a trusted publisher for each package naming `release.yml` alongside the one naming `publish-npm.yml` and allow it to publish with `npm publish`. Do this just before the first release so it reaches npm within two days. If the publisher expires, delete it, create it again, and [re-run the failed jobs](recover-standalone.md#retry-the-failed-jobs) within two days.
-7. Enable `version.yml`. Make sure your CI workflow succeeds for a push to the current tip of the default branch while `version.yml` is enabled. Re-run that CI run if it finished while `version.yml` was disabled.
-8. Once the first release has published, uninstall the Intentional Release GitHub App from this repository, delete branches under `intentional-release/cut/` and `intentional-release/anchor/`, and remove every trusted publisher naming `publish-npm.yml` or `publish-crates-io.yml`, including for packages or crates you dropped in the update.
-
-Check the rest of the setup list for any steps your repository still needs. If you already use the Renovate rule, replace `.github/workflows/release.yml` with `.github/workflows/build.yml` in its file list to match the [template’s rule](#renovate).
+Add `--reanswer` to change your answers. Commit the changed files and `.toha.json` on your update branch.
