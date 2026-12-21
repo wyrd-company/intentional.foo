@@ -62,6 +62,9 @@ A target that downloads files from the GitHub Release is published only once the
 - "Which command brings files that follow the versions, such as a lockfile, up to date?" After `intentional apply` writes a release's new versions, files that record them, such as `Cargo.lock`, can be out of date. `version.yml` runs this command next and commits what it changes with the version commit. Answer `cargo update --workspace` for a Rust workspace, or leave it empty.
 - "Does the default branch require a pull request for every change?" If it does, each version commit lands through a release pull request, which you merge when you want to release. If it does not, the chain commits the version to the default branch itself.
 - If it does, "Should the release pull request wait until it is up to date before it merges?"
+- "Require human approval before publishing each release?" (`approval`, default No). Answer Yes to pause after smoke tests and before publishing, running hooks or announcing.
+- "How should production approval be enforced?" (`approval_path`). Choose `github-environment` (the default) for a public repository or a private repository on GitHub Enterprise Cloud. Choose `service` for a private repository on GitHub Free, Pro or Team.
+- "Which GitHub environment holds production approval?" (`approval_environment`, default `production`). This question appears when you choose `github-environment`.
 
 [The release chain template](release-chain.md) describes the actions you name and what each answer writes.
 
@@ -76,8 +79,9 @@ Toha writes the workflows and records your answers in `.toha.json`, and the temp
 - Add the actions your answers name: the build and smoke test actions for the GitHub Release, the formula action for Homebrew, and the announcement action, with the inputs [The release chain template](release-chain.md#actions-you-provide) lists.
 - When you named a build's archive, have the smoke test action test the folder in its input `archive-directory`, where the chain extracted the archive, instead of extracting it again.
 - When you chose the rehearsal, have the build action take the input `rehearsal`, `false` by default, and skip any check that needs a version tag when it is `true`.
-- On crates.io, add a trusted publisher for this repository and the workflow `release.yml` to each crate.
-- On npmjs.com, add a trusted publisher for this repository and the workflow `release.yml` to each package and allow it to publish with `npm publish`. Do this shortly before the first release. npm expires a trusted publisher if no publish uses it within two days. If it expires, delete it, create it again, and [re-run the failed jobs](recover-standalone.md#retry-the-failed-jobs) within two days.
+- If you enabled approval, finish the [approval setup](#set-up-approval) before merging or enabling the release workflows.
+- Add a trusted publisher for this repository to each crate on crates.io and each package on npmjs.com. Name the calling workflow `promote.yml` for service approval or `release.yml` for GitHub environment approval and releases without approval.
+- On npmjs.com, allow the trusted publisher to use `npm publish` and add it shortly before the first release. npm expires a trusted publisher if no publish uses it within two days. If it expires, delete it and create it again. If the publish failed, [re-run the failed jobs](recover-standalone.md#retry-the-failed-jobs) within two days.
 - For crates.io, keep `.cargo/config.toml` and `.cargo/config` out of the repository's root: the crates.io publisher refuses to publish from a commit that has either (see [crates.io](release-chain.md#cratesio)).
 - For Homebrew, save an SSH key with write access to the tap as the Actions secret `FORMULAE_PUBLISH_KEY`. It can be an organization secret shared by every product that publishes to the tap, so the tap needs no deploy key for each repository.
 - On the release pull request route, turn on Allow GitHub Actions to create and approve pull requests, under Actions, General, in the repository's settings. In an organization, the organization's setting of the same name, under Actions, General, in the organization's settings, must allow it first: while the organization turns it off, the repository cannot turn it on, and `version.yml` cannot open the release pull request.
@@ -85,6 +89,18 @@ Toha writes the workflows and records your answers in `.toha.json`, and the temp
 - Reserve the `intentional-release/` branch prefix. In branch protection rules and rulesets, let GitHub Actions create, force-push and delete `intentional-release/in-flight` and, on the release pull request route, `intentional-release/next` and `intentional-release/candidate`. A rule that blocks creation of the in-flight branch also blocks the tags in the same push. Cut records and claims are custom Git refs outside the branch rules. Once no release pull request is open and the latest release on the default branch has been tagged, you can delete the candidate branch.
 - Go to **Settings** → **Actions** → **General** and set **Artifact and log retention** to at least 30 days. If an organization policy sets a lower limit, raise it first. A retry can need artifacts from earlier jobs.
 - For each release hook, change its workflow as [Run your workflows as release hooks](hooks.md#change-the-hooks-workflow) describes.
+
+### Set up approval
+
+For `github-environment`, configure the environment in the repository's **Settings** → **Environments**. This path uses GitHub alone.
+
+1. Create the environment you named in the interview, `production` by default.
+2. Add at least one **Required reviewer**. Clear **Allow administrators to bypass configured protection rules** (`can_admins_bypass: false`).
+3. Under **Deployment branches and tags**, allow version tags. Select **No restriction**, or use **Selected branches and tags** with tag rules matching the release tags.
+
+`version.yml` checks for the named environment and at least one required reviewer before it tags a release. `release.yml` checks again before building. Configure administrator bypass and the tag policy in GitHub as part of setup.
+
+For `service`, install the [Intentional Release GitHub App](https://github.com/apps/intentional-release) on the repository. It needs repository permissions **Actions: write**, **Checks: write** and **Metadata: read**. The service deployment must allowlist the repository owner's GitHub account ID. If you see `account-not-allowed` in the release log, ask the service operator to confirm access for the owning account.
 
 ### Renovate
 
@@ -130,7 +146,9 @@ A successful CI run on the default branch with pending intents starts the **Vers
 
 ### Standalone chain
 
-`version.yml` starts one **Release** run at the tag. The run builds from the tagged commit, stages and smoke-tests the files, then publishes to the configured targets for the release units that changed. Public repositories get GitHub build attestations for staged files. Hooks run once smoke tests and their required publishers succeed, and the announcement runs last if enabled. The npm and crates.io publishers wait in the same run until their registries serve the staged bytes. A release that carries only a unit without a GitHub Release target, such as a docs unit, runs its hooks without publishing a GitHub Release.
+`version.yml` starts a **Release** run at the tag to build from the tagged commit, stage the files and smoke test them. Public repositories get GitHub build attestations for staged files. With approval enabled, [approve the staged release](release-chain.md#release-approval) before publishing. Publication and hooks run in **Promote release** with service approval, or in **Release** otherwise.
+
+The npm and crates.io publishers wait until their registries serve the staged bytes. Hooks wait for the configured targets they follow, and the announcement runs last if enabled. A release that carries only a unit without a GitHub Release target, such as a docs unit, runs its hooks without publishing a GitHub Release.
 
 Only one release runs at a time. Intents that arrive while a release is in flight wait for the next release. If a release fails, [retry or abandon it in GitHub Actions](recover-standalone.md).
 
@@ -143,3 +161,5 @@ toha apply gh:wyrd-company/intentional-release#templates/release-chain . --updat
 ```
 
 Add `--reanswer` to change your answers. Commit the changed files and `.toha.json` on your update branch.
+
+To turn approval on or off or switch paths, use `--update --reanswer` and answer the approval questions again. Finish or [abandon any release in flight](recover-standalone.md#abandon-the-release) before switching. Follow the setup list for the new answers. When moving to service approval, change each npm and crates.io trusted publisher from `release.yml` to `promote.yml`. When leaving service approval, change each back to `release.yml`.

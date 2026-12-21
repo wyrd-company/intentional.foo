@@ -9,7 +9,7 @@ The release chain template writes the release plan and the workflows that cut, b
 
 ## Standalone chain
 
-The standalone chain publishes to GitHub Releases, Homebrew taps, GitHub Actions floating major version tags, npm and crates.io. `version.yml` cuts the release and starts `release.yml` at the tag. That run calls `build.yml` to verify, build and stage the files, calls `smoke.yml` to test them, then calls the publish workflows and your hooks. The announcement, when configured, follows publication and hooks. On public repositories, `build.yml` adds a GitHub build attestation for each staged file. To verify an attestation after downloading a file, substitute the path and GitHub repository in this command:
+The standalone chain publishes to GitHub Releases, Homebrew taps, GitHub Actions floating major version tags, npm and crates.io. `version.yml` cuts the release and starts `release.yml` at the tag. That run calls `build.yml` to verify, build and stage the files, then calls `smoke.yml` to test them. If you enabled approval, the chain waits for it before publishing or running hooks. The announcement, when configured, follows publication and hooks. On public repositories, `build.yml` adds a GitHub build attestation for each staged file. To verify an attestation after downloading a file, substitute the path and GitHub repository in this command:
 
 ```sh
 gh attestation verify <file> --repo <owner>/<repository>
@@ -17,13 +17,23 @@ gh attestation verify <file> --repo <owner>/<repository>
 
 See [Recover a standalone release](recover-standalone.md) for failures.
 
+## Release approval
+
+The release holds `intentional-release/in-flight` while it waits for approval. Later intents stay pending and no runner is active during the wait. With approval off, **Release** proceeds from smoke tests to publishing and hooks.
+
+- **GitHub environment** (`github-environment`). In **Actions**, open the **Release** run that is waiting at **Approve production**. A required reviewer selects **Review deployments**, selects the configured environment and approves the deployment. The same run publishes the staged build. GitHub records the review on the run.
+- **Intentional Release service** (`service`). In Phase 1, **Release** ends after `request-approval` submits the staged build for review. Open the **Intentional Release** check run on the tagged commit and review the linked build run and the staged files. A person with write, maintain or admin access selects **Approve production** or **Abandon**. Approval starts Phase 2, **Promote release**, at the same tag. It checks the staged digests as it publishes, runs hooks and announces if configured. The check run records who approved and when.
+
+See [Set up approval](adopt.md#set-up-approval) and [Recover an approval](recover-standalone.md#recover-an-approval).
+
 ## Files
 
 | File | What it does |
 | --- | --- |
 | `.github/intentional/plan.json` | Records the configured publish targets, hooks and workflows. |
 | `.github/workflows/version.yml` | Applies pending intents after successful CI on the default branch. It lands the version commit directly or through a release pull request, tags it, then starts the **Release** run at the tag. |
-| `.github/workflows/release.yml` | Runs one release. It calls the build, smoke tests, publishers, hooks and optional announcement, then clears the in-flight branch. |
+| `.github/workflows/release.yml` | Builds, stages and smoke tests the release. With service approval, it ends after requesting approval. Otherwise it runs publishers, hooks and the optional announcement, then clears the in-flight branch. With GitHub environment approval, it waits at **Approve production** before publishing or running hooks. |
+| `.github/workflows/promote.yml` | With service approval, publishes the approved build, runs hooks and the optional announcement, then clears the in-flight branch. |
 | `.github/workflows/build.yml` | Verifies the tagged release, builds its files and stages them with their digests. On public repositories it attests the staged files. |
 | `.github/workflows/smoke.yml` | Tests the staged files of each target before publication. |
 | `.github/workflows/publish-<target>.yml` | Publishes one configured target. The template writes the relevant workflows for GitHub Releases, Homebrew, the GitHub Action's floating major tag, npm and crates.io. |
@@ -95,7 +105,7 @@ Each rehearsal costs the runner minutes of your release's builds and smoke tests
 
 ## Package registries
 
-The **Release** run calls `publish-npm.yml` and `publish-crates-io.yml` for the registry targets in the release. Each workflow publishes through trusted publishing, then its `served` job checks the registry every five seconds, for up to ten minutes, until installers can download the version and its bytes match what the build staged. Hooks that follow the target, the announcement and release completion wait for that check.
+The publishing run calls `publish-npm.yml` and `publish-crates-io.yml` for the configured registry targets. Trusted publisher settings use that run's workflow name, `promote.yml` with service approval or `release.yml` otherwise. Each publisher's `served` job checks the registry every five seconds, for up to ten minutes, until installers can download the version and its bytes match what the build staged. Hooks that follow the target, the announcement and release completion wait for that check.
 
 If only the `served` job fails, [re-run the failed jobs](recover-standalone.md#retry-the-failed-jobs) to wait again. GitHub reuses the successful publish job. A publish job that does run again leaves a version already listed with the staged checksum in place. If the registry accepted an earlier upload and still has to list it, the job treats a duplicate-version refusal as an accepted upload and checks the version once it is listed.
 
