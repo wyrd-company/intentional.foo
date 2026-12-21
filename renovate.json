@@ -10,6 +10,17 @@
         "npm"
       ],
       "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Keep Pages deployment on Node 22 until both deployment paths are verified on a newer major.",
+      "matchDepNames": [
+        "node"
+      ],
+      "matchFileNames": [
+        ".github/actions/deploy-cf-pages/action.yml",
+        ".github/actions/deploy-gh-pages/action.yml"
+      ],
+      "allowedVersions": "<23"
     }
   ]
 }
