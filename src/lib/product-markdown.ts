@@ -80,7 +80,7 @@ function releaseLines(): string[] {
     '',
     `1. **The tag:** \`${TAG}\`. The version workflow tags the release and starts the **Release** run at that tag.`,
     '2. **Build and test.** The run builds from the tagged commit, stages the files with their digests and smoke tests them before publishing.',
-    '3. **Publish.** The run publishes to the targets you chose. This example uses all five.',
+    '3. **Publish.** The run publishes to the targets you chose. This example uses five.',
     '',
     ...dests.map((d) => `   - ${d.name}: ${d.text} (${d.done}.)`),
     '',

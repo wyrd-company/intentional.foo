@@ -7,7 +7,7 @@ order: 2
 
 GitHub starts no workflow for a tag a workflow pushes with its `GITHUB_TOKEN`, or for a GitHub Release it publishes with it. The release chain pushes the release's tags that way, and its publish workflow publishes the GitHub Release that way. So a workflow of your own that starts on a push of a version tag, or when a GitHub Release is published, such as one that publishes your documentation, does not start for the chain's releases.
 
-Make it a release hook so it runs in each release that carries its release unit, once smoke tests pass, any required [approval](release-chain.md#release-approval) arrives and the targets it follows serve the release. A failed hook holds the release and the announcement. With service approval, the hook runs in **Promote release**. For other releases it runs in **Release**.
+Make it a release hook so it runs in each release that carries its release unit, once any smoke tests for targets in the release pass, any required [approval](release-chain.md#release-approval) arrives and the targets it follows serve the release. A failed hook holds the release and the announcement. With service approval, the hook runs in **Promote release**. For other releases it runs in **Release**.
 
 ## Name the hook in the interview
 
@@ -22,7 +22,7 @@ Write the hook's name, the workflow file under `.github/workflows/`, and the rel
 - `permissions=` and the `GITHUB_TOKEN` permissions its workflow needs, as `scope:level` separated by commas. `id-token` takes `write` or `none`, and `models` `read` or `none`. It gets `contents:read` when you name none.
 - `secrets=` and the repository and organization secrets its workflow reads, separated by commas. A secret's name cannot start with `GITHUB_`, which GitHub reserves. It gets none when you name none.
 
-Name each target, each scope and each secret once. The interview accepts up to 42 hooks.
+Name each target, each scope and each secret once. The interview accepts up to 41 hooks.
 
 The workflow can be any of yours except a workflow the release chain template writes. For example, Intentional's docs workflow serves two release units, and passes two secrets on to the docs publisher it calls, so it is the workflow of two hooks:
 
