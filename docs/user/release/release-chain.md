@@ -35,7 +35,7 @@ See [Set up approval](adopt.md#set-up-approval) and [Recover an approval](recove
 | `.github/workflows/release.yml` | Builds, stages and smoke tests the release. With service approval, it ends after requesting approval. Otherwise it runs publishers, hooks and the optional announcement, then clears the in-flight branch. With GitHub environment approval, it waits at **Approve production** before publishing or running hooks. |
 | `.github/workflows/promote.yml` | With service approval, publishes the approved build, runs hooks and the optional announcement, then clears the in-flight branch. |
 | `.github/workflows/build.yml` | Verifies the tagged release, builds its files and stages them with their digests. On public repositories it attests the staged files. |
-| `.github/workflows/smoke.yml` | Tests the staged files of each target before publication. |
+| `.github/workflows/smoke.yml` | Tests the staged files of each target before publication. Written only when at least one publish target is configured. |
 | `.github/workflows/publish-<target>.yml` | Publishes one configured target. The template writes the relevant workflows for GitHub Releases, Homebrew, the GitHub Action's floating major tag, npm and crates.io. |
 | `.github/workflows/announce.yml` | Runs the announcement after publication and hooks, when enabled. |
 | `.github/workflows/abandon.yml` | Lets a maintainer abandon a release from the default branch using a version tag. |

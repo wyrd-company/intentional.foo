@@ -44,7 +44,7 @@ It asks where people get what you release:
 
 > Where do people get what this repository releases?
 
-Choose each publish target: `github-release` for files attached to a GitHub Release, `crates-io` for crates on crates.io, `npm` for packages on npmjs.com, `homebrew` for a formula in a Homebrew tap, and `github-action-major-tag` for a floating major version tag of the Action at the repository's root. Each target is smoke tested before it is published.
+Choose each publish target: `github-release` for files attached to a GitHub Release, `crates-io` for crates on crates.io, `npm` for packages on npmjs.com, `homebrew` for a formula in a Homebrew tap, and `github-action-major-tag` for a floating major version tag of the Action at the repository's root. Each target is smoke tested before it is published. You may choose none when the repository only tags releases, deploys through release hooks, or announces without publishing to these targets.
 
 For each target you choose, it asks which release unit the target publishes, when the Release Model has more than one, and then:
 
