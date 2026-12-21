@@ -9,7 +9,7 @@ The release chain template writes the release plan and the workflows that cut, b
 
 ## Standalone chain
 
-The standalone chain publishes to GitHub Releases, Homebrew taps, GitHub Actions floating major version tags, npm and crates.io. `version.yml` cuts the release and starts `release.yml` at the tag. That run calls `build.yml` to verify, build and stage the files, then calls `smoke.yml` to test them. If you enabled approval, the chain waits for it before publishing or running hooks. The announcement, when configured, follows publication and hooks. On public repositories, `build.yml` adds a GitHub build attestation for each staged file. To verify an attestation after downloading a file, substitute the path and GitHub repository in this command:
+The standalone chain publishes to GitHub Releases, Homebrew taps, GitHub Actions floating major version tags, npm and crates.io, or runs without publish targets when a repository only tags releases, deploys through release hooks or announces. `version.yml` cuts the release and starts `release.yml` at the tag. That run calls `build.yml` to verify, build and stage the files, then calls `smoke.yml` to test each configured publish target. If you enabled approval, the chain waits for it before publishing or running hooks. The announcement, when configured, follows publication and hooks. On public repositories, `build.yml` adds a GitHub build attestation for each staged file. To verify an attestation after downloading a file, substitute the path and GitHub repository in this command:
 
 ```sh
 gh attestation verify <file> --repo <owner>/<repository>
@@ -32,7 +32,7 @@ See [Set up approval](adopt.md#set-up-approval) and [Recover an approval](recove
 | --- | --- |
 | `.github/intentional/plan.json` | Records the configured publish targets, hooks and workflows. |
 | `.github/workflows/version.yml` | Applies pending intents after successful CI on the default branch. It lands the version commit directly or through a release pull request, tags it, then starts the **Release** run at the tag. |
-| `.github/workflows/release.yml` | Builds, stages and smoke tests the release. With service approval, it ends after requesting approval. Otherwise it runs publishers, hooks and the optional announcement, then clears the in-flight branch. With GitHub environment approval, it waits at **Approve production** before publishing or running hooks. |
+| `.github/workflows/release.yml` | Builds, stages and, when publish targets are configured, smoke tests the release. With service approval, it ends after requesting approval. Otherwise it runs any publishers, hooks and the optional announcement, then clears the in-flight branch. With GitHub environment approval, it waits at **Approve production** before publishing or running hooks. |
 | `.github/workflows/promote.yml` | With service approval, publishes the approved build, runs hooks and the optional announcement, then clears the in-flight branch. |
 | `.github/workflows/build.yml` | Verifies the tagged release, builds its files and stages them with their digests. On public repositories it attests the staged files. |
 | `.github/workflows/smoke.yml` | Tests the staged files of each target before publication. Written only when at least one publish target is configured. |
