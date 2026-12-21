@@ -9,7 +9,7 @@ The release chain template writes the release plan and the workflows that cut, b
 
 ## Standalone chain
 
-The standalone chain publishes to GitHub Releases, Homebrew taps, GitHub Actions floating major version tags, npm and crates.io, or runs without publish targets when a repository only tags releases, deploys through release hooks or announces. `version.yml` cuts the release and starts `release.yml` at the tag. That run calls `build.yml` to verify, build and stage the files, then calls `smoke.yml` to test each configured publish target. If you enabled approval, the chain waits for it before publishing or running hooks. The announcement, when configured, follows publication and hooks. On public repositories, `build.yml` adds a GitHub build attestation for each staged file. To verify an attestation after downloading a file, substitute the path and GitHub repository in this command:
+The standalone chain publishes to GitHub Releases, Homebrew taps, GitHub Actions floating major version tags, npm and crates.io, or runs without publish targets when a repository only tags releases, deploys through release hooks or announces. `version.yml` cuts the release and starts `release.yml` at the tag. That run calls `build.yml` to verify, build and stage the release; when publish targets are configured, it then calls `smoke.yml` to test each target, and with no publish targets `smoke.yml` is neither generated nor called. If you enabled approval, the chain waits for it before publishing or running hooks. The announcement, when configured, follows publication and hooks. On public repositories, `build.yml` adds a GitHub build attestation for each staged file. To verify an attestation after downloading a file, substitute the path and GitHub repository in this command:
 
 ```sh
 gh attestation verify <file> --repo <owner>/<repository>
@@ -19,7 +19,7 @@ See [Recover a standalone release](recover-standalone.md) for failures.
 
 ## Release approval
 
-The release holds `intentional-release/in-flight` while it waits for approval. Later intents stay pending and no runner is active during the wait. With approval off, **Release** proceeds from smoke tests to publishing and hooks.
+The release holds `intentional-release/in-flight` while it waits for approval. Later intents stay pending and no runner is active during the wait. With approval off, **Release** proceeds directly from build (and any configured smoke tests) to publishers and hooks.
 
 - **GitHub environment** (`github-environment`). In **Actions**, open the **Release** run that is waiting at **Approve production**. A required reviewer selects **Review deployments**, selects the configured environment and approves the deployment. The same run publishes the staged build. GitHub records the review on the run.
 - **Intentional Release service** (`service`). In Phase 1, **Release** ends after `request-approval` submits the staged build for review. Open the **Intentional Release** check run on the tagged commit and review the linked build run and the staged files. A person with write, maintain or admin access selects **Approve production** or **Abandon**. Approval starts Phase 2, **Promote release**, at the same tag. It checks the staged digests as it publishes, runs hooks and announces if configured. The check run records who approved and when.

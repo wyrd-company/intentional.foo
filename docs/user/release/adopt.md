@@ -62,7 +62,7 @@ A target that downloads files from the GitHub Release is published only once the
 - "Which command brings files that follow the versions, such as a lockfile, up to date?" After `intentional apply` writes a release's new versions, files that record them, such as `Cargo.lock`, can be out of date. `version.yml` runs this command next and commits what it changes with the version commit. Answer `cargo update --workspace` for a Rust workspace, or leave it empty.
 - "Does the default branch require a pull request for every change?" If it does, each version commit lands through a release pull request, which you merge when you want to release. If it does not, the chain commits the version to the default branch itself.
 - If it does, "Should the release pull request wait until it is up to date before it merges?"
-- "Require human approval before publishing each release?" (`approval`, default No). Answer Yes to pause after smoke tests and before publishing, running hooks or announcing.
+- "Require human approval before publishing each release?" (`approval`, default No). Answer Yes to pause after build and any configured smoke tests, before publishing, running hooks or announcing.
 - "How should production approval be enforced?" (`approval_path`). Choose `github-environment` (the default) for a public repository or a private repository on GitHub Enterprise Cloud. Choose `service` for a private repository on GitHub Free, Pro or Team.
 - "Which GitHub environment holds production approval?" (`approval_environment`, default `production`). This question appears when you choose `github-environment`.
 
@@ -146,7 +146,7 @@ A successful CI run on the default branch with pending intents starts the **Vers
 
 ### Standalone chain
 
-`version.yml` starts a **Release** run at the tag to build from the tagged commit, stage the files and smoke test them. Public repositories get GitHub build attestations for staged files. With approval enabled, [approve the staged release](release-chain.md#release-approval) before publishing. Publication and hooks run in **Promote release** with service approval, or in **Release** otherwise.
+`version.yml` starts a **Release** run at the tag to build from the tagged commit, stage the files and, when publish targets are configured, smoke test them. Public repositories get GitHub build attestations for staged files. With approval enabled, [approve the staged release](release-chain.md#release-approval) before publishing. Publication and hooks run in **Promote release** with service approval, or in **Release** otherwise.
 
 The npm and crates.io publishers wait until their registries serve the staged bytes. Hooks wait for the configured targets they follow, and the announcement runs last if enabled. A release that carries only a unit without a GitHub Release target, such as a docs unit, runs its hooks without publishing a GitHub Release.
 
