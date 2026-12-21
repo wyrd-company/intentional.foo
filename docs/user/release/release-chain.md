@@ -9,7 +9,7 @@ The release chain template writes the release plan and the workflows that cut, b
 
 ## Standalone chain
 
-The standalone chain publishes to GitHub Releases, Homebrew taps, GitHub Actions floating major version tags, npm, crates.io and GitHub Container Registry (GHCR), or runs without publish targets when a repository only tags releases, deploys through release hooks or announces. `version.yml` cuts the release and starts `release.yml` at the tag. That run calls `build.yml` to verify, build and stage the release; when publish targets are configured, it then calls `smoke.yml` to test each target, and with no publish targets `smoke.yml` is neither generated nor called. If you enabled approval, the chain waits for it before publishing or running hooks. The announcement, when configured, follows publication and hooks. On public repositories, `build.yml` adds a GitHub build attestation for each staged file and pushes an OCI build provenance attestation for a staged GHCR container image. To verify an attestation after downloading a file, substitute the path and GitHub repository in this command:
+The standalone chain publishes to GitHub Releases, Homebrew taps, GitHub Actions floating major version tags, npm, crates.io and GitHub Container Registry (GHCR), or runs without publish targets when a repository only tags releases, deploys through release hooks or announces. `version.yml` cuts the release and starts `release.yml` at the tag. That run calls `build.yml` to verify, build and stage the release. Configuring a publish target generates `smoke.yml`, and `release.yml` calls it only for each configured target that participates in the current release: a release whose units have no publish target, such as a docs-only release, reaches its hooks with no smoke run even in a repository configured to publish binaries, and with no publish targets configured `smoke.yml` is neither generated nor called. If you enabled approval, the chain waits for it before publishing or running hooks. The announcement, when configured, follows publication and hooks. On public repositories, `build.yml` adds a GitHub build attestation for each staged file and pushes an OCI build provenance attestation for a staged GHCR container image. To verify an attestation after downloading a file, substitute the path and GitHub repository in this command:
 
 ```sh
 gh attestation verify <file> --repo <owner>/<repository>
@@ -19,7 +19,7 @@ See [Recover a standalone release](recover-standalone.md) for failures.
 
 ## Release approval
 
-The release holds `intentional-release/in-flight` while it waits for approval. Later intents stay pending and no runner is active during the wait. With approval off, **Release** proceeds directly from build (and any configured smoke tests) to publishers and hooks.
+The release holds `intentional-release/in-flight` while it waits for approval. Later intents stay pending and no runner is active during the wait. With approval off, **Release** proceeds directly from build (and any smoke tests for targets in the release) to publishers and hooks. For GHCR, `build.yml` pushes `candidate-<commit>` before approval so `smoke.yml` can pull it by digest; anyone who can read the package can pull that candidate while approval is pending, and approval gates promoting that digest to the version and floating release tags.
 
 - **GitHub environment** (`github-environment`). In **Actions**, open the **Release** run that is waiting at **Approve production**. A required reviewer selects **Review deployments**, selects the configured environment and approves the deployment. The same run publishes the staged build. GitHub records the review on the run.
 - **Intentional Release service** (`service`). In Phase 1, **Release** ends after `request-approval` submits the staged build for review. Open the **Intentional Release** check run on the tagged commit and review the linked build run and the staged files. A person with write, maintain or admin access selects **Approve production** or **Abandon**. Approval starts Phase 2, **Promote release**, at the same tag. It checks the staged digests as it publishes, runs hooks and announces if configured. The check run records who approved and when.
@@ -32,11 +32,11 @@ See [Set up approval](adopt.md#set-up-approval) and [Recover an approval](recove
 | --- | --- |
 | `.github/intentional/plan.json` | Records the configured publish targets, hooks and workflows. |
 | `.github/workflows/version.yml` | Applies pending intents after successful CI on the default branch. It lands the version commit directly or through a release pull request, tags it, then starts the **Release** run at the tag. |
-| `.github/workflows/release.yml` | Builds, stages and, when publish targets are configured, smoke tests the release. With service approval, it ends after requesting approval. Otherwise it runs any publishers, hooks and the optional announcement, then clears the in-flight branch. With GitHub environment approval, it waits at **Approve production** before publishing or running hooks. |
+| `.github/workflows/release.yml` | Builds, stages and smoke tests each configured publish target that participates in the current release. With service approval, it ends after requesting approval. Otherwise it runs any publishers, hooks and the optional announcement, then clears the in-flight branch. With GitHub environment approval, it waits at **Approve production** before publishing or running hooks. |
 | `.github/workflows/promote.yml` | With service approval, publishes the approved build, runs hooks and the optional announcement, then clears the in-flight branch. |
 | `.github/workflows/build.yml` | Verifies the tagged release, builds its files and stages them with their digests. On public repositories it attests the staged files. |
-| `.github/workflows/smoke.yml` | Tests the staged files of each target before publication. Written only when at least one publish target is configured. |
-| `.github/workflows/publish-<target>.yml` | Publishes one configured target. The template writes the relevant workflows for GitHub Releases, Homebrew, the GitHub Action's floating major tag, npm, crates.io and GHCR. |
+| `.github/workflows/smoke.yml` | Tests the staged files of each configured publish target that participates in the current release before publication. Written only when at least one publish target is configured. |
+| `.github/workflows/publish-<target>.yml` | Publishes one configured target. The template writes the relevant workflows for GitHub Releases, Homebrew, the GitHub Action's floating major tag, npm, crates.io and [GHCR](#ghcr-container-images). |
 | `.github/workflows/announce.yml` | Runs the announcement after publication and hooks, when enabled. |
 | `.github/workflows/abandon.yml` | Lets a maintainer abandon a release from the default branch using a version tag. |
 | `.github/workflows/rehearse.yml` | When enabled, exercises the build and smoke tests in a separate run on eligible pull requests, pushes to the default branch, a weekly schedule, or manual dispatch. See [Rehearsal](#rehearsal). |
@@ -44,7 +44,7 @@ See [Set up approval](adopt.md#set-up-approval) and [Recover an approval](recove
 | `.github/actions/intentional-release/` | Holds the reusable actions and scripts for cutting, building, staging, publishing and ending releases. |
 | `.github/actions/intentional/action.yml` | Records the Intentional CLI version the workflows install. |
 | `.github/intentional/renovate.json` | Keeps updates to that CLI pin within the template's compatibility line when you use the preset. |
-| `.toha.json` | Records the answers and declared template version Toha replays with `--update`. |
+| `.toha.json` | Records the answers Toha replays with `--update` and the installed `template_version` that Toha checks on update to refuse a lower declared template version unless `--allow-downgrade` is passed. |
 
 ## Branches
 
@@ -144,3 +144,11 @@ When the Homebrew formula downloads its files from the GitHub Release, the inter
 ## npm installers
 
 If an npm package's installer normally downloads files from a GitHub Release, have it read them from the directory in `INTENTIONAL_RELEASE_FILES` when that variable is set. `smoke.yml` sets it to the directory holding the release's staged files before it installs the packed package. npm runs the installer in the package's directory, so resolve a relative `INTENTIONAL_RELEASE_FILES` from `INIT_CWD`, the directory npm was invoked from. When it is unset, the installer uses its normal download path.
+
+## GHCR container images
+
+`build.yml` pushes a candidate image to `ghcr.io/<image>:candidate-<commit>`, verifies that the candidate tag resolves to the digest your build action wrote to `digest-file`, stages that verified descriptor, and on public repositories logs in to `ghcr.io` in `stage` to push an OCI build provenance attestation for that digest. Because `candidate-<commit>` is pushed before approval so `smoke.yml` can pull and test it by digest, anyone who can read the package can pull that candidate while approval is pending; approval gates promoting that digest to the release version and floating tags.
+
+`publish-ghcr.yml` promotes the smoke-tested digest without rebuilding, preserving the exact manifest or multi-arch image index digest. Every release gets its exact version tag (omitting any SemVer build metadata). Floating tags (`ghcr_floating_tags`) are enabled by default: stable `0.x` releases also move `major.minor` and `latest`, while stable releases from `1.0.0` also move `major`. Prereleases and releases with floating tags disabled get only the exact version tag. The publisher refuses to overwrite an existing exact version tag pointing at a different digest, skips tags that already resolve to the staged digest on retry, fails closed if registry lookups do not confirm tag status, and waits until GHCR serves every published tag at the staged digest.
+
+When `github-release` is also selected in the interview, the template asks whether the container image's release tags wait for the GitHub Release (`ghcr_from_release`, default No). With Yes, both `release.yml` and `promote.yml` wait for `publish-github-release.yml` when `github-release` participates in the release. In a repository with separate release units, an image-only release still publishes when the GitHub Release target is skipped.

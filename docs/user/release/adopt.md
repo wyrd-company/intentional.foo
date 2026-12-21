@@ -53,7 +53,7 @@ For each target you choose, it asks which release unit the target publishes, whe
 - npm: each package; "Smoke test the npm packages through a stand-in registry?"; and "Do the npm packages download files from the GitHub Release when they install?"
 - Homebrew: "Which GitHub repository is the Homebrew tap?", "Where is the formula in the tap?", "Which action writes the Homebrew formula?" and "Does the formula download its files from the GitHub Release?"
 - The root Action's floating major tag: "Does the Action install its release's files from the GitHub Release?" If it does, also choose `github-release`, with the same release unit as the Action, and give one of its builds a Linux smoke runner, such as `ubuntu-latest` or `ubuntu-24.04-arm`, to supply the files the Action's smoke test installs; the interview stops otherwise. It then asks for the inputs its smoke test uses, as `name=value`, leaving the inputs that choose what the Action installs at their defaults.
-- GHCR container image: "Which container image on ghcr.io does this release publish?" (lowercase `owner/name` without the `ghcr.io/` prefix), "Which action builds and pushes the candidate container image?", "Which action smoke tests the candidate container image by digest?", "Also move floating tags (major.minor, major from 1.0, and latest) on stable releases?", and (when `github-release` is also chosen) whether the container image's release tags wait for the GitHub Release to be public.
+- GHCR container image: "Which container image on ghcr.io does this release publish?" (lowercase `owner/name` without the `ghcr.io/` prefix), "Which action builds and pushes the candidate container image?", "Which action smoke tests the candidate container image by digest?", "Also move floating tags (major.minor, major from 1.0, and latest) on stable releases?" (default Yes), and (when `github-release` is also chosen) whether the container image's release tags wait for the GitHub Release to be public (default No). `publish-ghcr.yml` tags the smoke-tested digest without rebuilding: every release gets its exact version tag (without SemVer build metadata), and with floating tags enabled by default, stable `0.x` releases also move `major.minor` and `latest`, stable releases from `1.0.0` also move `major`, and prereleases or releases with floating tags disabled get only the version tag (see [GHCR container images](release-chain.md#ghcr-container-images)).
 
 A target that downloads files from the GitHub Release is published only once the GitHub Release is public. Then the interview asks:
 
@@ -63,7 +63,7 @@ A target that downloads files from the GitHub Release is published only once the
 - "Which command brings files that follow the versions, such as a lockfile, up to date?" After `intentional apply` writes a release's new versions, files that record them, such as `Cargo.lock`, can be out of date. `version.yml` runs this command next and commits what it changes with the version commit. Answer `cargo update --workspace` for a Rust workspace, or leave it empty.
 - "Does the default branch require a pull request for every change?" If it does, each version commit lands through a release pull request, which you merge when you want to release. If it does not, the chain commits the version to the default branch itself.
 - If it does, "Should the release pull request wait until it is up to date before it merges?"
-- "Require human approval before publishing each release?" (`approval`, default No). Answer Yes to pause after build and any configured smoke tests, before publishing, running hooks or announcing.
+- "Require human approval before publishing each release?" (`approval`, default No). Answer Yes to pause after build and any smoke tests for targets in the release, before publishing, running hooks or announcing. For GHCR, `build.yml` pushes `candidate-<commit>` to the configured package before approval so `smoke.yml` can pull and test it by digest; anyone who can read the package can pull that candidate while approval is pending, and approval gates promoting that digest to the version and floating release tags.
 - "How should production approval be enforced?" (`approval_path`). Choose `github-environment` (the default) for a public repository or a private repository on GitHub Enterprise Cloud. Choose `service` for a private repository on GitHub Free, Pro or Team.
 - "Which GitHub environment holds production approval?" (`approval_environment`, default `production`). This question appears when you choose `github-environment`.
 
@@ -148,7 +148,7 @@ A successful CI run on the default branch with pending intents starts the **Vers
 
 ### Standalone chain
 
-`version.yml` starts a **Release** run at the tag to build from the tagged commit, stage the files and, when publish targets are configured, smoke test them. Public repositories get GitHub build attestations for staged files. With approval enabled, [approve the staged release](release-chain.md#release-approval) before publishing. Publication and hooks run in **Promote release** with service approval, or in **Release** otherwise.
+`version.yml` starts a **Release** run at the tag to build from the tagged commit, stage the files and smoke test each configured publish target that participates in the release. Public repositories get GitHub build attestations for staged files. With approval enabled, [approve the staged release](release-chain.md#release-approval) before publishing. Publication and hooks run in **Promote release** with service approval, or in **Release** otherwise.
 
 The npm and crates.io publishers wait until their registries serve the staged bytes. Hooks wait for the configured targets they follow, and the announcement runs last if enabled. A release that carries only a unit without a GitHub Release target, such as a docs unit, runs its hooks without publishing a GitHub Release.
 
@@ -156,12 +156,18 @@ Only one release runs at a time. Intents that arrive while a release is in fligh
 
 ## Update the template
 
-To take a newer version of the template, run the same command with `--update`, which replays your recorded answers.
+To take a newer version of the template, run the same command with `--update`. Toha replays the answers recorded in `.toha.json` and checks the recorded `template_version`, refusing a lower declared template version unless you pass `--allow-downgrade`.
 
 ```console
 toha apply gh:wyrd-company/intentional-release#templates/release-chain . --update
 ```
 
 Add `--reanswer` to change your answers. Commit the changed files and `.toha.json` on your update branch.
+
+If your `.toha.json` still records a `level` answer from the retired service chain, update to `release-chain` 0.2.0 first (`ca079fa07849a5c239b3b8e464dc177451561c45`), complete the transition setup steps it lists, commit the result, and then run `--update` again to move to the newest template. `release-chain` 0.3.0 no longer emits those transition setup steps.
+
+```console
+toha apply gh:wyrd-company/intentional-release@ca079fa07849a5c239b3b8e464dc177451561c45#templates/release-chain . --update
+```
 
 To turn approval on or off or switch paths, use `--update --reanswer` and answer the approval questions again. Finish or [abandon any release in flight](recover-standalone.md#abandon-the-release) before switching. Follow the setup list for the new answers. When moving to service approval, change each npm and crates.io trusted publisher from `release.yml` to `promote.yml`. When leaving service approval, change each back to `release.yml`.

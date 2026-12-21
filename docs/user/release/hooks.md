@@ -7,7 +7,7 @@ order: 2
 
 GitHub starts no workflow for a tag a workflow pushes with its `GITHUB_TOKEN`, or for a GitHub Release it publishes with it. The release chain pushes the release's tags that way, and its publish workflow publishes the GitHub Release that way. So a workflow of your own that starts on a push of a version tag, or when a GitHub Release is published, such as one that publishes your documentation, does not start for the chain's releases.
 
-Make it a release hook so it runs in each release that carries its release unit, once smoke tests pass, any required [approval](release-chain.md#release-approval) arrives and the targets it follows serve the release. A failed hook holds the release and the announcement. With service approval, the hook runs in **Promote release**. For other releases it runs in **Release**.
+Make it a release hook so it runs in each release that carries its release unit, once any smoke tests for targets in the release pass, any required [approval](release-chain.md#release-approval) arrives and the targets it follows serve the release. A failed hook holds the release and the announcement. With service approval, the hook runs in **Promote release**. For other releases it runs in **Release**.
 
 ## Name the hook in the interview
 
