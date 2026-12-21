@@ -12,7 +12,7 @@ Adopt the release chain to build, test and publish from your repository. Answer 
 
 - The repository versions its releases with `intentional`: see [Initialize a repository](../cli/initialization.md).
 - The Release Model, `.intentional/release-model.json`, is committed. The interview reads the release units from it, and cannot continue without it. See [Commit the Release Model](#commit-the-release-model) to tell whether yours is missing.
-- [Toha](https://wyrd.foo/docs/toha/) 0.5.1 or later is installed. The release chain template is a Toha template.
+- [Toha](https://wyrd.foo/docs/toha/) 0.6.0 or later is installed. The release chain template is a Toha template.
 
 ## Commit the Release Model
 

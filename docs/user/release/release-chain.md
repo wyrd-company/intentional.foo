@@ -44,7 +44,7 @@ See [Set up approval](adopt.md#set-up-approval) and [Recover an approval](recove
 | `.github/actions/intentional-release/` | Holds the reusable actions and scripts for cutting, building, staging, publishing and ending releases. |
 | `.github/actions/intentional/action.yml` | Records the Intentional CLI version the workflows install. |
 | `.github/intentional/renovate.json` | Keeps updates to that CLI pin within the template's compatibility line when you use the preset. |
-| `.toha.json` | Records the answers Toha replays with `--update`. |
+| `.toha.json` | Records the answers and declared template version Toha replays with `--update`. |
 
 ## Branches
 
