@@ -7,7 +7,7 @@ order: 2
 
 GitHub starts no workflow for a tag a workflow pushes with its `GITHUB_TOKEN`, or for a GitHub Release it publishes with it. The release chain pushes the release's tags that way, and its publish workflow publishes the GitHub Release that way. So a workflow of your own that starts on a push of a version tag, or when a GitHub Release is published, such as one that publishes your documentation, does not start for the chain's releases.
 
-Make it a release hook so it runs in each release that carries its release unit, once smoke tests pass and the targets it follows serve the release. A failed hook holds the release and the announcement. The hook runs as part of the **Release** run.
+Make it a release hook so it runs in each release that carries its release unit, once smoke tests pass, any required [approval](release-chain.md#release-approval) arrives and the targets it follows serve the release. A failed hook holds the release and the announcement. With service approval, the hook runs in **Promote release**. For other releases it runs in **Release**.
 
 ## Name the hook in the interview
 
@@ -31,7 +31,7 @@ docs publish-docs.yml intentional-docs follows=github-release secrets=WYRD_TOOLS
 product-page publish-docs.yml intentional follows=github-release secrets=WYRD_TOOLS_DOCS_PUBLISHER_APP_ID,WYRD_TOOLS_DOCS_PUBLISHER_PRIVATE_KEY
 ```
 
-The template names each hook in the plan and lists the changes to make in its workflow. `release.yml` calls the workflow directly. A hook waits for each target it follows that is in the release: in a release that carries only `intentional-docs`, there is no GitHub Release, and `docs` starts once publishing may start. A hook whose workflow needs a target that a release can leave out does its work without it in such a release.
+The template names each hook in the plan and lists the changes to make in its workflow. The publishing workflow calls the hook directly. A hook waits for each target it follows that is in the release. In a release that carries only `intentional-docs`, there is no GitHub Release, and `docs` starts once publishing may start. A hook whose workflow needs a target that a release can leave out does its work without it in such a release.
 
 ## Change the hook's workflow
 
@@ -41,7 +41,7 @@ Change each hook's workflow in five ways:
 2. Remove every trigger that starts it on a tag push, a tag's creation or a GitHub Release: a `push` without a filter, one with `tags` or `tags-ignore`, or one with no `branches` filter, `create`, and `release`. A `push` that also serves branches keeps them with a `branches` filter. Its other triggers, such as a `workflow_dispatch` for a run by hand, stay.
 3. Make every check of the event accept the hook's run, whose `github.event_name` is `workflow_dispatch`. A check of `github.event_name == 'push'`, `github.event_name == 'release'` or `github.event.action == 'published'` would skip its job, and the hook's step would succeed with no work done. An event guard that checks for a tag with `startsWith(github.ref, 'refs/tags/')` still works.
 4. Read the commit from `github.sha` and the tag from `github.ref_name` or the [standalone hook's tag input](#pass-a-unit-tag-to-a-standalone-hook). A hook that reads the GitHub Release follows `github-release`, so the release is public when it runs. Look it up by the tag of the GitHub Release target's unit, using `gh release view` with that tag.
-5. Declare under `workflow_call`'s `secrets:` key each repository or organization secret it reads, and name the same secrets in the hook's `secrets=`. `release.yml` passes your workflow those secrets by name, so a secret it reads that the hook does not name is empty. GitHub documents a call that passes a secret the workflow does not declare as an error, and actionlint reports one. A job that names an environment still reads that environment's secrets, and a reusable workflow your workflow calls in turn still receives only the secrets you pass it.
+5. Declare under `workflow_call`'s `secrets:` key each repository or organization secret it reads, and name the same secrets in the hook's `secrets=`. The publishing workflow passes your workflow those secrets by name, so a secret it reads that the hook does not name is empty. GitHub documents a call that passes a secret the workflow does not declare as an error, and actionlint reports one. A job that names an environment still reads that environment's secrets, and a reusable workflow your workflow calls in turn still receives only the secrets you pass it.
 
 Intentional's `publish-docs.yml` changes like this:
 
@@ -99,9 +99,9 @@ A workflow that starts when a GitHub Release is published, and reads it from the
          run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.tar.gz'
 ```
 
-All hooks run under `release.yml`. In each hook, `github.workflow` is `Release`, `github.event.inputs` holds the dispatch's `release` and `plan`, and `inputs` holds the values passed to your workflow's `workflow_call` inputs, such as the hook's tag input. A concurrency group keyed only on `github.workflow` is shared by every hook that uses that key. Include a hook-specific value if you want the hooks to run independently. [GitHub's reusable workflow context](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations#limitations-of-reusable-workflows)
+In each hook, `github.workflow` is the caller's name, `Promote release` for service approval or `Release` otherwise. `github.event.inputs` holds the caller's dispatch inputs, including `release` and `plan`. `inputs` holds the values passed to your workflow's `workflow_call` inputs, such as the hook's tag input. A concurrency group keyed only on `github.workflow` is shared by every hook that uses that key. Include a hook-specific value if you want the hooks to run independently. [GitHub's reusable workflow context](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations#limitations-of-reusable-workflows)
 
-If a hook requests a permission that its `permissions=` answer does not grant, GitHub ends the entire **Release** run with the conclusion `startup_failure`. No jobs start, so nothing builds or publishes. GitHub cannot retry the run. Fix the hook configuration, then [abandon the release](recover-standalone.md#abandon-the-release) and ship a newer version.
+If a hook requests a permission that its `permissions=` answer does not grant, GitHub can end the calling run with `startup_failure` before any of its jobs start. GitHub cannot retry that run. Fix the hook configuration, then [abandon the release](recover-standalone.md#abandon-the-release) and ship a newer version.
 
 ## When the chain refuses a hook
 
@@ -111,7 +111,7 @@ The cut also refuses these calls.
 
 - A hook names `tag-input=` but the called workflow lacks a matching string input under `workflow_call.inputs`.
 - A hook passes an undeclared secret or omits a required one.
-- The release calls more than 50 distinct reusable workflows, or a chain of calls exceeds ten workflow levels including `release.yml`.
+- The publishing workflow calls more than 50 distinct reusable workflows, or a chain of calls exceeds ten workflow levels including `release.yml` or `promote.yml`, whichever calls the hook.
 
 The cut's log tells you what to change.
 
@@ -126,7 +126,7 @@ For every other workflow that starts on a tag push, a tag's creation or a GitHub
 
 ## Pass a unit tag to a standalone hook
 
-`github.ref_name` is the **Release** run's tag. A release that carries several units can have a different tag for each unit. Add `tag-input=ref` to the hook answer, after `follows=` if present, and declare `ref` as an optional string in the called workflow:
+`github.ref_name` is the publishing run's tag. A release that carries several units can have a different tag for each unit. Add `tag-input=ref` to the hook answer, after `follows=` if present, and declare `ref` as an optional string in the called workflow:
 
 ```yaml
 on:
@@ -145,4 +145,4 @@ The hooks of one release can run at the same time. The next release waits for th
 
 ## Retry a hook
 
-[Retry failed jobs in the **Release** run](recover-standalone.md#retry-the-failed-jobs).
+[Retry failed jobs in the publishing run](recover-standalone.md#retry-the-failed-jobs).
