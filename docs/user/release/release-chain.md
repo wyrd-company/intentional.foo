@@ -5,11 +5,11 @@ kind: reference
 order: 1
 ---
 
-The release chain template writes the release plan and the workflows that cut, build, test, stage and publish each release. [Adopt a repository](adopt.md) runs it.
+The release chain template writes the release plan and the workflows that cut, build, test, stage, deploy and publish each release. [Adopt a repository](adopt.md) runs it.
 
 ## Standalone chain
 
-The standalone chain publishes to GitHub Releases, Homebrew taps, GitHub Actions floating major version tags, npm, crates.io and GitHub Container Registry (GHCR). The GHCR targets publish container images and Dev Container Features. The chain can also run without publish targets when a repository only tags releases, deploys through release hooks or announces. `version.yml` cuts the release and starts `release.yml` at the tag. That run calls `build.yml` to verify, build and stage the release. Configuring a publish target generates `smoke.yml`. The release calls it for each target that participates, so a release whose units have no publish target, such as a docs-only release, reaches its hooks without running smoke tests. If you enabled approval, the chain waits for it before publishing or running hooks. The announcement, when configured, follows publication and hooks. The interview accepts up to 40 release hooks for every repository and reserves ten of the 50 reusable workflow calls for build, smoke test, the seven built-in publishers and announcement.
+The standalone chain publishes to GitHub Releases, Homebrew taps, GitHub Actions floating major version tags, npm, crates.io and GitHub Container Registry (GHCR). The GHCR targets publish container images and Dev Container Features. The chain can also deploy a Cloudflare Worker. Publish targets are optional. `version.yml` cuts the release and starts `release.yml` at the tag. That run calls `build.yml` to verify, build and stage the release. Configuring a publish target generates `smoke.yml`. The release calls it for each target that participates, so a release whose units have no publish target, such as a docs-only release, reaches its hooks without running smoke tests. If you enabled approval, the chain waits for it before deploying to production, publishing or running hooks. The announcement, when configured, follows deployment, publication and hooks. The interview accepts up to 39 release hooks with a Worker or 40 otherwise.
 
 On public repositories, `build.yml` adds a GitHub build attestation for each staged file and pushes OCI build provenance attestations for staged container images, Features and Feature collection metadata. Verify a downloaded file's attestation with the file path and GitHub repository:
 
@@ -21,31 +21,32 @@ See [Recover a standalone release](recover-standalone.md) for failures.
 
 ## Release approval
 
-The release holds `intentional-release/in-flight` while it waits for approval. Later intents stay pending and no runner is active during the wait. With approval off, **Release** proceeds directly from build (and any smoke tests for targets in the release) to publishers and hooks. For both GHCR targets, `build.yml` pushes `candidate-<commit>` before approval so `smoke.yml` can pull it by digest. Anyone who can read the package can pull its candidate while approval is pending. Approval gates promoting the verified digests to the release tags.
+The release holds `intentional-release/in-flight` while it waits for approval. Later intents stay pending and no runner is active during the wait. With approval off, **Release** proceeds from build and any smoke tests through any configured deployments to publishers and hooks. For both GHCR targets, `build.yml` pushes `candidate-<commit>` before approval so `smoke.yml` can pull it by digest. Anyone who can read the package can pull its candidate while approval is pending. Approval gates promoting the verified digests to the release tags.
 
-- **GitHub environment** (`github-environment`). In **Actions**, open the **Release** run that is waiting at **Approve production**. A required reviewer selects **Review deployments**, selects the configured environment and approves the deployment. The same run publishes the staged build. GitHub records the review on the run.
-- **Intentional Release service** (`service`). In Phase 1, **Release** ends after `request-approval` submits the staged build for review. Open the **Intentional Release** check run on the tagged commit and review the linked build run and the staged files. A person with write, maintain or admin access selects **Approve production** or **Abandon**. Approval starts Phase 2, **Promote release**, at the same tag. It checks the staged digests as it publishes, runs hooks and announces if configured. The check run records who approved and when.
+- **GitHub environment** (`github-environment`). In **Actions**, open the waiting **Release** run. For a release that carries the Worker, the production deploy job is the gate. For other releases, the run waits at **Approve production**. A required reviewer selects **Review deployments**, selects the environment and approves the deployment. The same run continues. GitHub records the review on the run.
+- **Intentional Release service** (`service`). In Phase 1, **Release** ends after `request-approval` submits the staged build for review. Open the **Intentional Release** check run on the tagged commit and review the linked build run and the staged files. A person with write, maintain or admin access selects **Approve production** or **Abandon**. Approval starts Phase 2, **Promote release**, at the same tag. It checks the staged digests before deploying or publishing, runs hooks and announces if configured. The check run records who approved and when.
 
-See [Set up approval](adopt.md#set-up-approval) and [Recover an approval](recover-standalone.md#recover-an-approval).
+For a Worker release, the chain opens either gate after the pre-production deployments and their live checks pass. Use the wait to [accept the release in staging](deploy-cloudflare-worker.md#accept-the-release-before-production). See [Set up approval](adopt.md#set-up-approval) and [Recover an approval](recover-standalone.md#recover-an-approval).
 
 ## Files
 
 | File | What it does |
 | --- | --- |
-| `.github/intentional/plan.json` | Records the configured publish targets, hooks and workflows. |
+| `.github/intentional/plan.json` | Records the configured publish targets, deploy target and environment order, hooks and workflows. |
 | `.github/workflows/version.yml` | Applies pending intents after successful CI on the default branch. It lands the version commit directly or through a release pull request, tags it, then starts the **Release** run at the tag. |
-| `.github/workflows/release.yml` | Builds, stages and smoke tests each configured publish target that participates in the current release. With service approval, it ends after requesting approval. Otherwise it runs any publishers, hooks and the optional announcement, then clears the in-flight branch. With GitHub environment approval, it waits at **Approve production** before publishing or running hooks. |
-| `.github/workflows/promote.yml` | With service approval, publishes the approved build, runs hooks and the optional announcement, then clears the in-flight branch. |
+| `.github/workflows/release.yml` | Builds, stages and smoke tests the targets in the release, then deploys and verifies any pre-production Workers. With service approval, it ends after requesting approval. With GitHub environment approval, it waits for review. The rest of the run deploys and verifies production if the Worker participates, runs any publishers, hooks and announcement, then clears the in-flight branch. |
+| `.github/workflows/promote.yml` | With service approval, deploys and verifies the approved Worker in production if it participates, publishes the approved build, runs hooks and the optional announcement, then clears the in-flight branch. |
 | `.github/workflows/build.yml` | Verifies the tagged release, builds and stages each participating target's files with their digests, and packs npm tarballs before the builds that consume them. On public repositories it attests the staged files and OCI digests. |
 | `.github/workflows/smoke.yml` | Tests each participating target before publication. For a Dev Container Feature, it calls the repository's smoke action with the staged OCI digest references. Written only when at least one publish target is configured. |
 | `.github/workflows/publish-<target>.yml` | Publishes one configured target. The template writes the relevant workflows for GitHub Releases, Homebrew, the GitHub Action's floating major tag, npm, crates.io, [GHCR container images](#ghcr-container-images) and [Dev Container Features](#dev-container-features). |
+| `.github/workflows/deploy-cloudflare-worker.yml` | Downloads and checks the staged Worker bundle for one environment, deploys it and runs the live verification action. Written when a Worker is configured. |
 | `.github/workflows/announce.yml` | Runs the announcement after publication and hooks, when enabled. |
 | `.github/workflows/abandon.yml` | Lets a maintainer abandon a release from the default branch using a version tag. |
 | `.github/workflows/rehearse.yml` | When enabled, exercises the build and smoke tests in a separate run on eligible pull requests, pushes to the default branch, a weekly schedule, or manual dispatch. See [Rehearsal](#rehearsal). |
 | `.github/workflows/release-contents.yml` | Checks that the release pull request leaves no intent pending when the up-to-date requirement is enabled. |
 | `.github/actions/intentional-release/` | Holds the reusable actions and scripts for cutting, building, staging, publishing and ending releases. |
 | `.github/actions/intentional/action.yml` | Records the Intentional CLI version the workflows install. |
-| `.github/intentional/renovate.json` | Keeps updates to that CLI pin within the template's compatibility line when you use the preset. |
+| `.github/intentional/renovate.json` | Keeps updates to that CLI pin within the template's compatibility line and excludes the generated Wrangler toolchain when you use the preset. |
 | `.toha.json` | Records the answers Toha replays with `--update` and the installed `template_version` that Toha checks on update to refuse a lower declared template version unless `--allow-downgrade` is passed. |
 
 ## Branches
@@ -66,6 +67,8 @@ Name each action as `./`, or `./` and a folder of this repository, or as `owner/
 | GHCR image smoke test | `./.github/actions/smoke-image` | `smoke.yml`, after the candidate digest is verified | `image` (`ghcr.io/<owner>/<name>`), `digest` (`sha256:<64-hex>`), `image-ref` (`ghcr.io/<owner>/<name>@sha256:<64-hex>`), and `version` (the release unit's bare version). Tests the candidate image by digest. |
 | Dev Container Feature build | `./.github/actions/build-devcontainer-feature` | `build.yml`, in a checkout of the tagged commit | `feature` (`ghcr.io/<namespace>/<feature-id>`), `collection` (`ghcr.io/<namespace>`), `tag` (`candidate-<commit>`), `version` (the release unit's bare version), `digest-file` and `collection-digest-file` (paths for the respective pushed manifest digests). When the Feature follows npm, the action also gets `npm-directory`. |
 | Dev Container Feature smoke test | `./.github/actions/smoke-devcontainer-feature` | `smoke.yml`, after the candidate digests are verified | `feature` (the Feature's registry path), `digest` (the Feature's manifest digest), `feature-ref` and `collection-ref` (the registry paths qualified by their staged digests), and `version` (the release unit's bare version). The action also gets `npm-directory` when the Feature follows npm and `files-directory` when it follows the GitHub Release. |
+| Worker preparation | Empty | `build.yml`, in a checkout of the tagged commit before Wrangler bundles the Worker | `environment` and `tag`, the Worker release unit's tag. |
+| Worker verification | Required when deploying a Worker | `deploy-cloudflare-worker.yml`, after deployment in a separate job without the deploy token | `environment`, `tag` and `version-id`, the active Cloudflare Worker version ID. See [Write the live verification action](deploy-cloudflare-worker.md#write-the-live-verification-action). |
 | Announcement | `./.github/actions/announce-release` | `announce.yml`, after the release is complete | `release`, the release's tag, `release-url`, the public GitHub Release URL or empty when there is no GitHub Release target, and `notes`, the Markdown release notes |
 
 The announcement's `release` tag can name a different release unit from the GitHub Release unit that supplies `release-url` and `notes`. If the announcement action needs a credential, set the Actions secret `INTENTIONAL_ANNOUNCEMENT_SECRET`; the action receives it as an environment variable of that name. If the destination needs several values, store them together in that secret, for example as JSON.
@@ -115,6 +118,14 @@ Each rehearsal costs the runner minutes of your release's builds and smoke tests
 The release plan records publication dependencies in each target's `follows` list. Both `release.yml` and `promote.yml` wait for each followed publisher that participates in the current release. The interview can make crates.io, npm, Homebrew or the root Action's major tag follow `github-release`, and can make `ghcr` and `devcontainer-feature` follow `github-release`, `npm` or both. Following `github-release` waits for it to be public. Following `npm` waits for npm to serve the verified tarballs. A release carrying only the image or Feature unit can publish it with either upstream target skipped.
 
 When an image or Feature follows npm and both participate, `build.yml` packs the npm tarballs first and passes their directory to the downstream build action as `npm-directory`. The directory holds the exact tarballs that `build.yml` stages for npm and `intentional-release-npm.json`. The JSON's `packages` array lists each package's `name`, `version`, `file`, `sha256` and `integrity` (`sha512-<base64>`). An image build can install the tarballs directly. A Feature build can pin the package versions and integrity values, and the Feature smoke action can serve the same tarballs through a local registry. `npm-directory` is empty when the release leaves out the npm target.
+
+## Cloudflare Worker deployments
+
+A release deploys the Worker when it carries the Worker release unit. `build.yml` builds one bundle per environment from the tagged commit, without Cloudflare credentials, and stages each bundle with its SHA-256 digest. After any publish target smoke tests pass, `release.yml` deploys and verifies the pre-production environments in interview order. Each environment waits for the live verification in the preceding one. If you enabled approval, production waits at the [approval gate](#release-approval). Publishers, hooks and the announcement wait for production to pass live verification.
+
+For each environment, the deploy workflow checks the staged digest and reads the active Cloudflare version. If one version serves 100 percent of traffic and its tag matches the Worker unit's release tag, the workflow reuses that version. Otherwise it applies any configured D1 migrations, uploads the staged bundle and checks the active tag again. The live verification action runs in both cases. An environment with traffic split across versions fails the active-version check.
+
+See [Deploy a Cloudflare Worker](deploy-cloudflare-worker.md) for setup and [Recover a Worker deployment](recover-standalone.md#recover-a-worker-deployment) if the release stops.
 
 ## Package registries
 

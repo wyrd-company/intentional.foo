@@ -22,7 +22,7 @@ Write the hook's name, the workflow file under `.github/workflows/`, and the rel
 - `permissions=` and the `GITHUB_TOKEN` permissions its workflow needs, as `scope:level` separated by commas. `id-token` takes `write` or `none`, and `models` `read` or `none`. It gets `contents:read` when you name none.
 - `secrets=` and the repository and organization secrets its workflow reads, separated by commas. A secret's name cannot start with `GITHUB_`, which GitHub reserves. It gets none when you name none.
 
-Name each target, each scope and each secret once. The interview accepts up to 40 hooks per repository. It reserves ten of the 50 reusable workflow calls for build, smoke test, seven built-in publishers and announcement.
+Name each target, each scope and each secret once. The interview accepts up to 39 hooks when you deploy a Cloudflare Worker and up to 40 otherwise.
 
 The workflow can be any of yours except a workflow the release chain template writes. For example, Intentional's docs workflow serves two release units, and passes two secrets on to the docs publisher it calls, so it is the workflow of two hooks:
 

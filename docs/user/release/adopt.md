@@ -6,7 +6,7 @@ order: 1
 early-preview: true
 ---
 
-Adopt the release chain to build, test and publish from your repository. Answer the template's interview, commit the workflows it writes, and do the setup it lists.
+Adopt the release chain to build, test, publish and deploy from your repository. Answer the template's interview, commit the workflows it writes, and do the setup it lists.
 
 ## Before you start
 
@@ -44,7 +44,7 @@ It asks where people get what you release:
 
 > Where do people get what this repository releases?
 
-Choose each publish target: `github-release` for files attached to a GitHub Release, `crates-io` for crates on crates.io, `npm` for packages on npmjs.com, `homebrew` for a formula in a Homebrew tap, `github-action-major-tag` for a floating major version tag of the Action at the repository's root, `ghcr` for a container image on GitHub Container Registry (`ghcr.io`), and `devcontainer-feature` for a Dev Container Feature on that registry. Each target is smoke tested before it is published. You may choose none when the repository only tags releases, deploys through release hooks, or announces without publishing to these targets.
+Choose each publish target: `github-release` for files attached to a GitHub Release, `crates-io` for crates on crates.io, `npm` for packages on npmjs.com, `homebrew` for a formula in a Homebrew tap, `github-action-major-tag` for a floating major version tag of the Action at the repository's root, `ghcr` for a container image on GitHub Container Registry (`ghcr.io`), and `devcontainer-feature` for a Dev Container Feature on that registry. Each target is smoke tested before it is published. You may choose none when the repository only tags releases, deploys, or announces without publishing to these targets.
 
 For each target you choose, it asks which release unit the target publishes, when the Release Model has more than one, and then:
 
@@ -63,17 +63,19 @@ For each target you choose, it asks which release unit the target publishes, whe
 
 The template records these publication dependencies as `follows` in the release plan. For example, the Feature can follow both `github-release` and `npm`. It waits for the GitHub Release to go public and for npm to serve the staged tarballs when those targets participate. If the image or Feature follows npm, the chain packs the packages first and supplies them through the `npm-directory` action input. See how the workflows apply [publish target dependencies](release-chain.md#publish-target-dependencies).
 
+The interview also asks **Deploy a Cloudflare Worker?** Choose Yes to use the `cloudflare-worker` deploy target, with or without publish targets. See [Deploy a Cloudflare Worker](deploy-cloudflare-worker.md#answer-the-deployment-questions) for the remaining Worker questions.
+
 Then the interview asks:
 
 - "Announce each release once every target serves it?", and if so, "Which action announces the release?"
-- The workflows of your own to run in each release as release hooks. Enter one line per hook, up to 40 hooks, as described in [Run your workflows as release hooks](hooks.md).
+- The workflows of your own to run in each release as release hooks. Enter one line per hook, up to 39 hooks with a Worker or 40 otherwise, as described in [Run your workflows as release hooks](hooks.md).
 - "Which workflow builds and tests each push to the default branch?" The chain cuts a release each time it succeeds for a push to the default branch.
 - "Which command brings files that follow the versions, such as a lockfile, up to date?" After `intentional apply` writes a release's new versions, files that record them, such as `Cargo.lock`, can be out of date. `version.yml` runs this command next and commits what it changes with the version commit. Answer `cargo update --workspace` for a Rust workspace, or leave it empty.
 - "Does the default branch require a pull request for every change?" If it does, each version commit lands through a release pull request, which you merge when you want to release. If it does not, the chain commits the version to the default branch itself.
 - If it does, "Should the release pull request wait until it is up to date before it merges?"
-- "Require human approval before publishing each release?" (`approval`, default No). Answer Yes to pause after build and any smoke tests for targets in the release, before publishing, running hooks or announcing. GHCR images, Features and Feature collection metadata are pushed under `candidate-<commit>` before approval so the smoke tests can pull them by digest. Anyone with read access to a package can pull its candidate while approval is pending. Approval gates the release tags.
+- "Require human approval before production deployment or publishing?" (`approval`, default No). Answer Yes to pause after building, smoke testing and any pre-production deployments and live checks. Approval gates production deployment, publishing, running hooks and announcing. GHCR images, Features and Feature collection metadata are pushed under `candidate-<commit>` before approval so the smoke tests can pull them by digest. Anyone with read access to a package can pull its candidate while approval is pending. Approval gates the GHCR release tags.
 - "How should production approval be enforced?" (`approval_path`). Choose `github-environment` (the default) for a public repository or a private repository on GitHub Enterprise Cloud. Choose `service` for a private repository on GitHub Free, Pro or Team.
-- "Which GitHub environment holds production approval?" (`approval_environment`, default `production`). This question appears when you choose `github-environment`.
+- "Which GitHub environment holds production approval?" (`approval_environment`, default `production`). This question appears when you choose `github-environment` without a Worker. With a Worker, the chain uses `production`.
 
 [The release chain template](release-chain.md) describes the actions you name and what each answer writes.
 
@@ -82,7 +84,8 @@ Then the interview asks:
 Toha writes the workflows and records your answers in `.toha.json`, and the template lists the setup your answers call for. Commit what it wrote and `.toha.json`, then do the setup once:
 
 - Retire the repository's previous release and publication workflows, and any scripts only they used, so they cannot publish alongside the chain. A workflow that still needs to run in each release becomes a release hook: see [Run your workflows as release hooks](hooks.md).
-- If you use Renovate, add the rule in [Renovate](#renovate) to your configuration.
+- If you chose a Worker, [configure its Wrangler file, GitHub environments and verification action](deploy-cloudflare-worker.md#configure-the-worker).
+- If you use Renovate, add the rules in [Renovate](#renovate) to your configuration.
 - Let Renovate move the Intentional CLI the chain runs, or move it by hand, as [The Intentional CLI](#the-intentional-cli) describes.
 - If your organization or repository allows only selected actions, add `wyrd-company/intentional-cli@*` to the allowed actions. Its Action installs Intentional in every workflow of the chain, and an entry for one commit would block each new pin.
 - Add the actions your answers name, including any npm build recipe and the candidate build and digest smoke test actions for a container image or Feature. Use the inputs listed in [Actions you provide](release-chain.md#actions-you-provide).
@@ -122,7 +125,7 @@ Add the Trusted Publisher shortly before the first automated release. npm expire
 
 For `github-environment`, configure the environment in the repository's **Settings** → **Environments**. This path uses GitHub alone.
 
-1. Create the environment you named in the interview, `production` by default.
+1. Create the environment you named in the interview, `production` by default. With a Worker, use the `production` environment created for deployment.
 2. Add at least one **Required reviewer**. Clear **Allow administrators to bypass configured protection rules** (`can_admins_bypass: false`).
 3. Under **Deployment branches and tags**, allow version tags. Select **No restriction**, or use **Selected branches and tags** with tag rules matching the release tags.
 
@@ -145,6 +148,16 @@ To choose the Node.js version in `build.yml`, `publish-npm.yml` and `smoke.yml`,
     ".github/workflows/publish-npm.yml",
     ".github/workflows/smoke.yml"
   ],
+  "enabled": false
+}
+```
+
+For a Cloudflare Worker, also keep Renovate from changing `.github/intentional/wrangler/`. The template updates Wrangler, its configuration parsers and their lockfile together. Extending the generated preset under [The Intentional CLI](#the-intentional-cli) applies the exclusion. If you manage your own rules without the preset, add this object to `packageRules`:
+
+```json
+{
+  "description": "The release-chain template owns the Wrangler toolchain and its lockfile.",
+  "matchFileNames": [".github/intentional/wrangler/**"],
   "enabled": false
 }
 ```
@@ -174,7 +187,7 @@ A successful CI run on the default branch with pending intents starts the **Vers
 
 ### Standalone chain
 
-`version.yml` starts a **Release** run at the tag to build from the tagged commit, stage the files and smoke test each configured publish target that participates in the release. Public repositories get GitHub build attestations for staged files. With approval enabled, [approve the staged release](release-chain.md#release-approval) before publishing. Publication and hooks run in **Promote release** with service approval, or in **Release** otherwise.
+`version.yml` starts a **Release** run at the tag to build from the tagged commit, stage the files and smoke test each configured publish target that participates in the release. Public repositories get GitHub build attestations for staged files. For a release that carries the Worker unit, it deploys and verifies each pre-production environment in order. With approval enabled, [approve the release](release-chain.md#release-approval) before production or publishing. Production deployment, publication and hooks run in **Promote release** with service approval, or in **Release** otherwise.
 
 The npm and crates.io publishers wait until their registries serve the staged bytes. Hooks wait for the configured targets they follow, and the announcement runs last if enabled. A release that carries only a unit without a GitHub Release target, such as a docs unit, runs its hooks without publishing a GitHub Release.
 
