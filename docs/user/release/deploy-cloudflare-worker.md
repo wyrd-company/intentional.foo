@@ -34,7 +34,7 @@ Wrangler bundles the Worker for each environment using the original configuratio
 ## Set up GitHub environments
 
 1. In the repository's **Settings** → **Environments**, create an environment with the same name as each destination in the interview.
-2. Add `CLOUDFLARE_API_TOKEN` as an environment secret and `CLOUDFLARE_ACCOUNT_ID` as an environment variable in each. Scope the token to the account for that destination. Grant **Workers Scripts Write** and access to read deployment and version status, plus the D1, route and custom domain permissions your configuration requires.
+2. Add `CLOUDFLARE_API_TOKEN` as an environment secret and `CLOUDFLARE_ACCOUNT_ID` as an environment variable in each. Scope the token to the account for that destination. Grant **Workers Scripts Write** and access to read deployment and version status, plus **Account › Secrets Store › Edit** if the Worker binds Secrets Store secrets, and the D1, route and custom domain permissions your configuration requires.
 3. Under **Deployment branches and tags**, allow the release dispatch tags in every environment. In a repository with several release units, the dispatch tag can belong to another unit. Include those tags in your rules too.
 4. Leave required reviewers unset for pre-production. With GitHub environment approval, [set up reviewers and disable administrator bypass](adopt.md#set-up-approval) on `production`. With the service path or approval disabled, leave required reviewers unset on `production` too.
 
