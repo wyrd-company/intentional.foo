@@ -61,7 +61,7 @@ release-units:
 
 | Key | Purpose |
 | --- | --- |
-| `$schema` | Optional schema identity for editor validation. `init` writes `https://intentional.foo/schemas/0.2/config`; the earlier value `https://intentional.foo/schemas/config.yml` is also accepted. |
+| `$schema` | Optional schema identity for editor validation. `init` writes `https://intentional.foo/schemas/0.2/config` by default and `https://intentional.foo/schemas/0.6/config` when it generates a prefixed primary or workspace tag. A prefixed primary or workspace tag requires the new address if the file names an Intentional schema. Both `0.2/config` and the older `https://intentional.foo/schemas/config.yml` still work with their supported templates. |
 | `contract` | Required. Versioned interpretation semantics used by plans and tags; `contract-2` is the only value commands accept. `init` upgrades a `contract-1` configuration; see [Upgrade from `contract-1`](#upgrade-from-contract-1). |
 | `settings` | Workspace-wide bump behavior. |
 | `release-units` | Logical version and changelog inventory. |
@@ -146,12 +146,13 @@ When a release unit releases, each unit that lists it in `depends-on` receives a
 
 ### Tags, phases, and order
 
-Each release unit has one tag with `role: primary` and may have tags with `role: projection`. Named workspace tags live under `workspace-tags`. Every template contains `{version}` and may contain `{id}` where supported. Primary and workspace tags do not prefix the version with `v`. A projection tag may use a `v` prefix when its ecosystem requires it. For example, a Go module can pair primary `{id}@{version}` with projection `v{version}`.
+Each release unit has one tag with `role: primary` and may have tags with `role: projection`. Named workspace tags live under `workspace-tags`. Every template contains `{version}` and may contain `{id}` where supported. Starting in Intentional 0.6.7, primary and workspace templates can put a literal `v` before `{version}`. Set the configuration's top-level `$schema` to `https://intentional.foo/schemas/0.6/config` when you use a prefixed primary or workspace tag. Each tag's name must be distinct. A root Go module can use `v{version}` as its primary and module tag. If it uses a different primary template, use `v{version}` as the Go projection template.
 
 Common templates are:
 
-- `{id}@{version}` for a release-unit namespace, such as `sample-library@1.4.0`;
+- `{id}@{version}` for a release-unit namespace, such as `sample-library@1.4.0`.
 - `{version}` for a single-release-unit repository or a workspace tag.
+- `v{version}` or `{id}-v{version}` for a stream such as `v1.4.0` or `sample-library-v1.4.0`. The `{id}` placeholder is available on release-unit tags.
 
 Set `require-phase` to `before-publication` or `after-publication` when the executor must declare the external phase before creating a tag. Set `tag-after` to tag ids that must already exist and agree with the planned commit, version, contract, and digest. Intentional rejects cycles and emits the resulting order in the canonical release plan.
 

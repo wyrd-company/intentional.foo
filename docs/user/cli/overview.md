@@ -29,7 +29,7 @@ Every Intentional-created tag is annotated. Its tag record binds the release int
 
 Tags may require a `before-publication` or `after-publication` phase. A tag may also declare another tag as a prerequisite. Intentional verifies those conditions and computes a deterministic tag order; the surrounding release harness decides when publication and other external effects occur.
 
-Intentional never creates commits, pushes branches or tags, publishes to a registry, opens pull requests, or operates a forge. `tag` is its only Git-writing command. Primary and workspace tag templates do not add a `v` prefix. A projection tag may use one where its ecosystem requires it, such as a Go module tag.
+Intentional never creates commits, pushes branches or tags, publishes to a registry, opens pull requests, or operates a forge. `tag` is its only Git-writing command. Choose a primary or workspace tag template such as `v{version}` to keep an existing prefixed tag format. A projection tag can also use a prefix required by its ecosystem, such as a Go module tag.
 
 ## Release processes
 

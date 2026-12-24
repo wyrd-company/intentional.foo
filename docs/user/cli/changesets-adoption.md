@@ -9,7 +9,17 @@ order: 4
 
 When `.changeset/config.json` exists, ordinary `intentional init` preserves Changesets authority and writes `.intentional/init-plan.yml`. The plan contains source fingerprints, inferred configuration, stable diagnostics, exact source evidence, finite choices, recommendations, editable `resolution` fields, planned operations, pending-intent conversions, and a parity comparison for each release unit.
 
-Run `init`, edit only the plan's `resolution` fields, make the repository edits it reports, and run `init` again until the plan is ready. Then preview the takeover and perform it:
+Run `init`, edit the plan's `resolution` fields, and make the repository edits it reports. Starting in Intentional 0.6.7, you can keep a Changesets tag stream such as `v1.2.1`. Set the matching candidate's primary `tag.template` to `v{version}` and give it this resolution:
+
+```yaml
+resolution:
+  kind: projection
+  release-unit: sample-library
+```
+
+Replace `sample-library` with the release unit's key under `inferred-config.release-units`. Omit `target-candidate` because the unit already exists in the plan. Set the plan's top-level `$schema` to `https://intentional.foo/schemas/0.6/init-plan`. The inferred configuration and takeover both use the chosen template on that release unit.
+
+Run `init` again until the plan is ready. Then preview and perform the takeover.
 
 ```console
 intentional init
@@ -39,7 +49,7 @@ Fixed and linked groups, npm dependency ranges and peer edges, internal dependen
 
 ## Establish baselines
 
-After committing the takeover changes, inspect version authority and establish any missing baselines. See [Establish a missing baseline](initialization.md#establish-a-missing-baseline) for which refs to push and what to check before pushing a baseline tag.
+After committing the takeover changes, inspect version authority and establish any missing baselines. A matching historical tag such as `v1.2.1` already supplies that release unit’s version. The baseline command leaves the tag in place. See [Establish a missing baseline](initialization.md#establish-a-missing-baseline) for which refs to push and what to check before pushing a baseline tag.
 
 ```console
 intentional status

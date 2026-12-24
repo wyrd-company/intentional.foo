@@ -43,7 +43,7 @@ resolution:
   release-unit: sample-application
 ```
 
-The following excerpt shows the insertion point for a root Go module. Keep the actual generated id, evidence, native identity, and suggestions; the omitted fields here are only to keep the excerpt short:
+The following excerpt shows the insertion point for a root Go module. Keep its generated id, evidence, native identity, and projection. The next section shows how to select a prefixed primary tag when adopting an existing tag stream.
 
 ```yaml
 discovery-candidates:
@@ -65,6 +65,16 @@ discovery-candidates:
 ```
 
 `resolution.kind: independent` creates a release unit. `projection.mode` is a separate field that controls version materialization; it does not resolve the candidate. For Go it is `none`: `go.mod` has no application version field, and Git tags supply the release version.
+
+### Keep an existing prefixed tag stream
+
+With Intentional 0.6.7 or later, a repository tagged `v1.2.1` can keep that format. While setting the candidate's independent resolution in `.intentional/init-plan.yml`, change the primary candidate's `tag.template` to `v{version}` and set this line at the top of the plan:
+
+```yaml
+$schema: https://intentional.foo/schemas/0.6/init-plan
+```
+
+When you apply the plan, `init` writes the template and `$schema: https://intentional.foo/schemas/0.6/config` to the generated configuration. A root Go module can use that primary tag as its module tag.
 
 ### Attach another manifest to that unit
 
@@ -94,7 +104,7 @@ Resolve every path, including duplicate native identities. Do not merge or delet
 
 ## Apply the initialization plan
 
-Edit only candidate and diagnostic resolution fields supported by the plan schema; retain generated evidence, fingerprints, suggestions, and state. Rerun the same initialization command after resolving candidates:
+Edit the candidate and diagnostic resolutions. To [keep an existing prefixed tag stream](#keep-an-existing-prefixed-tag-stream), also edit the primary tag suggestion and the plan schema line. Keep generated evidence, fingerprints, other suggestions, and state. Run initialization again after resolving candidates.
 
 ```console
 intentional init --dry-run
@@ -139,7 +149,9 @@ release-units:
         template: '{version}'
 ```
 
-This is a configuration excerpt, not a replacement file. Make this edit after init writes the configuration, rather than changing generated candidate suggestions. Commit the configuration once it matches the existing tag stream. `{version}` matches `0.1.0`; `{id}@{version}` describes a different stream.
+Keep the remaining configuration fields. For tags such as `v1.2.1`, you can [choose the template while resolving the candidate](#keep-an-existing-prefixed-tag-stream). If you already have a configuration, set the primary template to `v{version}` and the schema line to `$schema: https://intentional.foo/schemas/0.6/config`.
+
+Whenever you edit a generated configuration, run `intentional model` and commit the updated Release Model with the configuration.
 
 Ensure the release tags and their history are available in the local checkout, then inspect:
 
@@ -148,9 +160,9 @@ intentional status
 intentional check
 ```
 
-Matching pre-Intentional lightweight tags and annotated tags without tag record fields supply current-version authority. With a matching `0.1.0` tag, the current version is `0.1.0`: no new baseline tag or repeat release is needed. Do not recreate or move that tag. `tag --baseline` also leaves it in place, ignoring an explicit `--version` for that existing stream. A tag carrying any tag record field is validated in full; partial or corrupt tag records fail validation.
+Matching pre-Intentional lightweight tags and annotated tags without tag record fields supply current-version authority. With a matching `v1.2.1` tag, the current version is `1.2.1` and a patch intent plans `v1.2.2`. Do not recreate or move that tag. `tag --baseline` also leaves it in place, ignoring an explicit `--version` for that existing stream. A tag carrying any tag record field is validated in full; partial or corrupt tag records fail validation.
 
-For Go this works without a manifest version. If the expected tag is present but `status` reports a missing baseline, inspect the configured template and available history before creating a new tag stream.
+For Go this works without a manifest version. If the expected tag is present but `status` reports a missing baseline, inspect the configured template and available history before creating a new tag stream. If your root Go module already uses an Intentional `v{version}` projection tag, keep that projection until Intentional can migrate the existing tag records to the primary role. [Go tag migration](https://github.com/wyrd-company/intentional-cli/issues/110)
 
 After validation succeeds, author intents for subsequent changes. Adoption itself does not require an intent that re-releases the existing version. Intentional does not replace the repository's build and publication workflow; that workflow still owns publishing when release tags are pushed.
 
