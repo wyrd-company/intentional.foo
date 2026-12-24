@@ -38,10 +38,10 @@ For a Worker release, the chain opens either gate after the pre-production deplo
 | Published | By that target's publisher, so targets and hooks that follow it can read it | After every publish target and release hook succeeds |
 | Notes | The changelog entry of the target's release unit | The changelog entry of each release unit in the release, under a heading for each when there are several |
 | Tag | The version tag of the target's release unit | The version tag the **Release** run started at |
-| Files | The files the build staged, except Cloudflare Worker bundles | None of the files the build staged |
+| Files | The files the build staged, except Cloudflare Worker bundles | Included when you opt in. Removed by default |
 | GitHub's Latest label | Goes to this release, unless it is a prerelease | Stays with the release unit that has it, so a docs release does not take it from your product. A stable release takes it only when its tag belongs to that unit, or when no release has the label |
 
-The files staged for other targets, such as an npm tarball, reach people through their registries, so the chain removes them from a GitHub Release without the target. To offer files on the GitHub Release, choose `github-release`. A file that a hook or a person attaches under another name stays.
+For releases without the `github-release` target, answer Yes to **Keep build-staged files on the published GitHub Release?** to retain files such as npm tarballs and container image digest descriptors. Toha saves the answer in `.toha.json`. To change it for an existing repository, [update the template with `--reanswer`](adopt.md#update-the-template). The default is No, so people get those files from their usual publish destinations. Files that a hook or a person attaches under other names stay either way.
 
 In a repository without the `github-release` target, you can move the Latest label to another release unit: set it on one of that unit's releases in GitHub, and the chain keeps it with that unit. A hook that publishes the GitHub Release itself decides whether that release takes the label.
 
@@ -49,7 +49,7 @@ If a release fails, or you abandon it, its GitHub Release is still a draft unles
 
 - With `github-release`, it is public once that target's publisher succeeds, even if a later target or hook fails.
 - Without it, it is public only after every target and hook succeeds. Only a failed announcement or a failure to end the release can follow.
-- If one of your hooks publishes the draft itself, it is public from then on. The chain removes the staged files it still holds once every target and hook succeeds, and leaves the rest.
+- If one of your hooks publishes the draft itself, it is public from then on. Once every target and hook succeeds, the chain applies the same retention choice and leaves the release notes in place.
 
 ## Files
 
