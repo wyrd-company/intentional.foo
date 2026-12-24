@@ -39,11 +39,17 @@ For a Worker release, the chain opens either gate after the pre-production deplo
 | Notes | The changelog entry of the target's release unit | The changelog entry of each release unit in the release, under a heading for each when there are several |
 | Tag | The version tag of the target's release unit | The version tag the **Release** run started at |
 | Files | The files the build staged, except Cloudflare Worker bundles | None of the files the build staged |
-| Latest label | Goes to the newest release | In a repository with the `github-release` target, stays on the newest release that has it, so `releases/latest` downloads keep working. In any other repository, goes to the newest release |
+| GitHub's Latest label | Goes to this release, unless it is a prerelease | Stays with the release unit that has it. A docs release does not take it from your product. This release takes it only when it carries that unit, or when no release has the label, and is not a prerelease |
 
-The files staged for other targets, such as an npm tarball, reach people through their registries, so the chain removes them before it publishes a GitHub Release without the target. To offer files on the GitHub Release, choose `github-release`. A file that one of your hooks attaches to the draft stays.
+The files staged for other targets, such as an npm tarball, reach people through their registries, so the chain removes them from a GitHub Release without the target. To offer files on the GitHub Release, choose `github-release`. A file that a hook or a person attaches under another name stays.
 
-The GitHub Release stays a draft while a release waits for approval, after a failure and after you abandon the release. If one of your hooks already published it, the chain leaves it as it is.
+To move the Latest label to another release unit, set it on one of that unit's releases in GitHub. It then stays with that unit.
+
+If a release fails, or you abandon it, its GitHub Release is still a draft unless the run had already published it:
+
+- With `github-release`, it is public once that target's publisher succeeds, even if a later target or hook fails.
+- Without it, it is public only after every target and hook succeeds. Only a failed announcement or a failure to end the release can follow.
+- If one of your hooks publishes the draft itself, it is public from then on. The chain removes the staged files it still holds once every target and hook succeeds, and leaves the rest.
 
 ## Files
 
@@ -51,8 +57,8 @@ The GitHub Release stays a draft while a release waits for approval, after a fai
 | --- | --- |
 | `.github/intentional/plan.json` | Records the configured publish targets, deploy target and environment order, hooks and workflows. |
 | `.github/workflows/version.yml` | Applies pending intents after successful CI on the default branch. It lands the version commit directly or through a release pull request, tags it, then starts the **Release** run at the tag. |
-| `.github/workflows/release.yml` | Builds, stages and smoke tests the targets in the release, then deploys and verifies any pre-production Workers. With service approval, it ends after requesting approval. With GitHub environment approval, it waits for review. The rest of the run deploys and verifies production if the Worker participates, runs any publishers and hooks, makes the GitHub Release public, sends any announcement, then clears the in-flight branch. |
-| `.github/workflows/promote.yml` | With service approval, deploys and verifies the approved Worker in production if it participates, publishes the approved build, runs hooks, makes the GitHub Release public, sends the optional announcement, then clears the in-flight branch. |
+| `.github/workflows/release.yml` | Builds, stages and smoke tests the targets in the release, then deploys and verifies any pre-production Workers. With service approval, it ends after requesting approval. With GitHub environment approval, it waits for review. The rest of the run deploys and verifies production if the Worker participates, runs any publishers and hooks, makes the [GitHub Release](#github-release) public if no publisher did, sends any announcement, then clears the in-flight branch. |
+| `.github/workflows/promote.yml` | With service approval, deploys and verifies the approved Worker in production if it participates, publishes the approved build, runs hooks, makes the [GitHub Release](#github-release) public if no publisher did, sends the optional announcement, then clears the in-flight branch. |
 | `.github/workflows/build.yml` | Verifies the tagged release, builds and stages each participating target's files with their digests, and packs npm tarballs before the builds that consume them. On public repositories it attests the staged files and OCI digests. |
 | `.github/workflows/smoke.yml` | Tests each participating target before publication. For a Dev Container Feature, it calls the repository's smoke action with the staged OCI digest references. Written only when at least one publish target is configured. |
 | `.github/workflows/publish-<target>.yml` | Publishes one configured target. The template writes the relevant workflows for GitHub Releases, Homebrew, the GitHub Action's floating major tag, npm, crates.io, [GHCR container images](#ghcr-container-images) and [Dev Container Features](#dev-container-features). |
