@@ -39,11 +39,11 @@ For a Worker release, the chain opens either gate after the pre-production deplo
 | Notes | The changelog entry of the target's release unit | The changelog entry of each release unit in the release, under a heading for each when there are several |
 | Tag | The version tag of the target's release unit | The version tag the **Release** run started at |
 | Files | The files the build staged, except Cloudflare Worker bundles | None of the files the build staged |
-| GitHub's Latest label | Goes to this release, unless it is a prerelease | Stays with the release unit that has it. A docs release does not take it from your product. This release takes it only when it carries that unit, or when no release has the label, and is not a prerelease |
+| GitHub's Latest label | Goes to this release, unless it is a prerelease | Stays with the release unit that has it, so a docs release does not take it from your product. A stable release takes it only when its tag belongs to that unit, or when no release has the label |
 
 The files staged for other targets, such as an npm tarball, reach people through their registries, so the chain removes them from a GitHub Release without the target. To offer files on the GitHub Release, choose `github-release`. A file that a hook or a person attaches under another name stays.
 
-To move the Latest label to another release unit, set it on one of that unit's releases in GitHub. It then stays with that unit.
+In a repository without the `github-release` target, you can move the Latest label to another release unit: set it on one of that unit's releases in GitHub, and the chain keeps it with that unit. A hook that publishes the GitHub Release itself decides whether that release takes the label.
 
 If a release fails, or you abandon it, its GitHub Release is still a draft unless the run had already published it:
 
@@ -94,7 +94,7 @@ Name each action as `./`, or `./` and a folder of this repository, or as `owner/
 | Worker verification | Required when deploying a Worker | `deploy-cloudflare-worker.yml`, after deployment in a separate job without the deploy token | `environment`, `tag` and `version-id`, the active Cloudflare Worker version ID. See [Write the live verification action](deploy-cloudflare-worker.md#write-the-live-verification-action). |
 | Announcement | `./.github/actions/announce-release` | `announce.yml`, after the release is complete | `release`, the release's tag, `release-url`, the [GitHub Release](#github-release)'s URL, and `notes`, the Markdown release notes |
 
-The announcement's `release` tag can name a different release unit from the GitHub Release unit that supplies `release-url` and `notes`. If the announcement action needs a credential, set the Actions secret `INTENTIONAL_ANNOUNCEMENT_SECRET`; the action receives it as an environment variable of that name. If the destination needs several values, store them together in that secret, for example as JSON.
+`release-url` and `notes` describe the release's [GitHub Release](#github-release). When the release carries the `github-release` target, both come from that target's release unit, which can differ from the unit that the `release` tag names. Otherwise the URL is the one for the `release` tag, and the notes cover every release unit in the release. If the announcement action needs a credential, set the Actions secret `INTENTIONAL_ANNOUNCEMENT_SECRET`; the action receives it as an environment variable of that name. If the destination needs several values, store them together in that secret, for example as JSON.
 
 When the root Action installs its release's files from the GitHub Release, have the smoke test action add the installed files to `PATH` through `GITHUB_PATH`. The root Action must default to the files of its own commit's version, and use the installed files when their version matches.
 
