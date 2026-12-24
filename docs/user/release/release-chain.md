@@ -113,7 +113,7 @@ When you name a build's archive in the interview, the chain extracts it before y
 
 The folder holds what the archive holds: for an archive whose files are under `app/`, your action finds them under `archive-directory/app/`. A smoke test action that does not declare `archive-directory` keeps working; GitHub warns about the input it did not expect.
 
-Before the smoke action, the release and its rehearsal check the `.exe` files in each named archive. If an executable imports a Visual C++ Redistributable DLL, the log names the executable and the DLL and the job fails. Rebuild with the runtime linked statically. For an x86-64 Rust build targeting Windows MSVC, set `CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS` to `-C target-feature=+crt-static` in the build action. If your build sets `RUSTFLAGS` or `CARGO_ENCODED_RUSTFLAGS`, add the flag to the setting it already uses. A build with no named archive skips this check.
+Before the smoke action, the release and its rehearsal check the `.exe` files in each named archive. If an executable imports a Visual C++ v14 Redistributable DLL, the log names the executable and the DLL and the job fails. Rebuild with the runtime linked statically. For an x86-64 Rust build targeting Windows MSVC, set `CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS` to `-C target-feature=+crt-static` in the build action. If your build sets `RUSTFLAGS` or `CARGO_ENCODED_RUSTFLAGS`, add the flag to the setting it already uses. A build with no named archive skips this check.
 
 ## Rehearsal
 
