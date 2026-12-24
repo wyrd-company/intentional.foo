@@ -13,7 +13,7 @@ If **Version** failed before starting **Release**, open the failed **Version** r
 
 1. In **Actions**, open the failed run for the version tag. With service approval, **Release** runs through the approval request and **Promote release** publishes. On the other paths all jobs run in **Release**. Read the failed job's log and resolve the problem.
 2. Choose **Re-run jobs** → **Re-run failed jobs**, then confirm. GitHub reruns the failed jobs and the jobs that depend on them. A publishing retry in **Promote release** uses the original staged digests and needs no new build or approval.
-3. Check that the run finishes successfully. After a retry that requests or waits for approval, follow [Release approval](release-chain.md#release-approval). After the publishing run succeeds, check that each target and hook shows the expected result. The run clears the in-flight branch and starts **Version** to pick up pending intents.
+3. Check that the run finishes successfully. After a retry that requests or waits for approval, follow [Release approval](release-chain.md#release-approval). After the publishing run succeeds, check that each target and hook shows the expected result and that the [GitHub Release](release-chain.md#github-release) is published. The run clears the in-flight branch and starts **Version** to pick up pending intents.
 
 A run that ends in `startup_failure` cannot be retried because no jobs started. For example, a hook can request a permission the chain did not grant. Go to [Abandon the release](#abandon-the-release).
 

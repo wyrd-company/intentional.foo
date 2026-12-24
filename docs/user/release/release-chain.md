@@ -9,7 +9,7 @@ The release chain template writes the release plan and the workflows that cut, b
 
 ## Standalone chain
 
-The standalone chain publishes to GitHub Releases, Homebrew taps, GitHub Actions floating major version tags, npm, crates.io and GitHub Container Registry (GHCR). The GHCR targets publish container images and Dev Container Features. The chain can also deploy a Cloudflare Worker. Publish targets are optional. `version.yml` cuts the release and starts `release.yml` at the tag. That run calls `build.yml` to verify, build and stage the release. Configuring a publish target generates `smoke.yml`. The release calls it for each target that participates, so a release whose units have no publish target, such as a docs-only release, reaches its hooks without running smoke tests. If you enabled approval, the chain waits for it before deploying to production, publishing or running hooks. The announcement, when configured, follows deployment, publication and hooks. The interview accepts up to 39 release hooks with a Worker or 40 otherwise.
+The standalone chain publishes to GitHub Releases, Homebrew taps, GitHub Actions floating major version tags, npm, crates.io and GitHub Container Registry (GHCR). The GHCR targets publish container images and Dev Container Features. The chain can also deploy a Cloudflare Worker. Publish targets are optional. `version.yml` cuts the release and starts `release.yml` at the tag. That run calls `build.yml` to verify, build and stage the release. Configuring a publish target generates `smoke.yml`. The release calls it for each target that participates, so a release whose units have no publish target, such as a docs-only release, reaches its hooks without running smoke tests. If you enabled approval, the chain waits for it before deploying to production, publishing or running hooks. Every completed release ends with a [published GitHub Release](#github-release). The announcement, when configured, comes last. The interview accepts up to 39 release hooks with a Worker or 40 otherwise.
 
 On public repositories, `build.yml` adds a GitHub build attestation for each staged file and pushes OCI build provenance attestations for staged container images, Features and Feature collection metadata. Verify a downloaded file's attestation with the file path and GitHub repository:
 
@@ -28,14 +28,37 @@ The release holds `intentional-release/in-flight` while it waits for approval. L
 
 For a Worker release, the chain opens either gate after the pre-production deployments and their live checks pass. Use the wait to [accept the release in staging](deploy-cloudflare-worker.md#accept-the-release-before-production). See [Set up approval](adopt.md#set-up-approval) and [Recover an approval](recover-standalone.md#recover-an-approval).
 
+## GitHub Release
+
+`build.yml` stages each release's files on a draft GitHub Release, and every completed release ends with that GitHub Release published. What it holds depends on whether the release carries the `github-release` target.
+
+| | With `github-release` | Without it |
+| --- | --- | --- |
+| Which releases | Those that carry the release unit you chose for the target | All others: releases with only other targets, or with none |
+| Published | By that target's publisher, so targets and hooks that follow it can read it | After every publish target and release hook succeeds |
+| Notes | The changelog entry of the target's release unit | The changelog entry of each release unit in the release, under a heading for each when there are several |
+| Tag | The version tag of the target's release unit | The version tag the **Release** run started at |
+| Files | The files the build staged, except Cloudflare Worker bundles | None of the files the build staged |
+| GitHub's Latest label | Goes to this release, unless it is a prerelease | Stays with the release unit that has it, so a docs release does not take it from your product. A stable release takes it only when its tag belongs to that unit, or when no release has the label |
+
+The files staged for other targets, such as an npm tarball, reach people through their registries, so the chain removes them from a GitHub Release without the target. To offer files on the GitHub Release, choose `github-release`. A file that a hook or a person attaches under another name stays.
+
+In a repository without the `github-release` target, you can move the Latest label to another release unit: set it on one of that unit's releases in GitHub, and the chain keeps it with that unit. A hook that publishes the GitHub Release itself decides whether that release takes the label.
+
+If a release fails, or you abandon it, its GitHub Release is still a draft unless the run had already published it:
+
+- With `github-release`, it is public once that target's publisher succeeds, even if a later target or hook fails.
+- Without it, it is public only after every target and hook succeeds. Only a failed announcement or a failure to end the release can follow.
+- If one of your hooks publishes the draft itself, it is public from then on. The chain removes the staged files it still holds once every target and hook succeeds, and leaves the rest.
+
 ## Files
 
 | File | What it does |
 | --- | --- |
 | `.github/intentional/plan.json` | Records the configured publish targets, deploy target and environment order, hooks and workflows. |
 | `.github/workflows/version.yml` | Applies pending intents after successful CI on the default branch. It lands the version commit directly or through a release pull request, tags it, then starts the **Release** run at the tag. |
-| `.github/workflows/release.yml` | Builds, stages and smoke tests the targets in the release, then deploys and verifies any pre-production Workers. With service approval, it ends after requesting approval. With GitHub environment approval, it waits for review. The rest of the run deploys and verifies production if the Worker participates, runs any publishers, hooks and announcement, then clears the in-flight branch. |
-| `.github/workflows/promote.yml` | With service approval, deploys and verifies the approved Worker in production if it participates, publishes the approved build, runs hooks and the optional announcement, then clears the in-flight branch. |
+| `.github/workflows/release.yml` | Builds, stages and smoke tests the targets in the release, then deploys and verifies any pre-production Workers. With service approval, it ends after requesting approval. With GitHub environment approval, it waits for review. The rest of the run deploys and verifies production if the Worker participates, runs any publishers and hooks, makes the [GitHub Release](#github-release) public if no publisher did, sends any announcement, then clears the in-flight branch. |
+| `.github/workflows/promote.yml` | With service approval, deploys and verifies the approved Worker in production if it participates, publishes the approved build, runs hooks, makes the [GitHub Release](#github-release) public if no publisher did, sends the optional announcement, then clears the in-flight branch. |
 | `.github/workflows/build.yml` | Verifies the tagged release, builds and stages each participating target's files with their digests, and packs npm tarballs before the builds that consume them. On public repositories it attests the staged files and OCI digests. |
 | `.github/workflows/smoke.yml` | Tests each participating target before publication. For a Dev Container Feature, it calls the repository's smoke action with the staged OCI digest references. Written only when at least one publish target is configured. |
 | `.github/workflows/publish-<target>.yml` | Publishes one configured target. The template writes the relevant workflows for GitHub Releases, Homebrew, the GitHub Action's floating major tag, npm, crates.io, [GHCR container images](#ghcr-container-images) and [Dev Container Features](#dev-container-features). |
@@ -69,9 +92,9 @@ Name each action as `./`, or `./` and a folder of this repository, or as `owner/
 | Dev Container Feature smoke test | `./.github/actions/smoke-devcontainer-feature` | `smoke.yml`, after the candidate digests are verified | `feature` (the Feature's registry path), `digest` (the Feature's manifest digest), `feature-ref` and `collection-ref` (the registry paths qualified by their staged digests), and `version` (the release unit's bare version). The action also gets `npm-directory` when the Feature follows npm and `files-directory` when it follows the GitHub Release. |
 | Worker preparation | Empty | `build.yml`, in a checkout of the tagged commit before Wrangler bundles the Worker | `environment` and `tag`, the Worker release unit's tag. |
 | Worker verification | Required when deploying a Worker | `deploy-cloudflare-worker.yml`, after deployment in a separate job without the deploy token | `environment`, `tag` and `version-id`, the active Cloudflare Worker version ID. See [Write the live verification action](deploy-cloudflare-worker.md#write-the-live-verification-action). |
-| Announcement | `./.github/actions/announce-release` | `announce.yml`, after the release is complete | `release`, the release's tag, `release-url`, the public GitHub Release URL or empty when there is no GitHub Release target, and `notes`, the Markdown release notes |
+| Announcement | `./.github/actions/announce-release` | `announce.yml`, after the release is complete | `release`, the release's tag, `release-url`, the [GitHub Release](#github-release)'s URL, and `notes`, the Markdown release notes |
 
-The announcement's `release` tag can name a different release unit from the GitHub Release unit that supplies `release-url` and `notes`. If the announcement action needs a credential, set the Actions secret `INTENTIONAL_ANNOUNCEMENT_SECRET`; the action receives it as an environment variable of that name. If the destination needs several values, store them together in that secret, for example as JSON.
+`release-url` and `notes` describe the release's [GitHub Release](#github-release). When the release carries the `github-release` target, both come from that target's release unit, which can differ from the unit that the `release` tag names. Otherwise the URL is the one for the `release` tag, and the notes cover every release unit in the release. If the announcement action needs a credential, set the Actions secret `INTENTIONAL_ANNOUNCEMENT_SECRET`; the action receives it as an environment variable of that name. If the destination needs several values, store them together in that secret, for example as JSON.
 
 When the root Action installs its release's files from the GitHub Release, have the smoke test action add the installed files to `PATH` through `GITHUB_PATH`. The root Action must default to the files of its own commit's version, and use the installed files when their version matches.
 

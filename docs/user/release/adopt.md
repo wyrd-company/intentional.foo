@@ -44,7 +44,7 @@ It asks where people get what you release:
 
 > Where do people get what this repository releases?
 
-Choose each publish target: `github-release` for files attached to a GitHub Release, `crates-io` for crates on crates.io, `npm` for packages on npmjs.com, `homebrew` for a formula in a Homebrew tap, `github-action-major-tag` for a floating major version tag of the Action at the repository's root, `ghcr` for a container image on GitHub Container Registry (`ghcr.io`), and `devcontainer-feature` for a Dev Container Feature on that registry. Each target is smoke tested before it is published. You may choose none when the repository only tags releases, deploys, or announces without publishing to these targets.
+Choose each publish target: `github-release` for files attached to a GitHub Release, `crates-io` for crates on crates.io, `npm` for packages on npmjs.com, `homebrew` for a formula in a Homebrew tap, `github-action-major-tag` for a floating major version tag of the Action at the repository's root, `ghcr` for a container image on GitHub Container Registry (`ghcr.io`), and `devcontainer-feature` for a Dev Container Feature on that registry. Each target is smoke tested before it is published. You may choose none when the repository only tags releases, deploys, or announces without publishing to these targets. A release that does not carry `github-release` still ends with a [published GitHub Release](release-chain.md#github-release), with its notes and without the files the build staged.
 
 For each target you choose, it asks which release unit the target publishes, when the Release Model has more than one, and then:
 
@@ -189,7 +189,7 @@ A successful CI run on the default branch with pending intents starts the **Vers
 
 `version.yml` starts a **Release** run at the tag to build from the tagged commit, stage the files and smoke test each configured publish target that participates in the release. Public repositories get GitHub build attestations for staged files. For a release that carries the Worker unit, it deploys and verifies each pre-production environment in order. With approval enabled, [approve the release](release-chain.md#release-approval) before production or publishing. Production deployment, publication and hooks run in **Promote release** with service approval, or in **Release** otherwise.
 
-The npm and crates.io publishers wait until their registries serve the staged bytes. Hooks wait for the configured targets they follow, and the announcement runs last if enabled. A release that carries only a unit without a GitHub Release target, such as a docs unit, runs its hooks without publishing a GitHub Release.
+The npm and crates.io publishers wait until their registries serve the staged bytes. Hooks wait for the configured targets they follow, and the announcement runs last if enabled. Every completed release ends with a [published GitHub Release](release-chain.md#github-release). A release that carries only a unit without a GitHub Release target, such as a docs unit, publishes it with the release's notes once its hooks succeed.
 
 Only one release runs at a time. Intents that arrive while a release is in flight wait for the next release. If a release fails, [retry or abandon it in GitHub Actions](recover-standalone.md).
 
