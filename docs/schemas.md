@@ -18,6 +18,8 @@ Each address was traced to every tag whose code writes it, and to the definition
 | `init-plan.yml` | `0.1.2` to `0.4.1` | `.intentional/init-plan.yml` (`$schema`) | `schemas/init-plan.yml` at `0.1.2` (same to `0.1.3`), `0.1.4` (same to `0.3.0`) and `0.4.0` (same to `0.4.1`) | `anyOf` of the three, under `$defs` (`intentional-0.1.2-to-0.1.3`, `intentional-0.1.4-to-0.3.0`, `intentional-0.4.0-to-0.4.1`). Their `inferred-config` refers to `config.yml`, so it accepts every configuration that address accepts |
 | `0.2/config` | `0.5.0` to `0.6.2` | `.intentional/config.yml` (`$schema`, by `init`) | `docs/specifications/release-workspace.schema.yml` at `0.5.0` (same to `0.6.1`) and at `0.6.2`, which made discovery paths stricter | `anyOf` of the two, under `$defs` (`intentional-0.5.0-to-0.6.1`, `intentional-0.6.2`) |
 | `0.2/init-plan` | `0.5.0` to `0.6.2` | `.intentional/init-plan.yml` (`$schema`) | `docs/specifications/initialization-plan.schema.yml`, the same blob in every tag | that definition, as it is |
+| `0.6/config` | `0.6.7` and later when `init` generates a configuration with a prefixed primary or workspace tag | `.intentional/config.yml` (`$schema`) | `docs/specifications/release-workspace-0.6.schema.yml` | that definition, as it is |
+| `0.6/init-plan` | `0.6.7` and later for a plan with a prefixed primary tag suggestion or an inferred configuration that uses prefixed tags or names the `0.6/config` schema | `.intentional/init-plan.yml` or structured `init` output (`$schema`) | `docs/specifications/initialization-plan-0.6.schema.yml` | that definition, as it is |
 | `0.3/release-plan` | `0.5.0` to `0.6.2` | the release plan JSON (`$schema`) | `docs/specifications/release-plan.schema.yml`, the same blob in every tag | that definition, as it is |
 | `release-model/1` | `0.5.0` to `0.6.2` | `.intentional/release-model.json` (`$schema`) | `docs/specifications/release-model.schema.yml`, the same blob in every tag | that definition, as it is |
 
@@ -34,7 +36,7 @@ Each address was traced to every tag whose code writes it, and to the definition
 - the release binaries of `wyrd-company/intentional`, checksum-verified against each release's `SHA256SUMS`: `init` in a sample workspace with an npm package and a Cargo crate (`<version>-init`), `init` in a Changesets workspace with one pending changeset (`<version>-changesets`), `init` on the configuration `0.3.0` wrote (`<version>-upgrade-from-0.3.0`), and `plan` after one change intent (`<version>-plan`);
 - the CLI repository's own fixtures: `docs/specifications/fixtures/released-<version>/config.yml` (`<version>-cli-fixture`), and the release plan and Release Model fixtures (`0.5.0-fixture-*`, the same in every later tag).
 
-`0.6.2` has no release binary, so its documents are the fixtures only.
+The `0.6/config` and `0.6/init-plan` fixtures come from initializing a repository with a prefixed primary tag template using Intentional 0.6.7. `0.6.2` has no release binary, so its documents are the fixtures only.
 
 ## Addresses not written by any release
 
