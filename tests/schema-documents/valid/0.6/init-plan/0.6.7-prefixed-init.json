@@ -1,0 +1,58 @@
+{
+  "$schema": "https://intentional.foo/schemas/0.6/init-plan",
+  "converted-intents": [],
+  "diagnostics": [],
+  "discovery-candidates": [],
+  "inferred-config": {
+    "$schema": "https://intentional.foo/schemas/0.6/config",
+    "contract": "contract-2",
+    "discovery": {
+      "managed-paths": [
+        {
+          "detector": "npm-package",
+          "path": "package.json",
+          "release-unit": "sample"
+        }
+      ]
+    },
+    "release-units": {
+      "sample": {
+        "path": ".",
+        "projections": [
+          {
+            "adapter": "npm",
+            "file": "package.json",
+            "mode": "committed"
+          }
+        ],
+        "tags": {
+          "primary": {
+            "role": "primary",
+            "template": "v{version}"
+          }
+        }
+      }
+    },
+    "settings": {
+      "internal-dependency-bump": "patch"
+    }
+  },
+  "next-actions": [
+    "apply a release process template"
+  ],
+  "parity": {
+    "release-units": [],
+    "status": "equivalent"
+  },
+  "planned-operations": [
+    "write .intentional/config.yml",
+    "write .intentional/release-model.json",
+    "write .gitattributes",
+    "create .intentional/intents",
+    "delete .intentional/init-plan.yml"
+  ],
+  "post-commit-action": "",
+  "source-fingerprint": "sha256:2eda8b8aef47923f8ef25c1f59a81c7395741f50645e35d5cb98a5d3c9cdf207",
+  "source-kind": "workspace",
+  "state": "ready"
+}

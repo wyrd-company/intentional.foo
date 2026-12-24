@@ -53,7 +53,7 @@ for (const { name, address, document } of load('invalid')) {
 
 test('every served address that a released version wrote has documents', () => {
   const tested = new Set(load('valid').map(({ address }) => address));
-  for (const address of ['config.yml', 'init-plan.yml', '0.2/config', '0.2/init-plan', '0.3/release-plan', 'release-model/1']) {
+  for (const address of ['config.yml', 'init-plan.yml', '0.2/config', '0.2/init-plan', '0.3/release-plan', '0.6/config', '0.6/init-plan', 'release-model/1']) {
     assert.ok(tested.has(base + address), `no document tests ${address}`);
   }
 });
