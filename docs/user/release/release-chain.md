@@ -115,6 +115,8 @@ The folder holds what the archive holds: for an archive whose files are under `a
 
 Before the smoke action, the release and its rehearsal check the `.exe` files in each named archive. If an executable imports a Visual C++ v14 Redistributable DLL, the log names the executable and the DLL and the job fails. Rebuild with the runtime linked statically. For an x86-64 Rust build targeting Windows MSVC, set `CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS` to `-C target-feature=+crt-static` in the build action. If your build sets `RUSTFLAGS` or `CARGO_ENCODED_RUSTFLAGS`, add the flag to the setting it already uses. A build with no named archive skips this check.
 
+If a tagged release fails this check, a retry tests the same staged archive. [Abandon the release](recover-standalone.md#abandon-the-release) and ship a newer version with the fix.
+
 ## Rehearsal
 
 A release depends on your build and smoke test actions working on their runners, and either can break with no change to the release chain: a change to the repository, or a new runner image. `rehearse.yml` runs them as a release does, before a release depends on them:
