@@ -86,7 +86,7 @@ Name each action as `./`, or `./` and a folder of this repository, or as `owner/
 | --- | --- | --- | --- |
 | Build | `./.github/actions/build-release` | `build.yml`, in a checkout of the tagged commit, once for each GitHub Release build; and `rehearse.yml`, in a checkout of the commit it rehearses | `target`, the build's name, and `output-directory`, the folder to write that build's files to. `rehearse.yml` also passes `rehearsal` as `true`: the commit has no version tag, so skip any check that needs one. |
 | Smoke test | `./.github/actions/smoke-release` | `smoke.yml` and `rehearse.yml`, on the build's smoke runner | `target`, the build's name, `version`, the version of its release unit, `files-directory`, the checked files of every build, and, when you named any build's archive, `archive-directory`, the folder the chain extracted this build's archive into, empty for a build with no archive named. It tests the files of that build. |
-| Homebrew formula | `./.github/actions/homebrew-formula` | `build.yml`, after the builds; and `rehearse.yml`, in a checkout of the commit it rehearses | `release`, the staging GitHub Release's tag, such as `package@1.2.3`, `version`, the release unit's bare version, such as `1.2.3`, `files-directory`, the folder that holds the GitHub Release's files, and `output`, the file to write the formula to. Use `release` in archive download URLs and `version` as the formula's version. |
+| Homebrew formula | `./.github/actions/homebrew-formula` | `build.yml`, after the builds; and `rehearse.yml`, in a checkout of the commit it rehearses | `release`, the staging GitHub Release's tag, such as `package@1.2.3`, `version`, the release unit's bare version, such as `1.2.3`, `files-directory`, the folder that holds the GitHub Release's files, and `output`, the file to write the formula to. Use `release` in archive download URLs and `version` as the formula's version. A formula that installs an npm package also gets `npm-directory`, as [Formula of an npm package](#formula-of-an-npm-package) describes. |
 | npm build | Empty (use `npm pack`) | `build.yml`, in a checkout of the tagged commit, when `npm_build_recipe` names an action | `version` (the npm release unit's bare version) and `output-directory` (an empty directory for the recipe's tarballs). |
 | GHCR image build | `./.github/actions/build-image` | `build.yml`, in a checkout of the tagged commit | `image` (`ghcr.io/<owner>/<name>`), `tag` (`candidate-<commit>`), `version` (the release unit's bare version), and `digest-file` (the file path to write the pushed manifest or index `sha256:<64-hex>` digest to). Push only `image:tag`. When the image follows npm, the action also gets `npm-directory`. |
 | GHCR image smoke test | `./.github/actions/smoke-image` | `smoke.yml`, after the candidate digest is verified | `image` (`ghcr.io/<owner>/<name>`), `digest` (`sha256:<64-hex>`), `image-ref` (`ghcr.io/<owner>/<name>@sha256:<64-hex>`), and `version` (the release unit's bare version). Tests the candidate image by digest. |
@@ -140,7 +140,7 @@ Each rehearsal costs the runner minutes of your release's builds and smoke tests
 
 ## Publish target dependencies
 
-The release plan records publication dependencies in each target's `follows` list. Both `release.yml` and `promote.yml` wait for each followed publisher that participates in the current release. The interview can make crates.io, npm, Homebrew or the root Action's major tag follow `github-release`, and can make `ghcr` and `devcontainer-feature` follow `github-release`, `npm` or both. Following `github-release` waits for it to be public. Following `npm` waits for npm to serve the verified tarballs. A release carrying only the image or Feature unit can publish it with either upstream target skipped.
+The release plan records publication dependencies in each target's `follows` list. Both `release.yml` and `promote.yml` wait for each followed publisher that participates in the current release. The interview can make crates.io, npm, Homebrew or the root Action's major tag follow `github-release`, can make Homebrew follow `npm` instead, and can make `ghcr` and `devcontainer-feature` follow `github-release`, `npm` or both. Following `github-release` waits for it to be public. Following `npm` waits for npm to serve the verified tarballs. A release carrying only the image or Feature unit can publish it with either upstream target skipped.
 
 When an image or Feature follows npm and both participate, `build.yml` packs the npm tarballs first and passes their directory to the downstream build action as `npm-directory`. The directory holds the exact tarballs that `build.yml` stages for npm and `intentional-release-npm.json`. The JSON's `packages` array lists each package's `name`, `version`, `file`, `sha256` and `integrity` (`sha512-<base64>`). An image build can install the tarballs directly. A Feature build can pin the package versions and integrity values, and the Feature smoke action can serve the same tarballs through a local registry. `npm-directory` is empty when the release leaves out the npm target.
 
@@ -187,6 +187,31 @@ The step stops in these cases. After investigating, [retry the failed jobs](reco
 - All five pushes lost to newer commits.
 
 If the tap's formula already matches the staged file, the step ends without a commit.
+
+### A tap that takes pull requests only
+
+If the tap's rules refuse direct pushes to its default branch, for example because a status check or a review is required, answer Yes to "Does the tap take changes only through pull requests?". `publish-homebrew.yml` then pushes the formula to the branch `intentional-release/<formula path without .rb>` in the tap and opens a pull request from it.
+
+To set it up:
+
+1. Create a token that can write the tap's contents and pull requests, such as a fine-grained personal access token limited to the tap, and save it as the Actions secret `FORMULAE_PUBLISH_TOKEN`. The repository's own `GITHUB_TOKEN` does not work, even when the repository is its own tap: GitHub holds the workflows of a pull request it opens until someone approves them, so required checks would not run.
+2. In the tap's settings, turn on **Allow auto-merge** if each pull request should merge itself once the tap's requirements are met. Otherwise, someone merges each one.
+3. If the tap restricts branch names, let the token's owner create and force-push branches under `intentional-release/`.
+
+The release does not wait for the merge. Hooks that follow `homebrew`, and the announcement, can run before the tap serves the new formula. If a pull request is still open when the next release publishes, that release updates it instead of opening a second one.
+
+### Formula of an npm package
+
+If your formula installs an npm package that the same release publishes, choose `npm` and `homebrew` and answer Yes to "Does the formula install an npm package this release publishes?". The question appears when the formula does not download its files from the GitHub Release. The formula and the package must belong to the same release unit.
+
+Your formula action then also gets `npm-directory`, a folder with the packed tarballs and `intentional-release-npm.json`, which lists each package's `name`, `version`, `file`, `sha256` and `integrity`. Write the package's npm URL and its listed `sha256` into the formula:
+
+```ruby
+url "https://registry.npmjs.org/@scope/package/-/package-1.2.3.tgz"
+sha256 "<sha256 from intentional-release-npm.json>"
+```
+
+npm does not have the version yet at that point. The smoke test installs the formula from the staged tarball on `ubuntu-latest` and `macos-latest`, and fails if the formula's URL is not the tarball URL of a package in this release. The formula reaches the tap once npm serves the package. `rehearse.yml` does not write or test this formula.
 
 ## Homebrew runners
 
