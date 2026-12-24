@@ -1,5 +1,8 @@
 # Do not install a version published in the last 3 days (minutes).
 minimumReleaseAge: 4320
+# We maintain these, so their releases do not wait.
+minimumReleaseAgeExclude:
+  - "@wyrd-company/*"
 
 # Only packages that compile or fetch native code may run install scripts. Each one allowed says why.
 allowBuilds:

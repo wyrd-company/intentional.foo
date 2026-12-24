@@ -5,13 +5,6 @@
   ],
   "packageRules": [
     {
-      "description": "Wait 3 days after a release before proposing it, as pnpm does (minimumReleaseAge in pnpm-workspace.yaml).",
-      "matchDatasources": [
-        "npm"
-      ],
-      "minimumReleaseAge": "3 days"
-    },
-    {
       "description": "Keep Pages deployment on Node 22 until both deployment paths are verified on a newer major.",
       "matchDepNames": [
         "node"
