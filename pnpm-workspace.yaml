@@ -3,6 +3,7 @@ minimumReleaseAge: 4320
 # We maintain these, so their releases do not wait.
 minimumReleaseAgeExclude:
   - "@wyrd-company/*"
+  - "@danielmarbach/mnemonic-mcp"
 
 # Only packages that compile or fetch native code may run install scripts. Each one allowed says why.
 allowBuilds:
