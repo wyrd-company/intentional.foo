@@ -68,6 +68,7 @@ If a release fails, or you abandon it, its GitHub Release is still a draft unles
 | `.github/workflows/announce.yml` | Runs the announcement after publication and hooks, when enabled. |
 | `.github/workflows/abandon.yml` | Lets a maintainer abandon a release from the default branch using a version tag. |
 | `.github/workflows/rehearse.yml` | When enabled, exercises the build and smoke tests in a separate run on eligible pull requests, pushes to the default branch, a weekly schedule, or manual dispatch. See [Rehearsal](#rehearsal). |
+| `.github/workflows/cargo-config.yml` | For crates.io, checks pull requests for Cargo config files that would block publishing. |
 | `.github/workflows/release-contents.yml` | Checks that the release pull request leaves no intent pending when the up-to-date requirement is enabled. |
 | `.github/actions/intentional-release/` | Holds the reusable actions and scripts for cutting, building, staging, publishing and ending releases. |
 | `.github/actions/intentional/action.yml` | Records the Intentional CLI version the workflows install. |
@@ -112,7 +113,7 @@ When you name a build's archive in the interview, the chain extracts it before y
 
 The folder holds what the archive holds: for an archive whose files are under `app/`, your action finds them under `archive-directory/app/`. A smoke test action that does not declare `archive-directory` keeps working; GitHub warns about the input it did not expect.
 
-Before the smoke action, the release and its rehearsal check the `.exe` files in each named archive. If an executable imports a Visual C++ Redistributable DLL, the log names the executable and the DLL and the job fails. Rebuild with the runtime linked statically. For an x86-64 Rust build targeting Windows MSVC, set `CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS` to `-C target-feature=+crt-static` in the build action. A build with no named archive skips this check.
+Before the smoke action, the release and its rehearsal check the `.exe` files in each named archive. If an executable imports a Visual C++ Redistributable DLL, the log names the executable and the DLL and the job fails. Rebuild with the runtime linked statically. For an x86-64 Rust build targeting Windows MSVC, set `CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS` to `-C target-feature=+crt-static` in the build action. If your build sets `RUSTFLAGS` or `CARGO_ENCODED_RUSTFLAGS`, add the flag to the setting it already uses. A build with no named archive skips this check.
 
 ## Rehearsal
 
@@ -176,7 +177,7 @@ When at least one crate's version is missing from the index, `publish-crates-io.
 
 The `served` job checks the index checksum and the SHA-256 of the `.crate` downloaded from the URL Cargo uses. If crates.io serves different bytes for a version this release published, yank that version, [abandon the release](recover-standalone.md#abandon-the-release) and ship a newer version.
 
-The `Cargo config` pull request check runs the publisher's guard on the proposed merge, before a release starts. [Make the check required](adopt.md#commit-and-set-up) to block a pull request that adds either config file at the root. If GitHub holds the check on a release pull request opened or updated by `GITHUB_TOKEN`, select **Approve workflows to run** in the pull request's merge box.
+The `Cargo config` pull request check runs the publisher's guard on the proposed merge and fails if the repository root holds `.cargo/config.toml` or `.cargo/config`. [Set up the check for your release route](adopt.md#commit-and-set-up) and wait for it to pass before merging. If GitHub holds the check on a release pull request opened or updated by `GITHUB_TOKEN`, select **Approve workflows to run** in the pull request's merge box.
 
 `publish-crates-io.yml` refuses to publish when the tagged commit has `.cargo/config.toml` or `.cargo/config` at the repository's root. It runs Cargo there with the crates.io token, and a Cargo config can choose a credential provider, proxy or registry that receives the token. Its log names the file. To release, take the file out of the root of the commit you tag: move a build-only setting into `Cargo.toml` or a `CARGO_*` environment variable of your build where Cargo supports one, and otherwise remove the file, then cut a new release. Some settings have neither, such as source replacement for vendored dependencies, so a repository that needs one at the root cannot publish to crates.io through the chain. Within the repository, the publisher refuses only the root's `.cargo` folder, as Cargo reads no other there; a Cargo config the runner provides, above the checkout or in `CARGO_HOME`, gets a warning instead. A `.cargo` folder inside a package's folder, such as `crates/app/.cargo`, does not stop it, but if your crate's manifest is at the repository root, its `.cargo` is the root's.
 
