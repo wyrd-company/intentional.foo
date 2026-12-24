@@ -134,7 +134,9 @@ For `github-environment`, configure the environment in the repository's **Settin
 
 `version.yml` checks for the named environment and at least one required reviewer before it tags a release. `release.yml` checks again before building. Configure administrator bypass and the tag policy in GitHub as part of setup.
 
-For `service`, install the [Intentional Release GitHub App](https://github.com/apps/intentional-release) on the repository. It needs repository permissions **Actions: write**, **Checks: write** and **Metadata: read**. The service deployment must allowlist the repository owner's GitHub account ID. If you see `account-not-allowed` in the release log, ask the service operator to confirm access for the owning account.
+Service approval requires early preview access for the GitHub user or organization that owns the repository. If you see `account-not-allowed` in the release log, that account does not have access. [Sign up for early preview updates](/release/#s-join-h) to hear when your repositories can join.
+
+Once you have access, install the [Intentional Release GitHub App](https://github.com/apps/intentional-release) on the repository. It needs repository permissions **Actions: write**, **Checks: write** and **Metadata: read**.
 
 ### Renovate
 
