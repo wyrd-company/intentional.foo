@@ -5,6 +5,10 @@ minimumReleaseAgeExclude:
   - "@wyrd-company/*"
   - "@danielmarbach/mnemonic-mcp"
 
+overrides:
+  # svgo 4.1.0 needs css-select 6, which asks for domutils 3; the fixes for its advisories start at 4.1.0. Remove when svgo moves to a css-select that needs domutils 4.1 or later.
+  "css-select@6>domutils": 4.1.2
+
 # Only packages that compile or fetch native code may run install scripts. Each one allowed says why.
 allowBuilds:
   # The intentional CLI: downloads its prebuilt binary from the GitHub release of the same version and checks it against the release's SHA256SUMS. It compiles nothing.
