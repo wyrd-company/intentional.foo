@@ -1,9 +1,27 @@
 ---
 component: intentional
-version: "0.6.3"
+version: "0.6.6"
 ---
 
 # Changelog
+
+## 0.6.6
+
+### Fixes
+
+- The Windows x86-64 executable starts without the Microsoft Visual C++ Redistributable installed.
+
+## 0.6.5
+
+### Fixes
+
+- Update the shipped Rust dependencies: jsonschema to 0.66.1, serde to 1.0.230, toml_edit to 0.25.22, walkdir to 3.1.1, and rand to 0.10.5.
+
+## 0.6.4
+
+### Fixes
+
+- The Homebrew formula no longer repeats the version that Homebrew reads from the release URL, so it passes the tap's `brew audit`. The `intentional` binary is unchanged.
 
 ## 0.6.3
 
