@@ -44,7 +44,9 @@ It asks where people get what you release:
 
 > Where do people get what this repository releases?
 
-Choose each publish target: `github-release` for files attached to a GitHub Release, `crates-io` for crates on crates.io, `npm` for packages on npmjs.com, `homebrew` for a formula in a Homebrew tap, `github-action-major-tag` for a floating major version tag of the Action at the repository's root, `ghcr` for a container image on GitHub Container Registry (`ghcr.io`), and `devcontainer-feature` for a Dev Container Feature on that registry. Each target is smoke tested before it is published. You may choose none when the repository only tags releases, deploys, or announces without publishing to these targets. A release that does not carry `github-release` still ends with a [published GitHub Release](release-chain.md#github-release), with its notes and without the files the build staged.
+Choose each publish target: `github-release` for files attached to a GitHub Release, `crates-io` for crates on crates.io, `npm` for packages on npmjs.com, `homebrew` for a formula in a Homebrew tap, `github-action-major-tag` for a floating major version tag of the Action at the repository's root, `ghcr` for a container image on GitHub Container Registry (`ghcr.io`), and `devcontainer-feature` for a Dev Container Feature on that registry. Each target is smoke tested before it is published. You may choose none when the repository only tags releases, deploys, or announces without publishing to these targets. Every completed release has a GitHub Release with its notes.
+
+For **Keep build-staged files on the published GitHub Release?** (`keep_staged_files`), the default is No. Answer Yes to keep staged publish files on releases that omit the `github-release` target. [GitHub Release behavior](release-chain.md#github-release)
 
 For each target you choose, it asks which release unit the target publishes, when the Release Model has more than one, and then:
 
