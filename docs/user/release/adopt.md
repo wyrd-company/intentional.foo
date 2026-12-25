@@ -138,6 +138,11 @@ Service approval requires early preview access for the GitHub user or organizati
 
 Once you have access, install the [Intentional Release GitHub App](https://github.com/apps/intentional-release) on the repository. It needs repository permissions **Actions: write**, **Checks: write** and **Metadata: read**.
 
+If you installed the App before your account had access, the service did not register the repository, and re-running the release alone fails with `unregistered-repository`. Register it, then re-run the failed `request-approval` job:
+
+1. On the [App's page](https://github.com/apps/intentional-release), select **Configure** and the user or organization that owns the repository.
+2. If the App has access to several selected repositories, remove this one and save, then add it back and save. If it has access to all repositories, or to this one alone, uninstall the App and install it again.
+
 ### Renovate
 
 To choose the Node.js version in `build.yml`, `publish-npm.yml` and `smoke.yml`, set `npm_node_version` when you apply the template. An empty answer uses the template's pin. Keep Renovate from editing the generated version by adding this object to the `packageRules` array of your Renovate configuration, creating the array if it has none:
