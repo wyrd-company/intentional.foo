@@ -95,7 +95,6 @@ const next = pager ? reading[at + 1] : undefined;
         <article data-pagefind-body>
           <p class="d-eyebrow">{eyebrow ?? (here ? here.title : 'Docs')}{group && <> <span aria-hidden="true">/</span> {group.title}</>}{here?.badge && <span class="d-badge d-badge-eb">{here.badge}</span>}</p>
           <h1>{title}</h1>
-          <p class="d-md" data-pagefind-ignore><a href={markdown} type="text/markdown">View as Markdown</a></p>
           {toc.length > 0 && (
             <details class="d-otp-m">
               <summary>On this page</summary>
@@ -104,6 +103,7 @@ const next = pager ? reading[at + 1] : undefined;
               </ul>
             </details>
           )}
+          <p class="d-md d-md-m" data-pagefind-ignore><a href={markdown} type="text/markdown">View as Markdown</a></p>
           <div class="d-prose">
             <slot />
           </div>
@@ -124,16 +124,17 @@ const next = pager ? reading[at + 1] : undefined;
         </footer>
       </main>
 
-      {toc.length > 0 && (
-        <aside class="d-toc" aria-label="On this page">
+      <aside class="d-toc" aria-label="This page">
+        {toc.length > 0 && (
           <nav aria-labelledby="d-toc-h">
             <p class="d-group-h" id="d-toc-h">On this page</p>
             <ul class="d-rail" data-d-toc>
               {toc.map((h) => <li class="is-built"><a href={`#${h.slug}`} data-slug={h.slug}>{h.text}</a></li>)}
             </ul>
           </nav>
-        </aside>
-      )}
+        )}
+        <p class="d-md"><a href={markdown} type="text/markdown">View as Markdown</a></p>
+      </aside>
     </div>
   </body>
 </html>
@@ -214,6 +215,9 @@ const next = pager ? reading[at + 1] : undefined;
   /* Three columns: sections' pages, the page, and its headings. */
   .docs .d-grid { display: grid; grid-template-columns: 236px minmax(0, 1fr) 208px; gap: 56px; align-items: start; }
   .docs .d-aside, .docs .d-toc { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 36px 4px 40px; }
+  /* A long list of headings scrolls by itself, so the Markdown link under it stays in view. */
+  .docs .d-toc { display: flex; flex-direction: column; gap: 20px; overflow-y: visible; }
+  .docs .d-toc nav { min-height: 0; overflow-y: auto; padding: 0 4px; margin: 0 -4px; }
   .docs .d-main { min-width: 0; max-width: 760px; padding: 40px 0 48px; }
 
   /* The thin line: a rail of nodes. Each page is an open node; the current one is filled. */
@@ -239,8 +243,9 @@ const next = pager ? reading[at + 1] : undefined;
   /* The page. */
   .docs .d-eyebrow { margin: 0 0 14px; font: 500 14px var(--font-mono); color: var(--mute); }
   .docs h1 { margin: 0; font-size: clamp(36px, 4.2vw, 54px); line-height: 1.04; letter-spacing: -.04em; font-weight: 700; }
-  .docs .d-md { margin: 12px 0 0; font: 500 14px var(--font-mono); }
-  .docs .d-md a { display: inline-block; padding: 4px 0; margin: -4px 0; color: var(--mute); }
+  .docs .d-md { margin: 0; font-size: 15px; font-weight: 600; }
+  .docs .d-md a { display: inline-block; padding: 4px 0; }
+  .docs .d-md-m { display: none; margin-top: 12px; }
   .docs .d-prose { margin-top: 36px; }
   .docs .d-prose > :first-child { margin-top: 0; }
   .docs .d-prose h2 { margin: 56px 0 14px; font-size: clamp(25px, 2.2vw, 30px); line-height: 1.15; letter-spacing: -.028em; font-weight: 700; scroll-margin-top: 24px; }
@@ -284,7 +289,7 @@ const next = pager ? reading[at + 1] : undefined;
   @media (max-width: 1179px) {
     .docs .d-grid { grid-template-columns: 220px minmax(0, 1fr); gap: 44px; }
     .docs .d-toc { display: none; }
-    .docs .d-otp-m { display: block; }
+    .docs .d-otp-m, .docs .d-md-m { display: block; }
   }
   @media (max-width: 859px) {
     .docs .d-grid { display: block; }
