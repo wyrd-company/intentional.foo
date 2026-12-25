@@ -4,6 +4,7 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { MARKDOWN_TYPE, pageMarkdown } from '../../lib/site';
+import { fillVersions } from '../../lib/versions.mjs';
 
 export const getStaticPaths = (async () => {
   const entries = await getCollection('docs');
@@ -11,4 +12,4 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 export const GET: APIRoute<{ entry: CollectionEntry<'docs'> }> = ({ props: { entry } }) =>
-  new Response(pageMarkdown(entry.data.title, entry.data.description, entry.body ?? ''), { headers: { 'Content-Type': MARKDOWN_TYPE } });
+  new Response(pageMarkdown(entry.data.title, undefined, fillVersions(entry.body ?? '')), { headers: { 'Content-Type': MARKDOWN_TYPE } });

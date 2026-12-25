@@ -1,0 +1,43 @@
+---
+// Switches between the light and the dark scheme. The site follows the system
+// until the reader switches, and follows it again when they switch back: the
+// choice is stored only while it differs from the system's. Head.astro applies
+// a stored choice before the first paint. Without script there is no toggle,
+// and the site follows the system.
+---
+<button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch color scheme">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M12 2.5a9.5 9.5 0 0 1 0 19z" fill="currentColor" stroke="none"></path></svg>
+</button>
+<script>
+  const KEY = 'color-scheme';
+  const FOLLOW = 'light dark';
+  const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')!;
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => (meta.content === FOLLOW ? system.matches : meta.content === 'dark');
+  const label = () => {
+    const text = `Switch to ${isDark() ? 'light' : 'dark'} mode`;
+    button.setAttribute('aria-label', text);
+    button.title = text;
+  };
+  // Another tab, or a page kept by the back button, may hold an older choice.
+  const load = () => {
+    try { meta.content = localStorage.getItem(KEY) ?? FOLLOW; } catch { /* Storage is blocked: keep this page's choice. */ }
+    label();
+  };
+  button.addEventListener('click', () => {
+    const dark = !isDark();
+    const chosen = dark === system.matches ? undefined : dark ? 'dark' : 'light';
+    meta.content = chosen ?? FOLLOW;
+    try { if (chosen) localStorage.setItem(KEY, chosen); else localStorage.removeItem(KEY); } catch { /* Storage is blocked: the choice lasts for this page. */ }
+    label();
+  });
+  system.addEventListener('change', label);
+  addEventListener('storage', load);
+  addEventListener('pageshow', (e) => { if (e.persisted) load(); });
+  label();
+</script>
+<style is:global>
+  .theme-toggle { display: none; place-items: center; flex-shrink: 0; width: 32px; height: 32px; margin: 0; padding: 0; color: var(--ink); background: none; border: 0; border-radius: 0; cursor: pointer; }
+  .js .theme-toggle { display: grid; }
+</style>

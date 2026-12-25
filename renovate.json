@@ -15,5 +15,21 @@
       ],
       "allowedVersions": "<23"
     }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The release of the Intentional Release template that the docs describe and show as their version.",
+      "managerFilePatterns": [
+        "/^src/lib/versions\\.mjs$/"
+      ],
+      "matchStrings": [
+        "RELEASE_CHAIN = '(?<currentValue>[^']+)'"
+      ],
+      "depNameTemplate": "wyrd-company/intentional-release",
+      "datasourceTemplate": "github-tags",
+      "extractVersionTemplate": "^release-chain@(?<version>.+)$",
+      "versioningTemplate": "semver"
+    }
   ]
 }

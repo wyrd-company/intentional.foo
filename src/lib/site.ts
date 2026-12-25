@@ -5,6 +5,8 @@
 export const SITE_NAME = 'intentional';
 export const SITE_DESCRIPTION = 'Documentation for intentional, the release command line tool, and Intentional Release, the release chain for GitHub Actions.';
 export const SITE_REPO = 'wyrd-company/intentional.foo';
+/** The product's own repository, which links to each component's. A page about one component links to that component's `repo` instead. */
+export const PRODUCT_REPO = 'wyrd-company/intentional';
 
 export interface Component {
   /** The id used in release and changelog paths. */

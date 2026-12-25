@@ -8,5 +8,5 @@ export const GET: APIRoute = async () => {
   const lines = releases.length
     ? releases.map((r) => `- [${r.data.title}](${markdownHref(releasesHref(r.data.component, r.data.version))}): ${componentName(r.data.component)} ${r.data.version}, ${isoDate(r.data.date)}`)
     : ['No release has been published here yet.', '', ...components.map((c) => `- [${c.name} releases on GitHub](https://github.com/${c.repo}/releases)`)];
-  return new Response(pageMarkdown('Releases', 'What changed in each release of intentional and Intentional Release, newest first.', lines.join('\n')), { headers: { 'Content-Type': MARKDOWN_TYPE } });
+  return new Response(pageMarkdown('Releases', undefined, lines.join('\n')), { headers: { 'Content-Type': MARKDOWN_TYPE } });
 };

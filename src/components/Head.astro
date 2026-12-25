@@ -11,6 +11,12 @@ import { Font } from 'astro:assets';
 ---
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<script is:inline>
+  // Before the first paint: the scheme the reader chose, if they did (ThemeToggle.astro), and a class for what only a script can work.
+  document.documentElement.classList.add('js');
+  try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('color-scheme') ?? 'light dark'; } catch {}
+</script>
 <title>{title}</title>
 {description && <meta name="description" content={description} />}
 {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}

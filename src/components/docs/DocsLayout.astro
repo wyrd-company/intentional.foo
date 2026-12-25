@@ -11,12 +11,15 @@ import Head from '../Head.astro';
 import Sidebar from './Sidebar.astro';
 import Search from './Search.astro';
 import ReportLinks from '../ReportLinks.astro';
+import Logo from '../Logo.astro';
+import ThemeToggle from '../ThemeToggle.astro';
 import { docsNav } from './sections';
-import { markdownHref } from '../../lib/site';
+import { PRODUCT_REPO, componentBySection, markdownHref } from '../../lib/site';
 
 interface Heading { depth: number; slug: string; text: string }
 interface Props {
   title: string;
+  /** For search results, link previews and llms.txt. The page itself does not show it. */
   description: string;
   /** The page's id in the docs collection, such as cli/install, or index for the docs home. */
   current: string;
@@ -27,13 +30,15 @@ interface Props {
   markdown?: string;
   /** What the eyebrow says in place of the section's name, for pages outside the sections, such as the release notes. */
   eyebrow?: string;
-  /** The product whose repository takes "Report a problem" for pages outside the sections. */
+  /** The product a page outside the sections is about: its repository is the page's source and takes "Report a problem". */
   report?: string;
   /** Whether the page has Previous and Next, which the sections' pages do. */
   pager?: boolean;
 }
 const { title, description, section, current, headings, eyebrow, pager = true } = Astro.props;
 const markdown = Astro.props.markdown ?? markdownHref(current === 'index' ? '/docs/index' : Astro.url.pathname);
+const about = Astro.props.report ?? section;
+const source = `https://github.com/${componentBySection(about)?.repo ?? PRODUCT_REPO}`;
 const { sections, reading } = await docsNav();
 const here = sections.find((s) => s.id === section);
 const group = here?.groups.find((g) => g.pages.some((p) => p.id === current));
@@ -53,15 +58,16 @@ const next = pager ? reading[at + 1] : undefined;
     <div class="d-box d-top">
       <header class="d-head">
         <a class="d-brand" href="/docs/">
-          <img src="/brand/logo.svg" alt="" width="30" height="30" />
+          <Logo size={30} />
           <span>intentional</span><span class="d-brand-docs">Docs</span>
         </a>
         <Search />
         <nav class="d-products" aria-label="Products">
           <a href="/">intentional</a>
           <a href="/release/">Release</a>
-          <a class="d-wide" href="https://github.com/wyrd-company/intentional">Source</a>
+          <a class="d-wide" href={source}>Source</a>
         </nav>
+        <ThemeToggle />
       </header>
       <nav class="d-tabs" aria-label="Documentation sections">
         <ul>
@@ -92,8 +98,6 @@ const next = pager ? reading[at + 1] : undefined;
         <article data-pagefind-body>
           <p class="d-eyebrow">{eyebrow ?? (here ? here.title : 'Docs')}{group && <> <span aria-hidden="true">/</span> {group.title}</>}{here?.badge && <span class="d-badge d-badge-eb">{here.badge}</span>}</p>
           <h1>{title}</h1>
-          <p class="d-lede">{description}</p>
-          <p class="d-md" data-pagefind-ignore><a href={markdown} type="text/markdown">View as Markdown</a></p>
           {toc.length > 0 && (
             <details class="d-otp-m">
               <summary>On this page</summary>
@@ -102,6 +106,7 @@ const next = pager ? reading[at + 1] : undefined;
               </ul>
             </details>
           )}
+          <p class="d-md d-md-m" data-pagefind-ignore><a href={markdown} type="text/markdown">View as Markdown</a></p>
           <div class="d-prose">
             <slot />
           </div>
@@ -116,22 +121,23 @@ const next = pager ? reading[at + 1] : undefined;
           <span>Made by <a href="https://wyrd.company">Wyrd Company</a></span>
           <span class="d-foot-links">
             <a href="/releases/">Releases</a>
-            <a href="https://github.com/wyrd-company/intentional">Source on GitHub</a>
-            <ReportLinks title={title} section={Astro.props.report ?? section} />
+            <a href={source}>Source on GitHub</a>
+            <ReportLinks title={title} section={about} />
           </span>
         </footer>
       </main>
 
-      {toc.length > 0 && (
-        <aside class="d-toc" aria-label="On this page">
+      <aside class="d-toc" aria-label="This page">
+        {toc.length > 0 && (
           <nav aria-labelledby="d-toc-h">
             <p class="d-group-h" id="d-toc-h">On this page</p>
             <ul class="d-rail" data-d-toc>
               {toc.map((h) => <li class="is-built"><a href={`#${h.slug}`} data-slug={h.slug}>{h.text}</a></li>)}
             </ul>
           </nav>
-        </aside>
-      )}
+        )}
+        <p class="d-md"><a href={markdown} type="text/markdown">View as Markdown</a></p>
+      </aside>
     </div>
   </body>
 </html>
@@ -192,7 +198,7 @@ const next = pager ? reading[at + 1] : undefined;
   /* Header: the logo and the way back to each product's page. */
   .docs .d-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 22px 0 18px; }
   .docs .d-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
-  .docs .d-brand img { display: block; width: 30px; height: 30px; }
+  .docs .d-brand svg { display: block; width: 30px; height: 30px; }
   .docs .d-brand-docs { font: 500 14px var(--font-mono); letter-spacing: 0; color: var(--mute); margin-left: 2px; }
   .docs .d-products { display: flex; gap: clamp(14px, 2vw, 28px); font-weight: 600; font-size: 16px; }
   .docs .d-products a { text-decoration: none; }
@@ -212,6 +218,9 @@ const next = pager ? reading[at + 1] : undefined;
   /* Three columns: sections' pages, the page, and its headings. */
   .docs .d-grid { display: grid; grid-template-columns: 236px minmax(0, 1fr) 208px; gap: 56px; align-items: start; }
   .docs .d-aside, .docs .d-toc { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; padding: 36px 4px 40px; }
+  /* A long list of headings scrolls by itself, so the Markdown link under it stays in view. */
+  .docs .d-toc { display: flex; flex-direction: column; gap: 20px; overflow-y: visible; }
+  .docs .d-toc nav { min-height: 0; overflow-y: auto; padding: 0 4px; margin: 0 -4px; }
   .docs .d-main { min-width: 0; max-width: 760px; padding: 40px 0 48px; }
 
   /* The thin line: a rail of nodes. Each page is an open node; the current one is filled. */
@@ -219,6 +228,8 @@ const next = pager ? reading[at + 1] : undefined;
   .docs .d-group:first-of-type { margin-top: 14px; }
   .docs .d-group-h { margin: 0 0 8px; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
   .docs .d-side-title { margin: 0; font-weight: 700; font-size: 16px; letter-spacing: -.01em; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .docs .d-ver { margin: 4px 0 0; font: 500 14px/1.7 var(--font-mono); color: var(--mute); overflow-wrap: anywhere; }
+  .docs .d-ver-docs { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--rule); }
   .docs .d-rail { list-style: none; margin: 0; padding: 0; position: relative; }
   .docs .d-rail::before { content: ''; position: absolute; left: calc(var(--dot) / 2 - var(--thin) / 2); top: .8em; bottom: .8em; width: var(--thin); background: var(--ink); }
   .docs .d-rail li { position: relative; padding-left: calc(var(--dot) + 12px); }
@@ -237,9 +248,9 @@ const next = pager ? reading[at + 1] : undefined;
   /* The page. */
   .docs .d-eyebrow { margin: 0 0 14px; font: 500 14px var(--font-mono); color: var(--mute); }
   .docs h1 { margin: 0; font-size: clamp(36px, 4.2vw, 54px); line-height: 1.04; letter-spacing: -.04em; font-weight: 700; }
-  .docs .d-lede { margin: 16px 0 0; font-size: clamp(19px, 1.6vw, 22px); line-height: 1.4; letter-spacing: -.012em; max-width: 34em; }
-  .docs .d-md { margin: 12px 0 0; font: 500 14px var(--font-mono); }
-  .docs .d-md a { display: inline-block; padding: 4px 0; margin: -4px 0; color: var(--mute); }
+  .docs .d-md { margin: 0; font-size: 15px; font-weight: 600; }
+  .docs .d-md a { display: inline-block; padding: 4px 0; }
+  .docs .d-md-m { display: none; margin-top: 12px; }
   .docs .d-prose { margin-top: 36px; }
   .docs .d-prose > :first-child { margin-top: 0; }
   .docs .d-prose h2 { margin: 56px 0 14px; font-size: clamp(25px, 2.2vw, 30px); line-height: 1.15; letter-spacing: -.028em; font-weight: 700; scroll-margin-top: 24px; }
@@ -251,7 +262,7 @@ const next = pager ? reading[at + 1] : undefined;
   .docs .d-prose li { margin: 6px 0; padding-left: 4px; }
   .docs .d-prose li::marker { font-weight: 700; }
   .docs .d-prose :not(pre) > code { font-size: max(14px, .86em); background: var(--wash); padding: 2px 5px; overflow-wrap: anywhere; }
-  .docs .d-prose pre { margin: 0 0 20px; padding: 16px 20px; background: var(--ink) !important; color: var(--canvas) !important; font-size: 14.5px; line-height: 1.6; overflow-x: auto; border-radius: 0; }
+  .docs .d-prose pre { margin: 0 0 20px; padding: 16px 20px; background: var(--block) !important; color: var(--on-block) !important; font-size: 14.5px; line-height: 1.6; overflow-x: auto; border-radius: 0; }
   .docs .d-prose pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
   .docs .d-prose pre span { color: inherit !important; }
   .docs .d-prose table { width: 100%; border-collapse: collapse; font-size: 15.5px; margin: 4px 0 22px; display: block; overflow-x: auto; }
@@ -283,7 +294,7 @@ const next = pager ? reading[at + 1] : undefined;
   @media (max-width: 1179px) {
     .docs .d-grid { grid-template-columns: 220px minmax(0, 1fr); gap: 44px; }
     .docs .d-toc { display: none; }
-    .docs .d-otp-m { display: block; }
+    .docs .d-otp-m, .docs .d-md-m { display: block; }
   }
   @media (max-width: 859px) {
     .docs .d-grid { display: block; }
@@ -300,6 +311,9 @@ const next = pager ? reading[at + 1] : undefined;
   }
   @media (max-width: 480px) {
     .docs .d-brand { font-size: 18px; }
+    /* The header is full, so the colour scheme toggle sits at the end of the section tabs. */
+    .docs .d-top { position: relative; }
+    .docs .d-top .theme-toggle { position: absolute; right: calc(var(--pad) - 6px); bottom: calc(15px + var(--sw)); z-index: 1; }
     .docs .d-products { font-size: 15px; }
     .docs .d-prose pre { margin-left: calc(var(--pad) * -1); margin-right: calc(var(--pad) * -1); padding-left: var(--pad); padding-right: var(--pad); font-size: 14px; }
     .docs .d-pager { grid-template-columns: 1fr; }
