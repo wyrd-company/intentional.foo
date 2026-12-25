@@ -142,7 +142,7 @@ If you installed the App before your account had access, the service did not reg
 
 1. On the [App's page](https://github.com/apps/intentional-release), select **Configure** and the user or organization that owns the repository.
 2. If the App has access to several selected repositories, remove this one and save, then add it back and save. If it has access to all repositories, or to this one alone, uninstall the App and install it again with access to the same repositories. Uninstalling removes the registration of every repository the App had access to.
-3. Re-run the failed `request-approval` job. If GitHub no longer offers the re-run, which it does for 30 days, [abandon the release](recover-standalone.md#abandon-the-release) and ship a newer version.
+3. Re-run the failed `request-approval` job. GitHub allows a re-run within 30 days of the original run. After that, [abandon the release](recover-standalone.md#abandon-the-release) and ship a newer version.
 
 ### Renovate
 
