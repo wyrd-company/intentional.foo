@@ -7,6 +7,7 @@ import '../../styles/tailwind.css';
 import '../../styles/base.css';
 import Head from '../Head.astro';
 import ReportLinks from '../ReportLinks.astro';
+import ThemeToggle from '../ThemeToggle.astro';
 import { componentBySection, markdownHref } from '../../lib/site';
 interface Props { title: string; product: 'cli' | 'release'; description?: string; noindex?: boolean }
 const { title, product, description, noindex } = Astro.props;
@@ -18,16 +19,18 @@ const markdown = noindex ? undefined : markdownHref(component.path, false);
 <html lang="en">
   <head>
     <Head title={title} description={description} noindex={noindex} markdown={markdown} />
-    <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body class="site">
     <a class="s-skip" href="#main">Skip to content</a>
     <div class="s-box">
-    <nav class="s-top" aria-label="Products">
-      <a href="/" aria-current={product === 'cli' ? 'page' : undefined}>intentional</a>
-      <a href="/release/" aria-current={product === 'release' ? 'page' : undefined}>Release</a>
-      <a href={product === 'cli' ? '/docs/cli/get-started/' : '/docs/release/adopt/'}>Docs</a>
-    </nav>
+    <div class="s-top">
+      <nav aria-label="Products">
+        <a href="/" aria-current={product === 'cli' ? 'page' : undefined}>intentional</a>
+        <a href="/release/" aria-current={product === 'release' ? 'page' : undefined}>Release</a>
+        <a href={product === 'cli' ? '/docs/cli/get-started/' : '/docs/release/adopt/'}>Docs</a>
+      </nav>
+      <ThemeToggle />
+    </div>
     <main id="main">
       <slot />
     </main>
@@ -86,11 +89,13 @@ const markdown = noindex ? undefined : markdownHref(component.path, false);
   .site .s-skip:focus { left:12px; top:12px; }
   .site [hidden] { display:none !important; }
 
-  /* Product switch: three words, top right. The current product carries a node. */
-  .site .s-top { position:absolute; top:clamp(14px,3vw,40px); right:var(--m); display:flex; gap:clamp(14px,2vw,28px); z-index:3; font-weight:600; font-size:clamp(15px,1.2vw,17px); }
+  /* Product switch: three words, top right, then the colour scheme toggle. The current product carries a node. */
+  .site .s-top, .site .s-top nav { display:flex; align-items:center; gap:clamp(14px,2vw,28px); }
+  .site .s-top { position:absolute; top:clamp(14px,3vw,40px); right:var(--m); z-index:3; font-weight:600; font-size:clamp(15px,1.2vw,17px); }
   .site .s-top a { text-decoration:none; display:inline-flex; align-items:center; gap:8px; padding:4px 0; margin:-4px 0; /* a 24px+ hit area without moving the words */ }
   .site .s-top a:hover { text-decoration:underline; }
-  @media (max-width:700px) { .site .s-top { top:104px; } }
+  /* Beside the logo there is room for the three words alone, so the toggle goes above them. */
+  @media (max-width:700px) { .site .s-top { top:62px; flex-direction:column-reverse; align-items:flex-end; gap:10px; } }
   .site .s-top a[aria-current=page]::before { content:''; width:10px; height:10px; border-radius:50%; background:var(--ink); }
 
   .site .s-foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px 24px; padding:clamp(96px,10vw,160px) var(--m) 28px var(--cl); font-size:15px; font-weight:600; }

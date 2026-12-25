@@ -1,0 +1,9 @@
+---
+// The logo, inline so that it follows the colour scheme. The same drawing as public/brand/logo.svg.
+interface Props { size: number; class?: string; label?: string }
+const { size, class: className, label } = Astro.props;
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="186 179 880 880" width={size} height={size} class={className} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+  <defs><mask id="i-cut" maskUnits="userSpaceOnUse" x="186" y="179" width="880" height="880"><rect x="186" y="179" width="880" height="880" fill="#fff"></rect><path d="M436 912L630 783Q674 754 674 708V634L824 534" fill="none" stroke="#000" stroke-width="44" stroke-linejoin="round"></path><g fill="#000"><circle cx="586" cy="818" r="52"></circle><circle cx="674" cy="618" r="52"></circle></g></mask></defs>
+  <g style="fill:var(--logo)"><circle cx="626" cy="330" r="104"></circle><path mask="url(#i-cut)" d="M549 459H704A60 60 0 0 1 764 519V934A78 78 0 0 1 686 1012H567A78 78 0 0 1 489 934V519A60 60 0 0 1 549 459Z"></path></g>
+</svg>

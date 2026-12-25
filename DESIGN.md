@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: intentional.foo
-description: The visual language of intentional.foo, the site for the intentional release CLI and Intentional Release. Black on white, with the logo's cut as the page's only line.
+description: The visual language of intentional.foo, the site for the intentional release CLI and Intentional Release. Black on white, or its dark counterpart, with the logo's cut as the page's only line.
 colors:
   primary: "#000000"
   ink: "#000000"
@@ -15,6 +15,25 @@ colors:
   shade-press: "rgb(0 0 0 / .2)"
   shade-rest: "rgb(0 0 0 / .28)"
   shade-lift: "rgb(0 0 0 / .32)"
+  scrim: "rgb(0 0 0 / .45)"
+  logo: "#1b1c1f"
+  block: "#000000"
+  on-block: "#ffffff"
+  ink-dark: "#ececea"
+  canvas-dark: "#131416"
+  mute-dark: "#a6a7a9"
+  subdued-dark: "#8d8f92"
+  on-ink-mute-dark: "#5c5d60"
+  rule-dark: "#34363b"
+  wash-dark: "#26282c"
+  edge-dark: "#8a8b8e"
+  shade-press-dark: "rgb(0 0 0 / .5)"
+  shade-rest-dark: "rgb(0 0 0 / .6)"
+  shade-lift-dark: "rgb(0 0 0 / .7)"
+  scrim-dark: "rgb(0 0 0 / .65)"
+  logo-dark: "#ececea"
+  block-dark: "#212327"
+  on-block-dark: "#ececea"
 typography:
   display:
     fontFamily: Instrument Sans
@@ -139,8 +158,8 @@ components:
     rounded: "{rounded.none}"
     padding: 22px
   code-block:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.canvas}"
+    backgroundColor: "{colors.block}"
+    textColor: "{colors.on-block}"
     typography: "{typography.docs-code}"
     rounded: "{rounded.none}"
     padding: 16px
@@ -177,7 +196,7 @@ components:
 
 # Design
 
-The visual language of intentional.foo. It came out of six rounds of design alternatives, archived in `s3://workspace-archives/intentional/intentional.foo/prototypes-1-18-2026-12-09/` (its `README.md` says how to view them). The tokens above are the source of the colour roles: `src/styles/base.css` defines the same roles as CSS custom properties (`--ink`, `--canvas` and so on), and the two change together. The other values are the largest size a fluid measure reaches, which the styles clamp between a phone and a wide desktop.
+The visual language of intentional.foo. It came out of six rounds of design alternatives, archived in `s3://workspace-archives/intentional/intentional.foo/prototypes-1-18-2026-12-09/` (its `README.md` says how to view them). The tokens above are the source of the colour roles: `src/styles/base.css` defines the same roles as CSS custom properties (`--ink`, `--canvas` and so on), each with its light and its dark value (`ink` and `ink-dark` here), and the two change together. The other values are the largest size a fluid measure reaches, which the styles clamp between a phone and a wide desktop.
 
 ## Overview
 
@@ -190,12 +209,19 @@ The line is the identity. The logo's cut is the page's only divider and connecto
 
 Black on white. The only dark surfaces are code, the terminal demo and the email field. There is no accent colour, so `primary` is the ink: text, the line, nodes, and every dark surface.
 
-- **Ink (`ink`, also `primary`):** text, the line, nodes, and code and field surfaces.
+The dark scheme swaps the roles rather than the design. Its ink is the light of the dark logo, on a near-black canvas of the logo's own hue, so the line, buttons, the email field and the added line of a diff turn light with the text on them dark. A docs code block is the exception: as a large surface it would glare, so it is a step lighter than the canvas instead.
+
+The site follows the system's scheme. The toggle, a half-filled node at the end of the header, switches to the other one and back. The choice is kept only while it differs from the system's, so switching back follows the system again. Printing is always light.
+
+- **Ink (`ink`, also `primary`):** text, the line, nodes, buttons, and field and mark surfaces.
+- **Block (`block`, `on-block`):** the docs' code blocks and the code on them.
+- **Logo (`logo`):** the logo's own two inks, drawn by `src/components/Logo.astro`.
 - **Canvas (`canvas`):** the page, and text set on ink.
-- **Mute and subdued (`mute`, `subdued`):** two greys for text that has stepped back: 6.4:1 on the canvas for secondary text in the docs, and 5.3:1 for steps not yet reached and placeholders.
+- **Mute and subdued (`mute`, `subdued`):** two greys for text that has stepped back: 6.4:1 on the canvas (7.7:1 in dark) for secondary text in the docs, and 5.3:1 (5.7:1) for steps not yet reached and placeholders.
 - **On-ink mute (`on-ink-mute`):** placeholder text on the ink email field.
 - **Rule and wash (`rule`, `wash`):** the docs' thin dividers and inline-code background.
 - **Edge and shades (`edge`, `shade-*`):** the Run the example button's raised edge and its three shadows.
+- **Scrim (`scrim`):** behind the search dialog.
 
 ## Typography
 
@@ -226,15 +252,15 @@ Under `prefers-reduced-motion: reduce`, spatial motion and looping stop: nodes a
 
 ## Components
 
-- **Buttons (`button`):** flat black rectangles with no radius, white bold text.
+- **Buttons (`button`):** flat ink rectangles with no radius, bold canvas text.
 - **Run the example button (`button-example`):** the one exception, and the page's call to act on the Release page: a raised pill with a drop shadow and a slow pulsing ring, which presses down on click and holds still under reduced motion.
-- **Early preview submit on the product pages (`button-preview-submit`):** deliberately not a black rectangle. It is an underlined text button with a hollow node before it, in the line's own language, that fills on hover or focus, set beside the black email field (`field-email`). It comes from the chosen design.
-- **Early preview in the docs:** the calmer docs form keeps a bordered field and a black rectangular button.
-- **Code, diffs and state marks (`code-block`, `diff-added`, `chosen-mark`):** white on black; the removed line is struck through instead.
+- **Early preview submit on the product pages (`button-preview-submit`):** deliberately not an ink rectangle. It is an underlined text button with a hollow node before it, in the line's own language, that fills on hover or focus, set beside the ink email field (`field-email`). It comes from the chosen design.
+- **Early preview in the docs:** the calmer docs form keeps a bordered field and an ink rectangular button.
+- **Code, diffs and state marks (`code-block`, `diff-added`, `chosen-mark`):** light on dark, with the diff and state marks reversed in the dark scheme; the removed line is struck through instead.
 
 ## Where it lives
 
-- `src/styles/base.css`: the colour roles and the page transition, shared by both layouts.
+- `src/styles/base.css`: the colour roles, the colour scheme and the page transition, shared by both layouts. `src/components/ThemeToggle.astro` is the toggle, and `Head.astro` applies the reader's choice before the first paint.
 - `src/components/site/`: the product pages' frame (`Layout.astro`, with the shared styles), the hero, the file picker and its manifests (`data.ts`), and the early preview form.
 - `src/components/docs/`: the docs frame, sidebar, section list and their early preview form.
 - `docs/user/`: the docs pages' Markdown (CC-BY-4.0), rendered by `src/pages/docs/[...slug].astro`. A page's folder is its section and its front matter (`kind`, `order`) its place in the navigation, which `src/components/docs/sections.ts` builds.

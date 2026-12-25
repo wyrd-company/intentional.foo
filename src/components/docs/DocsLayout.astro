@@ -11,6 +11,8 @@ import Head from '../Head.astro';
 import Sidebar from './Sidebar.astro';
 import Search from './Search.astro';
 import ReportLinks from '../ReportLinks.astro';
+import Logo from '../Logo.astro';
+import ThemeToggle from '../ThemeToggle.astro';
 import { docsNav } from './sections';
 import { PRODUCT_REPO, componentBySection, markdownHref } from '../../lib/site';
 
@@ -56,7 +58,7 @@ const next = pager ? reading[at + 1] : undefined;
     <div class="d-box d-top">
       <header class="d-head">
         <a class="d-brand" href="/docs/">
-          <img src="/brand/logo.svg" alt="" width="30" height="30" />
+          <Logo size={30} />
           <span>intentional</span><span class="d-brand-docs">Docs</span>
         </a>
         <Search />
@@ -65,6 +67,7 @@ const next = pager ? reading[at + 1] : undefined;
           <a href="/release/">Release</a>
           <a class="d-wide" href={source}>Source</a>
         </nav>
+        <ThemeToggle />
       </header>
       <nav class="d-tabs" aria-label="Documentation sections">
         <ul>
@@ -195,7 +198,7 @@ const next = pager ? reading[at + 1] : undefined;
   /* Header: the logo and the way back to each product's page. */
   .docs .d-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 22px 0 18px; }
   .docs .d-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
-  .docs .d-brand img { display: block; width: 30px; height: 30px; }
+  .docs .d-brand svg { display: block; width: 30px; height: 30px; }
   .docs .d-brand-docs { font: 500 14px var(--font-mono); letter-spacing: 0; color: var(--mute); margin-left: 2px; }
   .docs .d-products { display: flex; gap: clamp(14px, 2vw, 28px); font-weight: 600; font-size: 16px; }
   .docs .d-products a { text-decoration: none; }
@@ -259,7 +262,7 @@ const next = pager ? reading[at + 1] : undefined;
   .docs .d-prose li { margin: 6px 0; padding-left: 4px; }
   .docs .d-prose li::marker { font-weight: 700; }
   .docs .d-prose :not(pre) > code { font-size: max(14px, .86em); background: var(--wash); padding: 2px 5px; overflow-wrap: anywhere; }
-  .docs .d-prose pre { margin: 0 0 20px; padding: 16px 20px; background: var(--ink) !important; color: var(--canvas) !important; font-size: 14.5px; line-height: 1.6; overflow-x: auto; border-radius: 0; }
+  .docs .d-prose pre { margin: 0 0 20px; padding: 16px 20px; background: var(--block) !important; color: var(--on-block) !important; font-size: 14.5px; line-height: 1.6; overflow-x: auto; border-radius: 0; }
   .docs .d-prose pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
   .docs .d-prose pre span { color: inherit !important; }
   .docs .d-prose table { width: 100%; border-collapse: collapse; font-size: 15.5px; margin: 4px 0 22px; display: block; overflow-x: auto; }
@@ -308,6 +311,9 @@ const next = pager ? reading[at + 1] : undefined;
   }
   @media (max-width: 480px) {
     .docs .d-brand { font-size: 18px; }
+    /* The header is full, so the colour scheme toggle sits at the end of the section tabs. */
+    .docs .d-top { position: relative; }
+    .docs .d-top .theme-toggle { position: absolute; right: calc(var(--pad) - 6px); bottom: calc(15px + var(--sw)); z-index: 1; }
     .docs .d-products { font-size: 15px; }
     .docs .d-prose pre { margin-left: calc(var(--pad) * -1); margin-right: calc(var(--pad) * -1); padding-left: var(--pad); padding-right: var(--pad); font-size: 14px; }
     .docs .d-pager { grid-template-columns: 1fr; }
