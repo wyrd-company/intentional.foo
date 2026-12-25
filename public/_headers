@@ -1,5 +1,5 @@
 # The Markdown copies of the pages (/docs/cli/install.md, /releases/...), the release feed and llms.txt.
-# Cloudflare Pages would otherwise guess their types from the extension.
+# Cloudflare would otherwise guess their types from the extension.
 /*.md
   Content-Type: text/markdown; charset=utf-8
   X-Content-Type-Options: nosniff
@@ -11,7 +11,7 @@
   Content-Type: text/plain; charset=utf-8
 
 # The published schemas have no file extension, and the .yml URLs hold JSON,
-# so Pages cannot pick their type: set it. Any site may fetch them, since
+# so Cloudflare cannot pick their type: set it. Any site may fetch them, since
 # editors and validators in a browser read them by URL.
 /schemas/*
   Content-Type: application/schema+json

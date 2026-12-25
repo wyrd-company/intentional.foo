@@ -43,5 +43,5 @@ Settle these with the operator before building, unless the task already does:
      <input type="hidden" name="apiKey" value="sf_3ha45db65ai25lcglfme20fj">
    ```
 
-5. **Deployment.** Ask the operator where the site is hosted. It deploys from `.github/workflows/cd.yml` once the repository variable `DEPLOY_TARGET` is `cf_pages` or `gh_pages`; Cloudflare Pages also needs the secrets listed in the README. The operator sets these.
+5. **Deployment.** The site is released and deployed by the release chain, as the README says. A redesign ships with a change intent like any other change.
 6. **Update the README** for what the site now is.
