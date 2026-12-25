@@ -41,6 +41,8 @@ task check
 
 To add a docs page, add a Markdown file to `docs/user/cli/` or `docs/user/release/` with `title`, `description`, `kind` (`tutorial`, `how-to`, `explanation` or `reference`) and `order` in its front matter. `task check` builds the site and fails on a link, image or fragment that does not resolve.
 
+Where a page shows the current release of `intentional`, such as the output of `intentional --version`, write `{{intentional-version}}` inside the code. The build fills in the newest version in `docs/user/changelogs/intentional.md`.
+
 The GIF on the CLI overview page is recorded from [docs/user/cli/assets/demo.tape](docs/user/cli/assets/demo.tape). When the commands it shows change, edit the tape and run `task docs:demo`. It needs [VHS](https://github.com/charmbracelet/vhs), gifsicle, jq and the `intentional` you want to show on your `PATH`, and it rewrites `demo.gif`.
 
 `task lint` and `task format` run the linters and the formatter on their own, and `task build` builds the site into `dist/`.

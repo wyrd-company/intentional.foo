@@ -50,7 +50,7 @@ Use a release archive when a package manager is unavailable, or when an installa
 
 Find current releases in [intentional-cli releases]. For releases through `0.6.1`, use the [original repository's releases], and replace `wyrd-company/intentional-cli` with `wyrd-company/intentional` in the commands below.
 
-Download the archive and `SHA256SUMS` from the same bare-SemVer release, verify the attestation and the archive before you extract it, and place the `intentional` executable on your `PATH`. With GitHub CLI 2.96 or later, replace `<release-tag>` with the release tag, such as `0.6.1`, and `asset` with the archive for your platform:
+Download the archive and `SHA256SUMS` from the same bare-SemVer release, verify the attestation and the archive before you extract it, and place the `intentional` executable on your `PATH`. With GitHub CLI 2.96 or later, replace `<release-tag>` with the release tag, such as `{{intentional-version}}`, and `asset` with the archive for your platform:
 
 ```bash
 release='<release-tag>'
@@ -97,7 +97,7 @@ intentional --version
 It prints the installed version, which confirms that `intentional` is on your `PATH`:
 
 ```text
-intentional 0.6.1
+intentional {{intentional-version}}
 ```
 
 [CLI repository]: https://github.com/wyrd-company/intentional-cli

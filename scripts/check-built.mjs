@@ -5,6 +5,7 @@
 //    says what its page says: its description, and the commands, destinations and interview questions the page shows;
 //  - llms.txt starts with a title and lists every Markdown copy of the docs and the releases, each of which resolves;
 //  - the release feed parses as XML and its item links are built pages;
+//  - no page or Markdown copy shows the {{intentional-version}} placeholder, and Get started shows the newest release of intentional;
 //  - public/_headers serves the Markdown copies as text/markdown.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import path from 'node:path';
@@ -104,6 +105,11 @@ if (xml !== true) fail(`releases.xml is not well-formed XML: ${xml.err.msg} (lin
 for (const [, link] of feed.matchAll(/<item>[\s\S]*?<link>([^<]+)<\/link>/g)) {
   if (!htmlFiles.some((f) => site + url(f) === link)) fail(`releases.xml links ${link}, which is not built`);
 }
+
+// The version of intentional that the docs show.
+for (const file of pages) if (/\.(html|md)$/.test(file) && readFileSync(file, 'utf8').includes('{{intentional-version}}')) fail(`${path.relative(dist, file)}: shows {{intentional-version}}, which is only filled in inside code`);
+const newest = /^version: "([^"]+)"$/m.exec(readFileSync('docs/user/changelogs/intentional.md', 'utf8'))?.[1];
+for (const p of ['docs/cli/get-started/index.html', 'docs/cli/get-started.md']) if (!text(read(p)).includes(`intentional ${newest}`)) fail(`${p}: does not show intentional ${newest}, the newest release`);
 
 // Headers.
 if (!/^\/\*\.md\n\s+Content-Type: text\/markdown/m.test(read('_headers'))) fail('_headers does not serve /*.md as text/markdown');
