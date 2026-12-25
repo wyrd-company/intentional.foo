@@ -97,7 +97,7 @@ Toha writes the workflows and records your answers in `.toha.json`, and the temp
 - If you enabled approval, finish the [approval setup](#set-up-approval) before merging or enabling the release workflows.
 - On crates.io, add a trusted publisher for this repository to each crate. Name the calling workflow `promote.yml` for service approval or `release.yml` for GitHub environment approval and releases without approval.
 - On npmjs.com, add a Trusted Publisher to each package. For a brand-new package, follow [First-publish bootstrap for npm](#first-publish-bootstrap-for-npm) to create the package first.
-- If you chose an npm build recipe, have it write one `npm pack` tarball per named package directly into `output-directory`, using the supplied `version`. Follow the filename convention in the [npm workflow reference](release-chain.md#npm).
+- If you chose an npm build recipe, have it write one `npm pack` tarball per selected package of the release unit directly into `output-directory`, using the supplied `version`. Follow the filename convention in the [npm workflow reference](release-chain.md#npm).
 - For crates.io, keep `.cargo/config.toml` and `.cargo/config` out of the repository's root. Wait for the `Cargo config` check to pass before merging a pull request. On the release pull request route, make it required in the default branch's rules after its first run. If `version.yml` commits versions straight to the default branch, leave the check optional so it can push those commits. The [crates.io publisher](release-chain.md#cratesio) checks again on the tagged commit.
 - For Homebrew, save an SSH key with write access to the tap as the Actions secret `FORMULAE_PUBLISH_KEY`. It can be an organization secret shared by every product that publishes to the tap, so the tap needs no deploy key for each repository. If you answered that the tap takes changes only through pull requests, save a token that can write its contents and pull requests as `FORMULAE_PUBLISH_TOKEN` instead, as [Homebrew tap](release-chain.md#a-tap-that-takes-pull-requests-only) describes.
 - For a container image, `build.yml` and `publish-ghcr.yml` push to `ghcr.io` with `GITHUB_TOKEN` (`packages: write`). If the package already exists in GitHub Packages, confirm the repository has **Write** access under the package's Actions access settings.
@@ -215,3 +215,17 @@ toha apply gh:wyrd-company/intentional-release@ca079fa07849a5c239b3b8e464dc17745
 ```
 
 To turn approval on or off or switch paths, use `--update --reanswer` and answer the approval questions again. Finish or [abandon any release in flight](recover-standalone.md#abandon-the-release) before switching. Follow the setup list for the new answers. When moving to service approval, change each npm and crates.io trusted publisher from `release.yml` to `promote.yml`. When leaving service approval, change each back to `release.yml`.
+
+### Add another npm package
+
+To publish a package at its own version from a repository that already uses the chain, give it a release unit with an npm projection for its `package.json`. Keep each package's name unique in the Release Model. Run `intentional model` and commit the updated model with the package and its configuration.
+
+Reapply the template and answer the npm package list with every package the chain should continue publishing, including the new one.
+
+```sh
+toha apply gh:wyrd-company/intentional-release#templates/release-chain . --update --reanswer
+```
+
+If you use a custom npm build recipe, add the `release-unit` input to the action. Use it to build the selected packages of that unit at the supplied version. Review the generated `.github/intentional/plan.json`. Each npm target should name one release unit and that unit's selected packages. Commit the regenerated files and `.toha.json`.
+
+On npmjs.com, complete [First-publish bootstrap for npm](#first-publish-bootstrap-for-npm) and set up the new package's Trusted Publisher before merging a change intent that releases it. The existing package keeps its own Trusted Publisher. When a release carries just the new unit, the chain packs, tests and publishes just the new unit's packages. Check that npm serves each released package at its unit's version.
