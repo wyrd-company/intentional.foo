@@ -137,7 +137,7 @@ jobs:
             --summary "$RUNNER_TEMP/summary.json" \
             --body "$RUNNER_TEMP/body.md" \
             --run-url "$RUN_URL"
-          git add --all -- public/schemas docs/user/changelogs docs/user/releases
+          git add --all -- public/schemas docs/user/changelogs docs/user/releases .intentional/intents
           {
             echo "### Publish $COMPONENT $VERSION"
             echo
