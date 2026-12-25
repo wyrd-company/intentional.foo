@@ -11,7 +11,6 @@
   --ink: #000;               /* text, the line, nodes, code and field surfaces */
   --mute: #5f5f5f;          /* secondary text on the canvas (docs); 6.4:1 */
   --subdued: #6b6b6b;       /* a step not reached yet, and placeholders on the canvas; 5.3:1 */
-  --inactive: #757575;      /* levels above the chosen one; 4.6:1, the least that holds */
   --on-ink-mute: #b8b8b8;   /* placeholder text on an ink field */
   --rule: #dcdcdc;          /* thin dividers in the docs */
   --wash: #f3f3f3;          /* the docs' inline code background */

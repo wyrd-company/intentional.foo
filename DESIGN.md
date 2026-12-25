@@ -8,7 +8,6 @@ colors:
   canvas: "#ffffff"
   mute: "#5f5f5f"
   subdued: "#6b6b6b"
-  inactive: "#757575"
   on-ink-mute: "#b8b8b8"
   rule: "#dcdcdc"
   wash: "#f3f3f3"
@@ -161,9 +160,6 @@ components:
   step-queued:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.subdued}"
-  level-inactive:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.inactive}"
   field-placeholder:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.on-ink-mute}"
@@ -196,7 +192,7 @@ Black on white. The only dark surfaces are code, the terminal demo and the email
 
 - **Ink (`ink`, also `primary`):** text, the line, nodes, and code and field surfaces.
 - **Canvas (`canvas`):** the page, and text set on ink.
-- **Mute, subdued and inactive (`mute`, `subdued`, `inactive`):** three greys for text that has stepped back, each the lightest that holds its contrast on the canvas: 6.4:1 for secondary text in the docs, 5.3:1 for steps not yet reached and placeholders, and 4.6:1 for the levels above the chosen one.
+- **Mute and subdued (`mute`, `subdued`):** two greys for text that has stepped back: 6.4:1 on the canvas for secondary text in the docs, and 5.3:1 for steps not yet reached and placeholders.
 - **On-ink mute (`on-ink-mute`):** placeholder text on the ink email field.
 - **Rule and wash (`rule`, `wash`):** the docs' thin dividers and inline-code background.
 - **Edge and shades (`edge`, `shade-*`):** the Run the example button's raised edge and its three shadows.
