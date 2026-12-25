@@ -94,8 +94,8 @@ const markdown = noindex ? undefined : markdownHref(component.path, false);
   .site .s-top { position:absolute; top:clamp(14px,3vw,40px); right:var(--m); z-index:3; font-weight:600; font-size:clamp(15px,1.2vw,17px); }
   .site .s-top a { text-decoration:none; display:inline-flex; align-items:center; gap:8px; padding:4px 0; margin:-4px 0; /* a 24px+ hit area without moving the words */ }
   .site .s-top a:hover { text-decoration:underline; }
-  /* Beside the logo there is room for the three words alone, so the toggle goes above them. */
-  @media (max-width:700px) { .site .s-top { top:62px; flex-direction:column-reverse; align-items:flex-end; gap:10px; } }
+  /* Beside the logo there is room for the three words alone, so the toggle hangs above them and never moves them. */
+  @media (max-width:700px) { .site .s-top { top:104px; } .site .s-top .theme-toggle { position:absolute; right:0; bottom:calc(100% + 10px); } }
   .site .s-top a[aria-current=page]::before { content:''; width:10px; height:10px; border-radius:50%; background:var(--ink); }
 
   .site .s-foot { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px 24px; padding:clamp(96px,10vw,160px) var(--m) 28px var(--cl); font-size:15px; font-weight:600; }
