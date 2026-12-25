@@ -68,3 +68,11 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: task check:schemas:immutable BASE="origin/${BASE_REF}"
+      # A push to main can start a release. The commit before the push catches a change to a schema the last release does not have yet. The last release catches a change in an earlier push whose run this one cancelled.
+      - name: Check no published schema changed since the last push or release
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          task check:schemas:immutable BASE="$BEFORE"
+          task check:schemas:immutable BASE="$(git describe --tags --abbrev=0)"
