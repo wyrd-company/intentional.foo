@@ -12,7 +12,7 @@ import Sidebar from './Sidebar.astro';
 import Search from './Search.astro';
 import ReportLinks from '../ReportLinks.astro';
 import { docsNav } from './sections';
-import { markdownHref } from '../../lib/site';
+import { PRODUCT_REPO, componentBySection, markdownHref } from '../../lib/site';
 
 interface Heading { depth: number; slug: string; text: string }
 interface Props {
@@ -27,13 +27,15 @@ interface Props {
   markdown?: string;
   /** What the eyebrow says in place of the section's name, for pages outside the sections, such as the release notes. */
   eyebrow?: string;
-  /** The product whose repository takes "Report a problem" for pages outside the sections. */
+  /** The product a page outside the sections is about: its repository is the page's source and takes "Report a problem". */
   report?: string;
   /** Whether the page has Previous and Next, which the sections' pages do. */
   pager?: boolean;
 }
 const { title, description, section, current, headings, eyebrow, pager = true } = Astro.props;
 const markdown = Astro.props.markdown ?? markdownHref(current === 'index' ? '/docs/index' : Astro.url.pathname);
+const about = Astro.props.report ?? section;
+const source = `https://github.com/${componentBySection(about)?.repo ?? PRODUCT_REPO}`;
 const { sections, reading } = await docsNav();
 const here = sections.find((s) => s.id === section);
 const group = here?.groups.find((g) => g.pages.some((p) => p.id === current));
@@ -60,7 +62,7 @@ const next = pager ? reading[at + 1] : undefined;
         <nav class="d-products" aria-label="Products">
           <a href="/">intentional</a>
           <a href="/release/">Release</a>
-          <a class="d-wide" href="https://github.com/wyrd-company/intentional">Source</a>
+          <a class="d-wide" href={source}>Source</a>
         </nav>
       </header>
       <nav class="d-tabs" aria-label="Documentation sections">
@@ -116,8 +118,8 @@ const next = pager ? reading[at + 1] : undefined;
           <span>Made by <a href="https://wyrd.company">Wyrd Company</a></span>
           <span class="d-foot-links">
             <a href="/releases/">Releases</a>
-            <a href="https://github.com/wyrd-company/intentional">Source on GitHub</a>
-            <ReportLinks title={title} section={Astro.props.report ?? section} />
+            <a href={source}>Source on GitHub</a>
+            <ReportLinks title={title} section={about} />
           </span>
         </footer>
       </main>

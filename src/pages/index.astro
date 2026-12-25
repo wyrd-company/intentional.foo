@@ -17,7 +17,7 @@ const component = componentById('intentional')!;
       <code class="s-inst-cmd"><span aria-hidden="true">$ </span>{installs[0].cmd}</code>
       <button type="button" class="s-btn" data-s-copy={installs[0].cmd} aria-label="Copy the Homebrew install command">Copy</button>
     </div>
-    <p class="s-herolinks"><a href="#install">Cargo, npm or npx</a><a href="/docs/">Read the docs</a><a href="https://github.com/wyrd-company/intentional">Source on GitHub</a></p>
+    <p class="s-herolinks"><a href="#install">Cargo, npm or npx</a><a href="/docs/">Read the docs</a><a href={`https://github.com/${component.repo}`}>Source on GitHub</a></p>
     <figure class="s-demo">
       <video class="s-demo-video" data-s-demo muted loop playsinline controls preload="metadata" poster="/brand/demo-poster.webp" width="1280" height="800" aria-label="Terminal recording: intentional add declares a change, then intentional status shows the next version.">
         <source src="/brand/demo.webm" type="video/webm" />
