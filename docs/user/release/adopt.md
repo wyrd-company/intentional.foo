@@ -138,10 +138,11 @@ Service approval requires early preview access for the GitHub user or organizati
 
 Once you have access, install the [Intentional Release GitHub App](https://github.com/apps/intentional-release) on the repository. It needs repository permissions **Actions: write**, **Checks: write** and **Metadata: read**.
 
-If you installed the App before your account had access, the service did not register the repository, and re-running the release alone fails with `unregistered-repository`. Register it, then re-run the failed `request-approval` job:
+If you installed the App before your account had access, the service did not register the repository, and re-running the release alone fails with `unregistered-repository`. Register it:
 
 1. On the [App's page](https://github.com/apps/intentional-release), select **Configure** and the user or organization that owns the repository.
-2. If the App has access to several selected repositories, remove this one and save, then add it back and save. If it has access to all repositories, or to this one alone, uninstall the App and install it again.
+2. If the App has access to several selected repositories, remove this one and save, then add it back and save. If it has access to all repositories, or to this one alone, uninstall the App and install it again with access to the same repositories. Uninstalling removes the registration of every repository the App had access to.
+3. Re-run the failed `request-approval` job. If GitHub no longer offers the re-run, which it does for 30 days, [abandon the release](recover-standalone.md#abandon-the-release) and ship a newer version.
 
 ### Renovate
 
