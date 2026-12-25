@@ -6,7 +6,7 @@ order: 4
 early-preview: true
 ---
 
-Use the `cloudflare-worker` deploy target in `release-chain` 0.5.0 to deploy a module Worker. Start with a repository that has a release unit for the Worker and meets the prerequisites in [Adopt a repository](adopt.md#before-you-start). Your GitHub plan must support [environment secrets for your repository's visibility](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
+Use the `cloudflare-worker` deploy target in `release-chain` 0.5.0 to deploy a module Worker. From 0.5.6 it also deploys a [static site](#deploy-a-static-site), such as one Astro builds. Start with a repository that has a release unit for the Worker and meets the prerequisites in [Adopt a repository](adopt.md#before-you-start). Your GitHub plan must support [environment secrets for your repository's visibility](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
 
 ## Answer the deployment questions
 
@@ -15,7 +15,7 @@ Use the `cloudflare-worker` deploy target in `release-chain` 0.5.0 to deploy a m
 | Interview question | What to enter |
 | --- | --- |
 | Which release unit deploys the Worker? | Choose the Worker unit when the repository has several units. The interview uses the only unit in a single-unit repository. |
-| Where is the module Worker's Wrangler configuration, relative to the repository root? | Enter a path such as `apps/api/wrangler.jsonc`. The default is `wrangler.json`. The file can be `wrangler.json`, `wrangler.jsonc` or `wrangler.toml`. |
+| Where is the Worker's Wrangler configuration, relative to the repository root? | Enter a path such as `apps/api/wrangler.jsonc`. The default is `wrangler.json`. The file can be `wrangler.json`, `wrangler.jsonc` or `wrangler.toml`. |
 | Which environments should receive the Worker, in order, ending with production? | Enter space-separated names. The default is `staging production`. Name at least one environment before `production`. Use each name once, starting with a lowercase letter followed by up to 62 lowercase letters, digits or hyphens. |
 | Which action prepares dependencies and assets before Wrangler bundles the Worker? (empty for none) | Enter a composite action if you need to install dependencies or prepare assets before bundling. The action receives `environment` and the Worker unit's release `tag`. Leave the answer empty if Wrangler can build from the checkout. |
 | Which action verifies the live Worker after deployment? | Enter a composite action, such as `./.github/actions/verify-worker`. The action is required. |
@@ -30,6 +30,60 @@ To hold production for human acceptance, answer Yes to **Require human approval 
 3. If you named D1 bindings for migration, declare each in `d1_databases` in every destination and set its `database_id`. Commit its migration files in `migrations` or the binding's `migrations_dir`, relative to the Wrangler file. The chain applies pending migrations in the order you entered before uploading the Worker. Keep migrations compatible with the Worker that is still serving traffic.
 
 Wrangler bundles the Worker for each environment using the original configuration, so a custom `build.command` runs at build time without the deploy token. The chain stages the bundle with a deployment copy of the config. It strips `build` from the top level and every environment in that copy, then deploys with `--no-bundle`. Keep dependency installation, code generation and asset preparation in the build.
+
+## Deploy a static site
+
+Cloudflare serves a static site as a Worker that has only files. Answer Yes to **Deploy a Cloudflare Worker?** and give the site a Wrangler file that names the built files in `assets.directory` and has no `main`. For an Astro site:
+
+```json
+{
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "env": {
+    "staging": {
+      "name": "example-site-staging",
+      "routes": [{ "pattern": "staging.example.com", "custom_domain": true }]
+    },
+    "production": {
+      "name": "example-site",
+      "routes": [{ "pattern": "example.com", "custom_domain": true }]
+    }
+  }
+}
+```
+
+`not_found_handling` serves the site's own `404.html` for a missing page. Files named `_headers` and `_redirects` in the built site work as they do on Cloudflare Pages.
+
+Name an action that builds the site for **Which action prepares dependencies and assets before Wrangler bundles the Worker?** Have it write the `tag` input into a file the site serves, so that the verification action can tell which release is live:
+
+```yaml
+name: Build the site
+description: Build the Astro site into dist/ with the release's tag in dist/version.txt.
+inputs:
+  environment:
+    description: Deployment environment
+    required: true
+  tag:
+    description: Release tag
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        TAG: ${{ inputs.tag }}
+      run: |
+        npm ci
+        npm run build
+        printf '%s\n' "$TAG" > dist/version.txt
+```
+
+In the [verification action](#write-the-live-verification-action), request `/version.txt` and compare it with `tag`. Retry for about five minutes, because a new custom domain needs time for DNS and TLS.
+
+If the domain is already served by Cloudflare Pages, the first production deployment replaces the domain's DNS record and the Worker takes over. Keep the Pages project until you have checked the live site, so you can move the domain back. [Cloudflare's migration guide](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/) lists the differences between Pages and Workers.
 
 ## Set up GitHub environments
 
