@@ -83,7 +83,9 @@ runs:
 
 In the [verification action](#write-the-live-verification-action), request `/version.txt` and compare it with `tag`. Retry for about five minutes, because a new custom domain needs time for DNS and TLS.
 
-If the domain is already served by Cloudflare Pages, the first production deployment replaces the domain's DNS record and the Worker takes over. Keep the Pages project until you have checked the live site, so you can move the domain back. [Cloudflare's migration guide](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/) lists the differences between Pages and Workers.
+A Worker's custom domain must be in a zone that Cloudflare manages, in the account the deploy token is for. Cloudflare Pages can serve a subdomain whose DNS is elsewhere, but a Worker cannot, so move that domain's DNS to Cloudflare first.
+
+If Cloudflare Pages already serves a domain in such a zone, the first production deployment replaces the domain's DNS record and the Worker takes over. Keep the Pages project until you have checked the live site, so you can move the domain back. [Cloudflare's migration guide](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/) lists the differences between Pages and Workers.
 
 ## Set up GitHub environments
 
