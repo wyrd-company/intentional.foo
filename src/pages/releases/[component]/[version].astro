@@ -12,7 +12,7 @@ const { release } = Astro.props;
 const component = componentById(release.data.component)!;
 const { Content, headings } = await render(release);
 ---
-<DocsLayout title={release.data.title} description={`${component.name} ${release.data.version}, released ${isoDate(release.data.date)}.`} current="releases" headings={headings} eyebrow={`Releases / ${component.name}`} pager={false} report={component.section} markdown={`/releases/${component.id}/${release.data.version}.md`}>
+<DocsLayout title={release.data.title} description={`${component.name} ${release.data.version}, released ${isoDate(release.data.date)}.`} current="releases" headings={headings} eyebrow={`Releases / ${component.name} / ${isoDate(release.data.date)}`} pager={false} report={component.section} markdown={`/releases/${component.id}/${release.data.version}.md`}>
   <Content />
   <p><a href={`/releases/${component.id}/`}>All releases of {component.name}</a> · <a href={changelogHref(component.id)}>Full changelog</a></p>
 </DocsLayout>

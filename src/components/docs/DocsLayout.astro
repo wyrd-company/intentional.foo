@@ -17,6 +17,7 @@ import { PRODUCT_REPO, componentBySection, markdownHref } from '../../lib/site';
 interface Heading { depth: number; slug: string; text: string }
 interface Props {
   title: string;
+  /** For search results, link previews and llms.txt. The page itself does not show it. */
   description: string;
   /** The page's id in the docs collection, such as cli/install, or index for the docs home. */
   current: string;
@@ -94,7 +95,6 @@ const next = pager ? reading[at + 1] : undefined;
         <article data-pagefind-body>
           <p class="d-eyebrow">{eyebrow ?? (here ? here.title : 'Docs')}{group && <> <span aria-hidden="true">/</span> {group.title}</>}{here?.badge && <span class="d-badge d-badge-eb">{here.badge}</span>}</p>
           <h1>{title}</h1>
-          <p class="d-lede">{description}</p>
           <p class="d-md" data-pagefind-ignore><a href={markdown} type="text/markdown">View as Markdown</a></p>
           {toc.length > 0 && (
             <details class="d-otp-m">
@@ -239,7 +239,6 @@ const next = pager ? reading[at + 1] : undefined;
   /* The page. */
   .docs .d-eyebrow { margin: 0 0 14px; font: 500 14px var(--font-mono); color: var(--mute); }
   .docs h1 { margin: 0; font-size: clamp(36px, 4.2vw, 54px); line-height: 1.04; letter-spacing: -.04em; font-weight: 700; }
-  .docs .d-lede { margin: 16px 0 0; font-size: clamp(19px, 1.6vw, 22px); line-height: 1.4; letter-spacing: -.012em; max-width: 34em; }
   .docs .d-md { margin: 12px 0 0; font: 500 14px var(--font-mono); }
   .docs .d-md a { display: inline-block; padding: 4px 0; margin: -4px 0; color: var(--mute); }
   .docs .d-prose { margin-top: 36px; }
