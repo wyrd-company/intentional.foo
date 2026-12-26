@@ -353,7 +353,7 @@ If the version you serve today does not install on an ordinary system, the chain
 1. It calls your submit action.
 2. It waits up to ten minutes until every package downloads at the new version, from every repository and for every architecture. For each AUR package, the public recipe's `pkgver` must be the release's version, and the recipe's sources for every architecture must download and match their checksums.
 3. It adds your repository to new systems, as your users do, and installs each package by name. On a second system it installs the newest earlier version your repository lists and upgrades it by name. It skips the upgrade as the first test does, for example when your repository keeps only the current version. It fails if the package manager picks another version, or a package of the same name from another source.
-4. It builds each AUR package from its public recipe on x86-64, installs it, checks its name and version, and runs its command. Arch Linux has no arm64 image, so only the sources are checked for arm64.
+4. It builds each AUR package from its public recipe on x86-64, installs it, checks its name and version, and runs its command. The check also fails when the package's install script fails, which pacman itself reports as a success. Arch Linux has no arm64 image, so only the sources are checked for arm64.
 
 Once all of this passes, the Linux packages are published. The release then finishes anything else it has left, such as other publishers, hooks and the announcement.
 
