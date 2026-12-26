@@ -334,11 +334,11 @@ A prerelease publishes no Linux packages, because a package repository serves ev
 1. installs the new file on a clean system and runs your command;
 2. installs the version your repository serves today, upgrades it to the new file and runs your command again.
 
-If the version you serve today does not install on an ordinary system, the chain tries the upgrade on a smaller one, so you can release a fix for such a package. If there is no version to upgrade from, the log says why and the test passes on the clean install alone.
+The upgrade fails if your repository already serves a newer version than the release. If the version you serve today does not install on an ordinary system, the chain tries the upgrade on a smaller one, so you can release a fix for such a package. If there is no version to upgrade from, the log says why and the test passes on the clean install alone.
 
 `smoke.yml` also calls your submit action with `dry-run` set to `true`, so your publisher can refuse the release while nothing is public.
 
-[Rehearsal](#rehearsal), when enabled, installs the packages on clean systems as step 1 does.
+[Rehearsal](#rehearsal), when enabled, installs the packages on clean systems as step 1 does, unless the commit's version is a prerelease.
 
 ### Once the GitHub Release is public
 
