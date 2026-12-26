@@ -335,12 +335,12 @@ The chain reads the metadata inside each `.deb` and `.rpm`. For each package, fo
 
 ### Before anything is public
 
-`smoke.yml` tests every `.deb` on Debian and every `.rpm` on Fedora, on each architecture you chose. The test systems run systemd and hold the packages an ordinary system has, so an install script that manages a service works, and a file that clashes with the base system is found. Each package is tested by itself:
+`smoke.yml` tests every `.deb` on Debian and every `.rpm` on Fedora, on each architecture you chose. The test systems run systemd and hold the packages an ordinary system has, so a package can start its service when it installs, and a file that clashes with the base system is found. Each package is tested by itself:
 
 1. On a clean system, the chain installs the new file, with its dependencies from the distribution's repositories, and runs your command.
 2. On a second system, it installs the version your repository serves today, upgrades it to the new file and runs your command again.
 
-If the version you serve today does not install on an ordinary system, the chain tries the upgrade on a smaller one, so you can release a fix for such a package. The upgrade is skipped, and the log says why, when your repository does not list the package or its version installs on neither system. The test fails when the repository cannot be read, or when it already serves a newer version than the release.
+If the version you serve today does not install on an ordinary system, the chain tries the upgrade on a smaller one, so you can release a fix for such a package. The upgrade is skipped, and the log says why, when your repository does not list the package or its version installs on neither system. The test fails when the repository cannot be read, or when it already lists a newer version than the release, whether or not that version installs.
 
 `smoke.yml` also calls your submit action with `dry-run` set to `true`, so your publisher can refuse the release while nothing is public.
 
