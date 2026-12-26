@@ -355,7 +355,7 @@ If the version you serve today does not install on an ordinary system, the chain
 3. It adds your repository to new systems, as your users do, and installs each package by name. On a second system it installs the newest earlier version your repository lists and upgrades it by name. It skips the upgrade as the first test does, for example when your repository keeps only the current version. It fails if the package manager picks another version, or a package of the same name from another source.
 4. It builds each AUR package from its public recipe on x86-64, installs it, checks its name and version, and runs its command. Arch Linux has no arm64 image, so only the sources are checked for arm64.
 
-Once all of this passes, the Linux packages are published. Hooks that follow the target start then, and the release goes on to anything else it has left.
+Once all of this passes, the Linux packages are published. The release then finishes anything else it has left, such as other publishers, hooks and the announcement.
 
 If the submission or the wait fails, [re-run the failed jobs](recover-standalone.md#retry-the-failed-jobs). The chain submits the same files again. If only an install test fails, a re-run repeats the test and submits nothing.
 
