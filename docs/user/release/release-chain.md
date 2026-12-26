@@ -93,7 +93,7 @@ Name each action as `./`, or `./` and a folder of this repository, or as `owner/
 | GHCR image smoke test | `./.github/actions/smoke-image` | `smoke.yml`, after the candidate digest is verified | `image` (`ghcr.io/<owner>/<name>`), `digest` (`sha256:<64-hex>`), `image-ref` (`ghcr.io/<owner>/<name>@sha256:<64-hex>`), and `version` (the release unit's bare version). Tests the candidate image by digest. |
 | Dev Container Feature build | `./.github/actions/build-devcontainer-feature` | `build.yml`, in a checkout of the tagged commit | `feature` (`ghcr.io/<namespace>/<feature-id>`), `collection` (`ghcr.io/<namespace>`), `tag` (`candidate-<commit>`), `version` (the release unit's bare version), `digest-file` and `collection-digest-file` (paths for the respective pushed manifest digests). When the Feature follows npm, the action also gets `npm-directory`. |
 | Dev Container Feature smoke test | `./.github/actions/smoke-devcontainer-feature` | `smoke.yml`, after the candidate digests are verified | `feature` (the Feature's registry path), `digest` (the Feature's manifest digest), `feature-ref` and `collection-ref` (the registry paths qualified by their staged digests), and `version` (the release unit's bare version). The action also gets `npm-directory` when the Feature follows npm and `files-directory` when it follows the GitHub Release. |
-| Linux package submission | Required when publishing Linux packages | `smoke.yml`, with `dry-run` set to `true`, and `publish-linux-packages.yml`, with `dry-run` set to `false`, each in a checkout of the tagged commit | `version`, `release`, `files-directory`, `consumer-path` and `dry-run`. See [Write the submit action](#write-the-submit-action). |
+| Linux package submission | Required when publishing Linux packages | `smoke.yml`, with `dry-run` set to `true`, and `publish-linux-packages.yml`, with `dry-run` set to `false`, each in a checkout of the tagged commit | `version`, `release`, `files-directory`, `consumer-path` and `dry-run`. See [The submit action](#the-submit-action). |
 | Worker preparation | Empty | `build.yml`, in a checkout of the tagged commit before Wrangler bundles the Worker | `environment` and `tag`, the Worker release unit's tag. |
 | Worker verification | Required when deploying a Worker | `deploy-cloudflare-worker.yml`, after deployment in a separate job without the deploy token | `environment`, `tag` and `version-id`, the active Cloudflare Worker version ID. See [Write the live verification action](deploy-cloudflare-worker.md#write-the-live-verification-action). |
 | Announcement | `./.github/actions/announce-release` | `announce.yml`, after the release is complete | `release`, the release's tag, `release-url`, the [GitHub Release](#github-release)'s URL, and `notes`, the Markdown release notes |
@@ -321,20 +321,26 @@ In `smoke.yml`, the smoke action installs `feature-ref` in a container and tests
 
 ## Linux packages
 
-The `linux-packages` target publishes the GitHub Release's `.deb` and `.rpm` files to your APT and RPM repositories, and can include AUR packages made from the same release. The chain installs, orders and checks the packages. Every package repository takes packages its own way, so an action you name submits them.
-
-The chain finds each package's file by the metadata inside it. The release stops if a package has no file for an architecture, has two, or carries another version than the release.
+The `linux-packages` target publishes the GitHub Release's `.deb` and `.rpm` files to your APT and RPM repositories, and can include AUR packages made from the same release. The chain installs, orders and checks the packages. Every package repository takes packages its own way, so an action you name submits them. [Set up Linux packages](adopt.md#set-up-linux-packages) has the steps.
 
 A prerelease publishes no Linux packages, because a package repository serves everyone who installed the stable version.
 
+### How files match packages
+
+The chain reads the metadata inside each `.deb` and `.rpm`. For each package, format and architecture you chose, exactly one file must match, or the release stops:
+
+- **Name:** the package's name, as you gave it in the interview.
+- **Architecture:** `amd64` or `arm64` in a `.deb`, `x86_64` or `aarch64` in an `.rpm`. A file for all architectures, `all` in a `.deb` or `noarch` in an `.rpm`, counts for both.
+- **Version:** the upstream version is the release's version. The file can add an epoch and a packaging revision, so `2:1.2.3-4` matches release `1.2.3`.
+
 ### Before anything is public
 
-`smoke.yml` tests each package on Debian and Fedora, on each architecture you chose. The test systems run systemd and hold the packages an ordinary system has, so an install script that manages a service works, and a file that clashes with the base system is found. For each package it:
+`smoke.yml` tests every `.deb` on Debian and every `.rpm` on Fedora, on each architecture you chose. The test systems run systemd and hold the packages an ordinary system has, so an install script that manages a service works, and a file that clashes with the base system is found. Each package is tested by itself:
 
-1. installs the new file on a clean system and runs your command;
-2. installs the version your repository serves today, upgrades it to the new file and runs your command again.
+1. On a clean system, the chain installs the new file, with its dependencies from the distribution's repositories, and runs your command.
+2. On a second system, it installs the version your repository serves today, upgrades it to the new file and runs your command again.
 
-The upgrade fails if your repository already serves a newer version than the release. If the version you serve today does not install on an ordinary system, the chain tries the upgrade on a smaller one, so you can release a fix for such a package. If there is no version to upgrade from, the log says why and the test passes on the clean install alone.
+If the version you serve today does not install on an ordinary system, the chain tries the upgrade on a smaller one, so you can release a fix for such a package. The upgrade is skipped, and the log says why, when your repository does not list the package or its version installs on neither system. The test fails when the repository cannot be read, or when it already serves a newer version than the release.
 
 `smoke.yml` also calls your submit action with `dry-run` set to `true`, so your publisher can refuse the release while nothing is public.
 
@@ -342,20 +348,27 @@ The upgrade fails if your repository already serves a newer version than the rel
 
 ### Once the GitHub Release is public
 
-`publish-linux-packages.yml` calls your submit action, then waits up to ten minutes until every package downloads at the new version from every repository. Then, on new systems, it adds your repository as your users do, installs each package by name, and upgrades it from the previous version. It fails if the package manager picks another version, or a package of the same name from another source. It also builds and installs each AUR package from its public recipe, on x86-64 only. The release ends once all of this passes.
+`publish-linux-packages.yml` runs these in order:
+
+1. It calls your submit action.
+2. It waits up to ten minutes until every package downloads at the new version, from every repository and for every architecture. For each AUR package, the public recipe's `pkgver` must be the release's version, and the recipe's sources for every architecture must download and match their checksums.
+3. It adds your repository to new systems, as your users do, and installs each package by name. On a second system it installs the newest earlier version your repository lists and upgrades it by name. It skips the upgrade as the first test does, for example when your repository keeps only the current version. It fails if the package manager picks another version, or a package of the same name from another source.
+4. It builds each AUR package from its public recipe on x86-64, installs it, checks its name and version, and runs its command. Arch Linux has no arm64 image, so only the sources are checked for arm64.
+
+The release ends once all of this passes.
 
 If the submission or the wait fails, [re-run the failed jobs](recover-standalone.md#retry-the-failed-jobs). The chain submits the same files again. If only an install test fails, a re-run repeats the test and submits nothing.
 
-### Write the submit action
+### The submit action
 
-The action is a composite action in this repository or another, and takes these inputs:
+Every input is text:
 
 | Input | Value |
 | --- | --- |
 | `version` | The release unit's version, such as `1.2.3` |
 | `release` | The GitHub Release's tag, which is part of its files' download URLs |
-| `files-directory` | The folder that holds every file of the GitHub Release, and `SHA256SUMS` |
-| `consumer-path` | The packages, architectures and repositories of the release, as JSON |
+| `files-directory` | The folder that holds the files the build staged for the GitHub Release, and `SHA256SUMS`, which lists them. Files added to the GitHub Release another way are not there. |
+| `consumer-path` | The packages, architectures and repositories of the release: the JSON itself, not a path to a file |
 | `dry-run` | `true` before the release is public, `false` when it publishes |
 
 `consumer-path` has this form. `apt`, `rpm` and `aur` are there only if you publish to them:
@@ -375,9 +388,9 @@ The action is a composite action in this repository or another, and takes these 
 }
 ```
 
+Both calls have `contents: read` and no OIDC token. The dry run gets no secrets. When the release publishes, the action receives the secrets you named as environment variables of the same names, in capitals. The job stops before it submits if one of them is empty.
+
 The chain relies on the action for two things:
 
-- **A dry run gives the answer a submission would.** Apply your publisher's current rules to the files, and fail with its reason if it would refuse them. Fail too if `consumer-path` does not match what the publisher would publish, so the chain checks everything you make public. If the publisher makes an AUR package, build and install it here. A dry run gets no secrets, and the GitHub Release's download URLs do not work yet.
-- **A submission can be repeated.** Submitting the same files again must succeed and publish them again. Submitting other files under a version you already published must fail.
-
-When the release publishes, the action receives the secrets you named as environment variables of the same names, in capitals. The job stops before it submits if one of them is empty.
+- **A dry run gives the answer a submission would.** It also fails when `consumer-path` does not match what the publisher would publish, so the chain checks everything you make public. It leaves to the submission only what depends on the credential, on the GitHub Release being public, and on the publisher being available.
+- **A submission can be repeated.** Submitting the same files again succeeds and publishes them again. Submitting other files under a version you already published fails.
