@@ -169,9 +169,9 @@ The release chain uses the Release Model to find each selected package's release
 
 `build.yml` runs `npm pack` on the package folders named by the Release Model by default. When `npm_build_recipe` names a composite action, the chain calls it for each participating npm release unit. Write one tarball per selected package of that unit directly into `output-directory` using the supplied `version`. When selected packages belong to several units, use `release-unit` to choose which packages to build. Use npm's filename convention, for example `scope-package-1.2.3.tgz` for `@scope/package` at `1.2.3`. The build refuses missing or unexpected tarballs, then stages the validated set with its digests. `npm_node_version` selects the same Node.js version for the build, smoke test and publisher. An empty answer follows the template's Node.js version, currently `24`. The selector must resolve to Node.js `22.14.0` or later and support the pinned npm CLI. See the runtime requirements for [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/).
 
-`smoke.yml` publishes the tarballs to a local registry on the smoke runner. It installs each package from there twice, once with npm and once with pnpm at its default settings, and runs each of the package's commands with `--help`, which must succeed. One upload to the local registry can be up to 256 MB, including npm's encoded tarball and metadata.
+`smoke.yml` publishes the tarballs to a local registry on the smoke runner. It installs each package from there twice, once with npm and once with pnpm at its default settings, and runs each of the package's commands with `--help`, which must succeed. It does not install a [platform package](#a-program-for-each-platform) by itself: npm and pnpm add the one that fits the runner when they install its launcher, as they do for a person. One upload to the local registry can be up to 256 MB, including npm's encoded tarball and metadata.
 
-pnpm does not run a package's install scripts until the person installing it approves them. When a package needs one, the smoke test approves it, tests the package and shows a warning that people who use pnpm have to approve it too. To avoid that, ship [a program for each platform](#a-program-for-each-platform) instead of downloading one in an install script.
+pnpm does not run a package's install scripts until the person installing it approves them. When a package or one of its dependencies needs one, the smoke test approves it, tests the package and shows a warning that people who use pnpm have to approve it too. To avoid that, ship [a program for each platform](#a-program-for-each-platform) instead of downloading one in an install script. The launcher of such a package gets no approval: if pnpm blocks a script when it installs the launcher, the smoke test fails.
 
 `publish-npm.yml` publishes each staged tarball with the `latest` tag for a stable version and `next` for a prerelease. Its `served` job waits for both the version listing and the tarball download. It checks the downloaded tarball's SHA-256 against the staged digest and its SHA-512 against the listing's `dist.integrity`.
 
@@ -224,13 +224,22 @@ To ship a compiled program through npm without an install script, publish a smal
    process.exit(status ?? 1);
    ```
 
-4. In the interview, name the launcher and every platform package, all from one release unit, and choose a build action for the npm packages. When the programs are the ones on the GitHub Release, answer yes to "Do the npm packages carry programs the release builds?". Your action then gets the release's files in `files-directory` and puts each program into its package.
+4. In the interview, name the launcher and every platform package, all from one release unit, and choose a build action for the npm packages. When the programs are the ones on the GitHub Release, answer yes to "Do the npm packages carry programs the release builds?". Your action then gets the release's files in `files-directory` and copies each program into its package, extracting it first when the file is an archive. When your action makes the programs itself, answer no.
 
-With that answer, the packages have to belong to the GitHub Release's release unit, and a Homebrew formula in the same release has to [download the program from the GitHub Release](#homebrew-runners) instead of installing an npm package.
+With a yes, the packages have to belong to the GitHub Release's release unit, and a Homebrew formula in the same release cannot install an npm package. The formula can [download the program from the GitHub Release](#homebrew-runners) instead.
 
-The build fails before anything is staged when the launcher names another version or names a platform package anywhere but in `optionalDependencies`, when a program was built for another platform than its package names or cannot be executed, and, with that answer, when a program is not one of the GitHub Release's files.
+The build stops before anything is staged unless all of these hold:
 
-With that answer, the npm smoke test runs on each smoke runner of the GitHub Release's builds. Otherwise it runs on `ubuntu-latest` alone, unless the packages download files from the GitHub Release. After the launcher's commands pass, it takes the platform package away and runs them again, and the release stops if one still succeeds, because the launcher did not start the program. The launcher has to install with pnpm's default settings. A platform with no smoke runner is still published, and the run shows a warning that names its package. Add a build with a smoke runner of that platform to test it.
+- The launcher names each platform package in `optionalDependencies` alone, at exactly the version being released.
+- Each platform package holds at least one Linux (ELF), macOS (Mach-O) or Windows (PE) program, and the header of every program in it matches the package's `os` and `cpu`.
+- Every Linux and macOS program has its executable bit set.
+- With a yes, every program is byte for byte a file of the GitHub Release, or a file inside one of its `.zip`, `.tar.gz` or `.tgz` archives.
+
+The build does not run the programs. The smoke test does, on the platforms it has a runner for. After the launcher's commands pass, it takes the platform package away and runs them again, and the release stops if one still succeeds, because the launcher did not start the program.
+
+With a yes, the npm smoke test of the GitHub Release's release unit runs on each smoke runner of the GitHub Release's builds. When you answered that the npm packages download files from the GitHub Release as they install, the smoke test of every npm package does. Otherwise it runs on `ubuntu-latest` alone.
+
+A platform package is tested when its launcher passed on a runner of that platform with both npm and pnpm. The run shows a warning that names each platform package no runner tested, and still publishes it when the smoke tests pass. If the npm smoke test uses the GitHub Release's smoke runners, add a build with a smoke runner of that platform to test it.
 
 `publish-npm.yml` publishes the platform packages first and the launcher once npm serves all of them, because npm and pnpm report no error when they install a launcher whose platform package is missing. It waits up to ten minutes. If npm takes longer, the job fails and the launcher is not published: [re-run the failed jobs](recover-standalone.md#retry-the-failed-jobs) to go on from there.
 
