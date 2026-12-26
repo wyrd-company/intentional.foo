@@ -30,7 +30,7 @@ export const capabilities = [
   },
   {
     name: 'Cloudflare Workers & static sites',
-    text: 'Build once, deploy across pre-production environments in order with live verification, and promote the tested bundle to production.',
+    text: 'Stage a bundle per environment from the tagged commit, deploy and live-verify pre-production environments in order, then deploy production’s own staged bundle.',
     href: '/docs/release/deploy-cloudflare-worker/',
     linkText: 'Deploy a Cloudflare Worker',
   },
