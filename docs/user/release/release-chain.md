@@ -88,7 +88,7 @@ Name each action as `./`, or `./` and a folder of this repository, or as `owner/
 | Build | `./.github/actions/build-release` | `build.yml`, in a checkout of the tagged commit, once for each GitHub Release build; and `rehearse.yml`, in a checkout of the commit it rehearses | `target`, the build's name, and `output-directory`, the folder to write that build's files to. `rehearse.yml` also passes `rehearsal` as `true`: the commit has no version tag, so skip any check that needs one. |
 | Smoke test | `./.github/actions/smoke-release` | `smoke.yml` and `rehearse.yml`, on the build's smoke runner | `target`, the build's name, `version`, the version of its release unit, `files-directory`, the checked files of every build, and, when you named any build's archive, `archive-directory`, the folder the chain extracted this build's archive into, empty for a build with no archive named. It tests the files of that build. |
 | Homebrew formula | `./.github/actions/homebrew-formula` | `build.yml`, after the builds; and `rehearse.yml`, in a checkout of the commit it rehearses, unless the formula [installs an npm package](#formula-of-an-npm-package) | `release`, the staging GitHub Release's tag, such as `package@1.2.3`, `version`, the release unit's bare version, such as `1.2.3`, `files-directory`, the folder that holds the GitHub Release's files, and `output`, the file to write the formula to. Use `release` in archive download URLs and `version` as the formula's version. A formula that installs an npm package also gets `npm-directory`, as [Formula of an npm package](#formula-of-an-npm-package) describes. |
-| npm build | Empty (use `npm pack`) | `build.yml`, in a checkout of the tagged commit, once for each participating npm release unit when `npm_build_recipe` names an action | `version` (the release unit's bare version) and `output-directory` (an empty directory for the recipe's tarballs). When the template has selected packages from more than one unit, the action also receives `release-unit` (the unit's ID). |
+| npm build | Empty (use `npm pack`) | `build.yml`, in a checkout of the tagged commit, once for each participating npm release unit when `npm_build_recipe` names an action | `version` (the release unit's bare version) and `output-directory` (an empty directory for the recipe's tarballs). When the template has selected packages from more than one unit, the action also receives `release-unit` (the unit's ID). When the npm packages [carry programs the release builds](#a-program-for-each-platform), it also receives `files-directory`, the folder that holds the GitHub Release's files and `SHA256SUMS`, which is empty for an npm target of another release unit. |
 | GHCR image build | `./.github/actions/build-image` | `build.yml`, in a checkout of the tagged commit | `image` (`ghcr.io/<owner>/<name>`), `tag` (`candidate-<commit>`), `version` (the release unit's bare version), and `digest-file` (the file path to write the pushed manifest or index `sha256:<64-hex>` digest to). Push only `image:tag`. When the image follows npm, the action also gets `npm-directory`. |
 | GHCR image smoke test | `./.github/actions/smoke-image` | `smoke.yml`, after the candidate digest is verified | `image` (`ghcr.io/<owner>/<name>`), `digest` (`sha256:<64-hex>`), `image-ref` (`ghcr.io/<owner>/<name>@sha256:<64-hex>`), and `version` (the release unit's bare version). Tests the candidate image by digest. |
 | Dev Container Feature build | `./.github/actions/build-devcontainer-feature` | `build.yml`, in a checkout of the tagged commit | `feature` (`ghcr.io/<namespace>/<feature-id>`), `collection` (`ghcr.io/<namespace>`), `tag` (`candidate-<commit>`), `version` (the release unit's bare version), `digest-file` and `collection-digest-file` (paths for the respective pushed manifest digests). When the Feature follows npm, the action also gets `npm-directory`. |
@@ -167,13 +167,72 @@ If only the `served` job fails, [re-run the failed jobs](recover-standalone.md#r
 
 The release chain uses the Release Model to find each selected package's release unit. It packs, smoke tests and publishes the packages of the units that the release carries, each at its own unit's version. A custom-built package without an npm projection uses the default npm release unit from the interview.
 
-`build.yml` runs `npm pack` on the package folders named by the Release Model by default. When `npm_build_recipe` names a composite action, the chain calls it for each participating npm release unit. Write one tarball per selected package of that unit directly into `output-directory` using the supplied `version`. When selected packages belong to several units, use `release-unit` to choose which packages to build. Use npm's filename convention, for example `scope-package-1.2.3.tgz` for `@scope/package` at `1.2.3`. The build refuses missing or unexpected tarballs, then stages the validated set with its digests. `smoke.yml` tests those tarballs. When the stand-in registry is enabled, its publish request limit is 256 MB, including npm's encoded tarball and metadata. `npm_node_version` selects the same Node.js version for the build, smoke test and publisher. An empty answer follows the template's Node.js version, currently `24`. The selector must resolve to Node.js `22.14.0` or later and support the pinned npm CLI. See the runtime requirements for [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/).
+`build.yml` runs `npm pack` on the package folders named by the Release Model by default. When `npm_build_recipe` names a composite action, the chain calls it for each participating npm release unit. Write one tarball per selected package of that unit directly into `output-directory` using the supplied `version`. When selected packages belong to several units, use `release-unit` to choose which packages to build. Use npm's filename convention, for example `scope-package-1.2.3.tgz` for `@scope/package` at `1.2.3`. The build refuses missing or unexpected tarballs, then stages the validated set with its digests. `npm_node_version` selects the same Node.js version for the build, smoke test and publisher. An empty answer follows the template's Node.js version, currently `24`. The selector must resolve to Node.js `22.14.0` or later and support the pinned npm CLI. See the runtime requirements for [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/).
+
+`smoke.yml` publishes the tarballs to a local registry on the smoke runner. It installs each package from there twice, once with npm and once with pnpm at its default settings, and runs each of the package's commands with `--help`, which must succeed. One upload to the local registry can be up to 256 MB, including npm's encoded tarball and metadata.
+
+pnpm does not run a package's install scripts until the person installing it approves them. When a package needs one, the smoke test approves it, tests the package and shows a warning that people who use pnpm have to approve it too. To avoid that, ship [a program for each platform](#a-program-for-each-platform) instead of downloading one in an install script.
 
 `publish-npm.yml` publishes each staged tarball with the `latest` tag for a stable version and `next` for a prerelease. Its `served` job waits for both the version listing and the tarball download. It checks the downloaded tarball's SHA-256 against the staged digest and its SHA-512 against the listing's `dist.integrity`.
 
 It authenticates through npm Trusted Publishing with GitHub Actions OIDC. For a package that does not exist yet, follow [First-publish bootstrap for npm](adopt.md#first-publish-bootstrap-for-npm) before attaching a Trusted Publisher.
 
 If npm serves different bytes for a version this release published, deprecate that version, [abandon the release](recover-standalone.md#abandon-the-release) and ship a newer version.
+
+### A program for each platform
+
+To ship a compiled program through npm without an install script, publish a small launcher package and one package for each platform that holds the program. npm and pnpm install the launcher and the one platform package that fits the computer.
+
+1. Give each platform package one `os` (`linux`, `darwin` or `win32`), one `cpu` (`x64` or `arm64`) and the program for that platform, with its executable bit set:
+
+   ```json
+   {
+     "name": "@scope/tool-linux-x64",
+     "version": "1.2.3",
+     "os": ["linux"],
+     "cpu": ["x64"]
+   }
+   ```
+
+2. In the launcher, name each platform package in `optionalDependencies` at exactly the version being released:
+
+   ```json
+   {
+     "name": "@scope/tool",
+     "version": "1.2.3",
+     "bin": { "tool": "cli.cjs" },
+     "optionalDependencies": {
+       "@scope/tool-darwin-arm64": "1.2.3",
+       "@scope/tool-linux-x64": "1.2.3"
+     }
+   }
+   ```
+
+3. Have the launcher's command start the program and pass its arguments on, such as in `cli.cjs`:
+
+   ```js
+   #!/usr/bin/env node
+   const { spawnSync } = require("node:child_process");
+
+   const file = process.platform === "win32" ? "tool.exe" : "tool";
+   const program = require.resolve(
+     `@scope/tool-${process.platform}-${process.arch}/${file}`,
+   );
+   const { status } = spawnSync(program, process.argv.slice(2), {
+     stdio: "inherit",
+   });
+   process.exit(status ?? 1);
+   ```
+
+4. In the interview, name the launcher and every platform package, all from one release unit, and choose a build action for the npm packages. When the programs are the ones on the GitHub Release, answer yes to "Do the npm packages carry programs the release builds?". Your action then gets the release's files in `files-directory` and puts each program into its package.
+
+With that answer, the packages have to belong to the GitHub Release's release unit, and a Homebrew formula in the same release has to [download the program from the GitHub Release](#homebrew-runners) instead of installing an npm package.
+
+The build fails before anything is staged when the launcher names another version or names a platform package anywhere but in `optionalDependencies`, when a program was built for another platform than its package names or cannot be executed, and, with that answer, when a program is not one of the GitHub Release's files.
+
+With that answer, the npm smoke test runs on each smoke runner of the GitHub Release's builds. Otherwise it runs on `ubuntu-latest` alone, unless the packages download files from the GitHub Release. After the launcher's commands pass, it takes the platform package away and runs them again, and the release stops if one still succeeds, because the launcher did not start the program. The launcher has to install with pnpm's default settings. A platform with no smoke runner is still published, and the run shows a warning that names its package. Add a build with a smoke runner of that platform to test it.
+
+`publish-npm.yml` publishes the platform packages first and the launcher once npm serves all of them, because npm and pnpm report no error when they install a launcher whose platform package is missing. It waits up to ten minutes. If npm takes longer, the job fails and the launcher is not published: [re-run the failed jobs](recover-standalone.md#retry-the-failed-jobs) to go on from there.
 
 ### crates.io
 
