@@ -198,6 +198,16 @@ For a Cloudflare Worker, also keep Renovate from changing `.github/intentional/w
 }
 ```
 
+For [Linux packages](release-chain.md#linux-packages), also keep Renovate from pinning the images in `.github/actions/intentional-release/linux-packages/`. The chain tests your packages on the Arch Linux, Debian and Fedora that people have today, and a pinned image stops following them. The generated preset applies this exclusion too. Without the preset, add this object to `packageRules`:
+
+```json
+{
+  "description": "The release chain tests Linux packages on the current distribution images.",
+  "matchFileNames": [".github/actions/intentional-release/linux-packages/**"],
+  "enabled": false
+}
+```
+
 ### The Intentional CLI
 
 The chain runs the Intentional CLI release your repository records in `.github/actions/intentional/action.yml`, as the commit of the CLI's Action with the release tag after it, such as `uses: wyrd-company/intentional-cli@79fd1a3a9eed9c38f1dce347f91c2f651b6f4316 # 0.6.3`.
