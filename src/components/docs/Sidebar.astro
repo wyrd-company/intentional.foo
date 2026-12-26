@@ -1,15 +1,18 @@
 ---
 // A section's pages, grouped, on a thin line. Each page hangs from the line
 // as an open node; the current page is the filled one. The docs home, which
-// belongs to no section, lists every section.
+// belongs to no section, lists every section. Each section names the version of
+// the product it describes, and the docs' own version closes the list.
 import type { Section } from './sections';
+import { documented, docsVersion } from '../../lib/versions.mjs';
 interface Props { sections: Section[]; current: string }
 const { sections, current } = Astro.props;
 ---
 <div class:list={['d-side', { 'is-all': sections.length > 1 }]}>
-  {sections.map((s) => (
+  {sections.map((s) => ({ ...s, version: documented[s.id as keyof typeof documented] })).map((s) => (
     <div class="d-side-sec">
       <p class="d-side-title">{s.title}{s.badge && <span class="d-badge">{s.badge}</span>}</p>
+      <p class="d-ver">{s.version.name} <a href={s.version.href}>{s.version.version}</a></p>
       {s.groups.map((g) => (
         <div class="d-group">
           <p class="d-group-h">{g.title}</p>
@@ -24,4 +27,5 @@ const { sections, current } = Astro.props;
       ))}
     </div>
   ))}
+  <p class="d-ver d-ver-docs">docs <a href={docsVersion.href}>{docsVersion.version}</a></p>
 </div>

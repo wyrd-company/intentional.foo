@@ -14,7 +14,7 @@ intentional --version
 ```
 
 ```text
-intentional 0.6.1
+intentional {{intentional-version}}
 ```
 
 ## Create a repository

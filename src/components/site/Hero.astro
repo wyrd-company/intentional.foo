@@ -3,11 +3,12 @@
 // leaves the stem's lower left edge at the logo's angle and becomes the line
 // the whole page hangs from; its upper end leaves the stem and runs off the
 // top of the page, the history before this version.
+import Logo from '../Logo.astro';
 ---
 <header class="s-sec s-hero">
   <span class="s-cut s-cut-hi" aria-hidden="true"></span>
   <span class="s-cut s-cut-lo" aria-hidden="true"></span>
-  <img src="/brand/logo.svg" alt="intentional" class="s-logo" width="160" height="160" />
+  <Logo label="intentional" class="s-logo" size={160} />
   <slot />
 </header>
 <style is:global>

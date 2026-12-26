@@ -5,18 +5,31 @@
   @view-transition { navigation: auto; }
 }
 
-/* The colour roles, defined once for both layouts. Black on white, and no accent colour. Components use these and never a literal colour. */
+/* The colour scheme is the system's, unless the reader chose the other one with the toggle (ThemeToggle.astro), which Head.astro puts in the color-scheme meta tag. Paper is always light. */
+:root { color-scheme: light dark; }
+:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+@media screen {
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+}
+@media print {
+  :root { color-scheme: light; }
+}
+
+/* The colour roles, light then dark, defined once for both layouts. No accent colour. Components use these and never a literal colour. */
 :root {
-  --canvas: #fff;            /* the page, and text on ink */
-  --ink: #000;               /* text, the line, nodes, code and field surfaces */
-  --mute: #5f5f5f;          /* secondary text on the canvas (docs); 6.4:1 */
-  --subdued: #6b6b6b;       /* a step not reached yet, and placeholders on the canvas; 5.3:1 */
-  --inactive: #757575;      /* levels above the chosen one; 4.6:1, the least that holds */
-  --on-ink-mute: #b8b8b8;   /* placeholder text on an ink field */
-  --rule: #dcdcdc;          /* thin dividers in the docs */
-  --wash: #f3f3f3;          /* the docs' inline code background */
-  --edge: #4a4a4a;          /* the raised edge of the Run the example button */
-  --shade-press: rgb(0 0 0 / .2);   /* the Run the example button's shadow, pressed */
-  --shade-rest: rgb(0 0 0 / .28);   /* at rest */
-  --shade-lift: rgb(0 0 0 / .32);   /* hovered */
+  --canvas: light-dark(#fff, #131416);        /* the page, and text on ink */
+  --ink: light-dark(#000, #ececea);           /* text, the line, nodes, buttons, fields and marks */
+  --logo: light-dark(#1b1c1f, #ececea);       /* the logo's own two inks */
+  --block: light-dark(#000, #212327);         /* the docs' code blocks */
+  --on-block: light-dark(#fff, #ececea);      /* code on a block */
+  --mute: light-dark(#5f5f5f, #a6a7a9);       /* secondary text on the canvas (docs); 6.4:1, 7.7:1 */
+  --subdued: light-dark(#6b6b6b, #8d8f92);    /* a step not reached yet, and placeholders on the canvas; 5.3:1, 5.7:1 */
+  --on-ink-mute: light-dark(#b8b8b8, #5c5d60); /* placeholder text on an ink field; 10.6:1, 5.6:1 */
+  --rule: light-dark(#dcdcdc, #34363b);       /* thin dividers in the docs */
+  --wash: light-dark(#f3f3f3, #26282c);       /* the docs' inline code background */
+  --edge: light-dark(#4a4a4a, #8a8b8e);       /* the raised edge of the Run the example button */
+  --shade-press: light-dark(rgb(0 0 0 / .2), rgb(0 0 0 / .5));    /* the Run the example button's shadow, pressed */
+  --shade-rest: light-dark(rgb(0 0 0 / .28), rgb(0 0 0 / .6));    /* at rest */
+  --shade-lift: light-dark(rgb(0 0 0 / .32), rgb(0 0 0 / .7));    /* hovered */
+  --scrim: light-dark(rgb(0 0 0 / .45), rgb(0 0 0 / .65));        /* behind the search dialog */
 }

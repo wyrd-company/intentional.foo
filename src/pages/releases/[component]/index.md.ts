@@ -11,5 +11,5 @@ export const GET: APIRoute<{ component: Component }> = async ({ props: { compone
     ? releases.map((r) => `- [${r.data.title}](${markdownHref(releasesHref(component.id, r.data.version))}): ${r.data.version}, ${isoDate(r.data.date)}`)
     : [`No release of ${component.name} has been published here yet. Read [its releases on GitHub](https://github.com/${component.repo}/releases).`];
   lines.push('', `[Full changelog](${markdownHref(changelogHref(component.id))})`);
-  return new Response(pageMarkdown(`${component.name} releases`, `What changed in each release of ${component.name}, newest first.`, lines.join('\n')), { headers: { 'Content-Type': MARKDOWN_TYPE } });
+  return new Response(pageMarkdown(`${component.name} releases`, undefined, lines.join('\n')), { headers: { 'Content-Type': MARKDOWN_TYPE } });
 };

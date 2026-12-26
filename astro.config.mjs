@@ -4,7 +4,7 @@ import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
-import { docsLinks, docsTables } from './src/lib/docs-markdown.mjs';
+import { docsLinks, docsTables, docsVersions } from './src/lib/docs-markdown.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -53,8 +53,8 @@ export default defineConfig({
   ],
   markdown: {
     // Links between docs pages point at their Markdown files; this makes them the pages' URLs,
-    // and makes the docs' sideways-scrolling tables focusable.
-    processor: satteri({ mdastPlugins: [docsLinks], hastPlugins: [docsTables] }),
+    // fills in the current version of intentional, and makes the docs' sideways-scrolling tables focusable.
+    processor: satteri({ mdastPlugins: [docsLinks, docsVersions], hastPlugins: [docsTables] }),
   },
   server: {
     host: '0.0.0.0',
