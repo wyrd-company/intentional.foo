@@ -335,7 +335,7 @@ The chain reads the metadata inside each `.deb` and `.rpm`. For each package, fo
 
 ### Before anything is public
 
-`smoke.yml` tests every `.deb` on Debian and every `.rpm` on Fedora, on each architecture you chose. The test systems run systemd and hold the packages an ordinary system has, so a package can start its service when it installs, and a file that clashes with the base system is found. Each package is tested by itself:
+`smoke.yml` tests the packages you named in the interview, on each architecture you chose: the `.deb` files on Debian if you publish to an APT repository, and the `.rpm` files on Fedora if you publish to an RPM repository. It does not test other `.deb` and `.rpm` files of the GitHub Release. The test systems run systemd and hold the packages an ordinary system has, so a package can start its service when it installs, and a file that clashes with the base system is found. Each package is tested by itself:
 
 1. On a clean system, the chain installs the new file, with its dependencies from the distribution's repositories, and runs your command.
 2. On a second system, it installs the version your repository serves today, upgrades it to the new file and runs your command again.
@@ -348,14 +348,14 @@ If the version you serve today does not install on an ordinary system, the chain
 
 ### Once the GitHub Release is public
 
-`publish-linux-packages.yml` runs these in order:
+`publish-linux-packages.yml` submits the packages, then checks them. Steps 3 and 4 can run at the same time:
 
 1. It calls your submit action.
 2. It waits up to ten minutes until every package downloads at the new version, from every repository and for every architecture. For each AUR package, the public recipe's `pkgver` must be the release's version, and the recipe's sources for every architecture must download and match their checksums.
 3. It adds your repository to new systems, as your users do, and installs each package by name. On a second system it installs the newest earlier version your repository lists and upgrades it by name. It skips the upgrade as the first test does, for example when your repository keeps only the current version. It fails if the package manager picks another version, or a package of the same name from another source.
 4. It builds each AUR package from its public recipe on x86-64, installs it, checks its name and version, and runs its command. Arch Linux has no arm64 image, so only the sources are checked for arm64.
 
-The release ends once all of this passes.
+Once all of this passes, the Linux packages are published. Hooks that follow the target start then, and the release goes on to anything else it has left.
 
 If the submission or the wait fails, [re-run the failed jobs](recover-standalone.md#retry-the-failed-jobs). The chain submits the same files again. If only an install test fails, a re-run repeats the test and submits nothing.
 
