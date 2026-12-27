@@ -100,7 +100,7 @@ If Cloudflare Pages already serves a domain in such a zone, the first production
 3. Under **Deployment branches and tags**, allow the release dispatch tags in every environment. In a repository with several release units, the dispatch tag can belong to another unit. Include those tags in your rules too.
 4. Leave required reviewers unset for pre-production. With GitHub environment approval, [set up reviewers and disable administrator bypass](adopt.md#set-up-approval) on `production`. With the service path or approval disabled, leave required reviewers unset on `production` too.
 
-Commit the rendered workflows and your actions, retire competing deploy workflows, and keep artifact and log retention at 30 days or more. If you use Renovate, [exclude `.github/intentional/wrangler/`](adopt.md#renovate) so the template manages the Wrangler toolchain.
+Commit the rendered workflows and your actions, retire competing deploy workflows, and keep artifact and log retention at 30 days or more. If you use Renovate, [extend the generated preset](adopt.md#renovate) so the template manages the Wrangler toolchain and the Node.js version.
 
 ## Write the live verification action
 

@@ -73,7 +73,7 @@ If a release fails, or you abandon it, its GitHub Release is still a draft unles
 | `.github/workflows/release-contents.yml` | Checks that the release pull request leaves no intent pending when the up-to-date requirement is enabled. |
 | `.github/actions/intentional-release/` | Holds the reusable actions and scripts for cutting, building, staging, publishing, infrastructure gating (when `infra_gate` is enabled) and ending releases. |
 | `.github/actions/intentional/action.yml` | Records the Intentional CLI version the workflows install. |
-| `.github/intentional/renovate.json` | Keeps updates to that CLI pin within the template's compatibility line and excludes the generated Wrangler toolchain and the Linux packages' test images when you use the preset. |
+| `.github/intentional/renovate.json` | A Renovate preset to [extend](adopt.md#renovate). Keeps updates to that CLI pin within the template's compatibility line, and leaves the generated Node.js version, the Wrangler toolchain and the Linux packages' test images to the template. |
 | `.toha.json` | Records the answers Toha replays with `--update` and the installed `template_version` that Toha checks on update to refuse a lower declared template version unless `--allow-downgrade` is passed. |
 
 ## Branches

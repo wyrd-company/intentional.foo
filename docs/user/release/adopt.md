@@ -98,7 +98,7 @@ Toha writes the workflows and records your answers in `.toha.json`, and the temp
 - Retire the repository's previous release and publication workflows, and any scripts only they used, so they cannot publish alongside the chain. A workflow that still needs to run in each release becomes a release hook: see [Run your workflows as release hooks](hooks.md).
 - If you chose a Cloudflare deploy target, [configure its Wrangler file, GitHub environments and verification action](deploy-cloudflare-worker.md#configure-the-worker). If you chose GitHub Pages, [enable GitHub Pages, configure the `github-pages` environment and write your site actions](deploy-github-pages.md#enable-github-pages-and-configure-the-environment).
 - If you enabled the infrastructure stall gate, wire your infrastructure workflow to `.github/actions/intentional-release/infra/` as [Gate deployments behind infrastructure changes](gate-infrastructure.md#how-the-gate-coordinates-with-your-infrastructure-workflow) describes.
-- If you use Renovate, add the rules in [Renovate](#renovate) to your configuration.
+- If you use Renovate, [extend the preset](#renovate) the template writes.
 - Let Renovate move the Intentional CLI the chain runs, or move it by hand, as [The Intentional CLI](#the-intentional-cli) describes.
 - If your organization or repository allows only selected actions, add `wyrd-company/intentional-cli@*` to the allowed actions. Its Action installs Intentional in every workflow of the chain, and an entry for one commit would block each new pin.
 - Add the actions your answers name, including any npm build recipe and the candidate build and digest smoke test actions for a container image or Feature. Use the inputs listed in [Actions you provide](release-chain.md#actions-you-provide).
@@ -174,42 +174,21 @@ If you installed the App before your account had access, the service did not reg
 
 ### Renovate
 
-To choose the Node.js version in `build.yml`, `publish-npm.yml` and `smoke.yml`, set `npm_node_version` when you apply the template. An empty answer uses the template's pin. Keep Renovate from editing the generated version by adding this object to the `packageRules` array of your Renovate configuration, creating the array if it has none:
+The template writes a Renovate preset, `.github/intentional/renovate.json`. Extend it from your Renovate configuration, with your repository's owner and name:
 
 ```json
 {
-  "description": "The release-chain template owns the Node.js version in these generated workflows.",
-  "matchManagers": ["github-actions"],
-  "matchDepTypes": ["uses-with"],
-  "matchPackageNames": ["actions/node-versions"],
-  "matchFileNames": [
-    ".github/workflows/build.yml",
-    ".github/workflows/publish-npm.yml",
-    ".github/workflows/smoke.yml"
-  ],
-  "enabled": false
+  "extends": ["local>OWNER/REPO//.github/intentional/renovate"]
 }
 ```
 
-For a Cloudflare Worker, also keep Renovate from changing `.github/intentional/wrangler/`. The template updates Wrangler, its configuration parsers and their lockfile together. Extending the generated preset under [The Intentional CLI](#the-intentional-cli) applies the exclusion. If you manage your own rules without the preset, add this object to `packageRules`:
+The preset moves the Intentional CLI your repository records, as [The Intentional CLI](#the-intentional-cli) describes. It also keeps Renovate off the parts of the generated files that a template update moves:
 
-```json
-{
-  "description": "The release-chain template owns the Wrangler toolchain and its lockfile.",
-  "matchFileNames": [".github/intentional/wrangler/**"],
-  "enabled": false
-}
-```
+- **Node.js version.** For npm packages and a Cloudflare Worker, the template sets the Node.js version in the workflows it generates. To choose the version for your npm packages, set `npm_node_version` when you apply the template. An empty answer uses the template's version.
+- **Wrangler.** For a Cloudflare Worker, the template updates Wrangler, its configuration parsers and their lockfile in `.github/intentional/wrangler/` together.
+- **Test images.** For [Linux packages](release-chain.md#linux-packages), the chain tests your packages on the Arch Linux, Debian and Fedora that people have today. A pinned image in `.github/actions/intentional-release/linux-packages/` stops following them.
 
-For [Linux packages](release-chain.md#linux-packages), also keep Renovate from pinning the images in `.github/actions/intentional-release/linux-packages/`. The chain tests your packages on the Arch Linux, Debian and Fedora that people have today, and a pinned image stops following them. The generated preset applies this exclusion too. Without the preset, add this object to `packageRules`:
-
-```json
-{
-  "description": "The release chain tests Linux packages on the current distribution images.",
-  "matchFileNames": [".github/actions/intentional-release/linux-packages/**"],
-  "enabled": false
-}
-```
+The template writes only the rules your answers need, so your own workflows keep their updates. Each template update keeps the preset in step with the files it writes. If you copied the Node.js rule from an earlier version of this guide, remove your copy after you update to release-chain 0.6.1 or later.
 
 ### The Intentional CLI
 
@@ -217,8 +196,8 @@ The chain runs the Intentional CLI release your repository records in `.github/a
 
 The template writes it once, and `--update` keeps whatever that line says. Renovate moves it to each new CLI release within the template's compatibility line: before 1.0 a line is `0.<minor>`, such as `0.6`, and from 1.0 the major. The template's setup names the line and the oldest release in it that the template runs.
 
-- Renovate: add `local>OWNER/REPO//.github/intentional/renovate`, with your repository's owner and name, to `extends` in your Renovate configuration. The template writes that preset and keeps it in step with its line. It holds only the recorded file to the line; your other workflows' uses of the CLI's Action update as before. Renovate then proposes only stable releases in the line, and waits until the date Renovate has for a release, which can be its commit's date rather than its publication, is a day old. The checks below refuse a release that is not published yet.
-- Dependabot is not supported yet ([wyrd-company/intentional-release#93](https://github.com/wyrd-company/intentional-release/issues/93)). With Dependabot, or with no bot, move the recorded release by hand.
+- Renovate: [extend the preset](#renovate). The template keeps it in step with its line. It holds only the recorded file to the line; your other workflows' uses of the CLI's Action update as before. Renovate then proposes only stable releases in the line, and waits until the date Renovate has for a release, which can be its commit's date rather than its publication, is a day old. The checks below refuse a release that is not published yet.
+- Dependabot is not supported. With Dependabot, or with no bot, move the recorded release by hand.
 
 Keep the rest of the file as the template wrote it: the chain refuses the file if anything but the `uses:` line differs, so the one step it checks is all that runs. Before any of the CLI runs, the chain checks the recorded release: its tag is a stable version in the line and not older than the oldest release in the line the template works with, the tag points at the recorded commit, the release is published and immutable, and GitHub's attestation of the release gives the SHA-256 of the archive for the runner. The CLI's Action then installs that archive only if its SHA-256 matches. When a check fails, the workflow stops with an error that says what is wrong and names the file to change.
 
