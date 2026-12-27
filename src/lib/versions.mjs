@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 // Intentional Release does not publish its releases to this site yet, so the version of the
 // template these docs describe is kept here, and Renovate proposes each new one (renovate.json).
-const RELEASE_CHAIN = '0.5.4';
+const RELEASE_CHAIN = '0.6.0';
 
 /** The newest of these versions that is not a prerelease, which a plain install does not give. */
 export const newestStable = (versions) => versions.filter((v) => !v.includes('-')).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1);
