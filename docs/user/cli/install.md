@@ -5,7 +5,7 @@ kind: how-to
 order: 1
 ---
 
-`intentional` is one native executable. Homebrew and the npm launcher install the binaries from Intentional's GitHub Releases; Cargo builds it from the published Rust crates. [Supported platforms](platforms.md) lists the operating systems and architectures each method covers.
+`intentional` is one native executable. Homebrew installs the binary from Intentional's GitHub Releases, the npm package installs it through a platform-specific optional dependency built from those release archives, and Cargo builds it from the published Rust crates. [Supported platforms](platforms.md) lists the operating systems and architectures each method covers.
 
 ## Homebrew
 
@@ -23,7 +23,7 @@ cargo install intentional-cli --locked
 
 The Cargo workspace has two crates. Install `intentional-cli`, the binary package that installs the `intentional` executable, not `intentional-core`, the library with the release and versioning logic.
 
-## npm and npx
+## npm, npx, and pnpm
 
 Install the public scoped launcher globally:
 
@@ -37,7 +37,7 @@ Or run it without a global installation:
 npx --yes @wyrd-company/intentional --version
 ```
 
-The npm package does not contain a second implementation. During installation it selects the matching archive from an immutable, attested Intentional GitHub Release, downloads it, and verifies its SHA-256 checksum against the release checksum evidence before installing the native executable. The launcher then forwards arguments, standard streams, signals where the platform supports them, and the native process exit status. It covers Linux x64 and arm64, macOS arm64 and Windows x64; on other platforms, use Cargo or build from source.
+The npm package does not contain a second implementation and has no `postinstall` script. During the release build, Intentional verifies each native archive from the matching immutable, attested GitHub Release against `SHA256SUMS` and packs it into a platform-specific npm package (`@wyrd-company/intentional-linux-x64`, `@wyrd-company/intentional-linux-arm64`, `@wyrd-company/intentional-darwin-arm64`, or `@wyrd-company/intentional-win32-x64`). Your package manager (`npm`, `npx`, or `pnpm`) installs the matching binary via an optional dependency with no lifecycle scripts and no separate GitHub download at install time. The launcher then forwards arguments, standard streams, signals where the platform supports them, and the native process exit status. It covers Linux x64 and arm64 (glibc), macOS arm64, and Windows x64; on other platforms, use Cargo or build from source.
 
 ## GitHub Release binaries
 
@@ -65,7 +65,7 @@ gh release verify-asset "$release" "$asset" \
 sha256sum --check --ignore-missing SHA256SUMS
 ```
 
-GitHub's signed release attestation is the independent identity authority for the tag and every archive digest; `SHA256SUMS` provides portable verification inside that immutable record. `gh release verify` prints the stable per-asset digests from the attestation. `gh release verify-asset` binds the downloaded bytes to that specific release rather than trusting a checksum file as an independent authority. The npm launcher does not query GitHub's attestation API: its checksum trust derives from the immutable release that binds the archive and `SHA256SUMS`. The commands above also check GitHub's independently signed proof.
+GitHub's signed release attestation is the independent identity authority for the tag and every archive digest; `SHA256SUMS` provides portable verification inside that immutable record. `gh release verify` prints the stable per-asset digests from the attestation. `gh release verify-asset` binds the downloaded bytes to that specific release rather than trusting a checksum file as an independent authority. The release build verifies each archive against `SHA256SUMS` when packing the npm platform packages; the commands above also check GitHub's independently signed proof directly.
 
 ## GitHub Actions
 

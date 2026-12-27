@@ -7,14 +7,14 @@ order: 3
 
 ## Release binaries and the npm launcher
 
-Each GitHub Release carries a native archive for these platform and architecture pairs, and the npm launcher installs the matching one:
+Each GitHub Release carries a native archive for these platform and architecture pairs, and `@wyrd-company/intentional` installs the matching binary through a platform-specific optional dependency:
 
-| Operating system | Architecture | Archive |
-| --- | --- | --- |
-| Linux (GNU) | x64 | `intentional-linux-x86_64.tar.gz` |
-| Linux (GNU) | arm64 | `intentional-linux-arm64.tar.gz` |
-| macOS | arm64 | `intentional-macos-arm64.tar.gz` |
-| Windows | x64 | `intentional-windows-x86_64.zip` |
+| Operating system | Architecture | Archive | npm platform package |
+| --- | --- | --- | --- |
+| Linux (GNU) | x64 | `intentional-linux-x86_64.tar.gz` | `@wyrd-company/intentional-linux-x64` |
+| Linux (GNU) | arm64 | `intentional-linux-arm64.tar.gz` | `@wyrd-company/intentional-linux-arm64` |
+| macOS | arm64 | `intentional-macos-arm64.tar.gz` | `@wyrd-company/intentional-darwin-arm64` |
+| Windows | x64 | `intentional-windows-x86_64.zip` | `@wyrd-company/intentional-win32-x64` |
 
 On any other platform, install with Cargo or build from source. Cargo requires Rust 1.88 or later. The GitHub Action runs on Linux x64 and arm64 runners.
 
