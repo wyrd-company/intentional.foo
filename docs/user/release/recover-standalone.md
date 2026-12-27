@@ -27,17 +27,47 @@ If the fix requires changing code or configuration in the tagged commit, or you 
 
 ## Recover a GitHub Pages deployment
 
-Open the failed `deploy-github-pages` call and read the **deploy** or **verify** job that failed. Retry the run in **Promote release** with service approval, or in **Release** otherwise, using **Re-run failed jobs**. If only **verify** failed, GitHub reuses the successful deployment and re-runs the HTTP 2xx and optional custom checks against `page_url`. If **deploy** runs again, it re-verifies the staged archive digest and re-uploads the exact staged artifact (which requires artifact retention of at least 30 days). Retrying a protected `github-pages` deployment can require GitHub environment review again.
+Open the failed `deploy-github-pages` call and read the **download**, **deploy** or **verify** job that failed. Retry the run in **Promote release** with service approval, or in **Release** otherwise, using **Re-run failed jobs**.
+
+- If only **verify** failed, GitHub reuses the successful deployment and re-runs the HTTP 2xx and optional `github_pages_verify` checks against `page_url`.
+- If **deploy** failed, **Re-run failed jobs** reuses the `github-pages` artifact that the separate successful **download** job already verified and uploaded (which is why [artifact and log retention](adopt.md#commit-and-set-up) must be at least 30 days). Retrying a protected `github-pages` deployment can require GitHub environment review again.
+- If the uploaded `github-pages` artifact has already expired, choose **Re-run all jobs** on that run (while the draft GitHub Release and its `github-pages.tar.gz` asset are still intact) so **download** re-verifies the staged digest and regenerates the Pages artifact, or [abandon the release](#abandon-the-release) and ship a newer version.
 
 If the site itself has a defect in the tagged commit, or the staged archive is no longer available, [abandon the release](#abandon-the-release) and ship a newer version.
 
 ## Recover an infrastructure stall gate
 
-When `infra-gate-<environment>` (or the post-approval check inside a deploy workflow) fails because infrastructure has not yet been applied for the tagged commit:
+When `infra-gate-<environment>` (or the post-approval `Re-check applied infrastructure before deploying` step inside a deploy workflow) fails because infrastructure has not yet been applied for the tagged commit:
 
 1. Check the repository's infrastructure workflow runs on the default branch (for example **Terraform**). If a run is waiting for production approval, review and approve it; once it applies and runs `resume-stalled.sh <environment>`, it automatically re-runs the failed jobs of the stalled release run.
-2. If the stall log reports `refs/intentional-release/infra-applying/<environment>` with `state: "failed"`, an earlier infrastructure apply failed or lost its runner mid-apply. Inspect the live cloud state and the failed infrastructure run, repair any partial infrastructure drift, and re-run the infrastructure workflow (or run `terraform apply` and clear/advance the refs cleanly) so `refs/intentional-release/infra/<environment>` records the applied `<infra_path>` tree and `refs/intentional-release/infra-applying/<environment>` is cleared.
-3. If automatic resume did not trigger after the infrastructure marker caught up, open the stalled **Release** (or **Promote release**) run and choose **Re-run failed jobs**.
+2. If the stall log reports `refs/intentional-release/infra-applying/<environment>` in `state: failed`, an earlier infrastructure apply failed or lost its runner mid-apply. A normal Terraform workflow retry returns `proceed=false` while a failed lease is held and will not supersede it automatically. Repair the environment through the fenced `--allow-supersede` path from a clean checkout of the intended commit `<commit>`:
+   1. Confirm the original failing apply job has completely stopped in GitHub Actions and inspect live cloud state and Terraform state so no apply is still mutating `<environment>`.
+   2. Acquire a repair lease superseding the failed lease and capture its new `lease-oid`:
+
+      ```bash
+      out="$(mktemp)"
+      GITHUB_OUTPUT="$out" DEFAULT_BRANCH="<default-branch>" \
+        bash .github/actions/intentional-release/infra/begin-apply.sh "<environment>" "<infra_path>" "<commit>" --allow-supersede
+      repair_lease_oid="$(awk -F= '$1 == "lease-oid" { print $2 }' "$out")"
+      ```
+
+   3. Run `terraform apply` for `<environment>` at `<commit>` so live infrastructure matches `<commit>:<infra_path>`.
+   4. Atomically record the applied marker and clear the repair lease with the new `repair_lease_oid`:
+
+      ```bash
+      DEFAULT_BRANCH="<default-branch>" \
+        bash .github/actions/intentional-release/infra/record-applied.sh "<environment>" "<infra_path>" "<commit>" \
+        --mode=applied --lease-oid "$repair_lease_oid"
+      ```
+
+   5. Trigger automatic resume of the stalled release:
+
+      ```bash
+      bash .github/actions/intentional-release/infra/resume-stalled.sh "<environment>"
+      ```
+
+3. If a manual recovery confirms `terraform plan` has zero changes (and no lease is held), capture the current marker OID before planning (`expected_oid="$(git ls-remote origin "refs/intentional-release/infra/<environment>" | awk '{print $1}')"`) and record it with `--mode=zero-diff --expected-infra-oid="$expected_oid"` (passing an empty string if no marker existed), then run `resume-stalled.sh <environment>`.
+4. If automatic resume did not trigger after `refs/intentional-release/infra/<environment>` caught up (or if `<infra_path>` was missing from the tagged commit), open the stalled **Release** (or **Promote release**) run and choose **Re-run failed jobs**, or [abandon the release](#abandon-the-release) if the tagged commit itself must change.
 
 ## Recover an approval
 

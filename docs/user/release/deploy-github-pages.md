@@ -14,10 +14,10 @@ Use the `github-pages` deploy target in `release-chain` to deploy a static site 
 
 | Interview question | What to enter |
 | --- | --- |
-| Which release unit deploys the site? | Choose the site's release unit when the repository has several units. The interview uses the only unit in a single-unit repository. |
-| Which action builds the static site for GitHub Pages? | Enter a composite action, such as `./.github/actions/build-pages`. The action is required and writes the built site into `output-directory`. |
-| Which action smoke tests the built GitHub Pages site locally before deployment? (empty for none) | Enter a composite action, such as `./.github/actions/smoke-pages`, to inspect the extracted site before approval and deployment. Leave empty to skip local smoke tests. |
-| Which action runs extra live checks after the built-in GitHub Pages HTTP 2xx check? (empty for none) | Enter a composite action, such as `./.github/actions/verify-pages`, to check specific routes or response bodies after deployment. Leave empty to use the built-in HTTP 2xx check alone. |
+| Which release unit deploys to GitHub Pages? (`github_pages_unit`) | Choose the site's release unit when the repository has several units. The interview uses the only unit in a single-unit repository. |
+| Which action builds the static site for GitHub Pages? (`github_pages_build`) | Enter a composite action, such as `./.github/actions/build-site`. The action is required and writes the built site into `output-directory`. |
+| Which action smoke tests the staged GitHub Pages archive locally before deployment? (empty for none) (`github_pages_smoke`) | Enter a composite action, such as `./.github/actions/smoke-site`, to inspect the extracted site before approval and deployment. Leave empty to skip local smoke tests. |
+| Which action verifies the live GitHub Pages site after the built-in HTTP 2xx check? (empty for none) (`github_pages_verify`) | Enter a composite action, such as `./.github/actions/verify-site`, to check specific routes or response bodies after deployment. Leave empty to use the built-in HTTP 2xx check alone. |
 
 To hold production deployment for human acceptance, answer Yes to **Require human approval before production deployment or publishing?** Then choose the [approval path](adopt.md#set-up-approval) for your repository. With `github-environment` approval, `github-pages` is the approval environment.
 
@@ -62,7 +62,7 @@ runs:
         printf '%s\n' "$TAG" > "$OUTPUT_DIR/version.txt"
 ```
 
-After your build action completes, the chain packs `output-directory` into a deterministic tar archive (`intentional-release-github-pages.tar.gz`) and stages it on the draft GitHub Release with its SHA-256 digest. Packing refuses an empty directory, symlinks, hardlinks, device or special files, and path-traversal entries, and extraction enforces the same checks before smoke testing and deployment. The chain strips the staged archive before the GitHub Release becomes public.
+After your build action completes, the chain packs `output-directory` into a deterministic tar archive (`github-pages.tar.gz`) and stages it on the draft GitHub Release with its SHA-256 digest. Packing refuses an empty directory, symlinks, hardlinks, device or special files, and path-traversal entries, and extraction enforces the same checks before smoke testing and deployment. The chain strips the staged archive before the GitHub Release becomes public.
 
 ### Local smoke test action (optional)
 
@@ -92,13 +92,13 @@ runs:
 
 ### Live verification action (optional)
 
-After `actions/deploy-pages` publishes the site, `deploy-github-pages.yml` runs a separate `verify` job with no deployment credentials. It first polls the published `page_url` until it returns HTTP 2xx (up to two minutes). If you named a live verification action, the job runs it next with `url` and `tag`:
+After `actions/deploy-pages` publishes the site, `deploy-github-pages.yml` runs a separate `verify` job with no deployment credentials. It first polls the published `page_url` until it returns HTTP 2xx (within a strict two-minute wall-clock deadline). If you named a live verification action (`github_pages_verify`), the job runs it next with `page-url` and `tag`:
 
 ```yaml
 name: Verify GitHub Pages site
 description: Check that the live GitHub Pages site serves the expected release tag.
 inputs:
-  url:
+  page-url:
     description: Published GitHub Pages URL
     required: true
   tag:
@@ -109,7 +109,7 @@ runs:
   steps:
     - shell: bash
       env:
-        SITE_URL: ${{ inputs.url }}
+        SITE_URL: ${{ inputs.page-url }}
         TAG: ${{ inputs.tag }}
       run: |
         body="$(curl --silent --show-error --fail --max-time 20 "${SITE_URL%/}/version.txt")"
