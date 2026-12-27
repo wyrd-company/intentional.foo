@@ -73,19 +73,21 @@ For most targets, choose the release unit when the Release Model has more than o
 
 The template records these publication dependencies as `follows` in the release plan. For example, the Feature can follow both `github-release` and `npm`. It waits for the GitHub Release to go public and for npm to serve the staged tarballs when those targets participate. If the image or Feature follows npm, the chain packs the packages first and supplies them through the `npm-directory` action input. See how the workflows apply [publish target dependencies](release-chain.md#publish-target-dependencies).
 
-The interview also asks **Deploy a Cloudflare Worker?** Choose Yes to use the `cloudflare-worker` deploy target, with or without publish targets. See [Deploy a Cloudflare Worker](deploy-cloudflare-worker.md#answer-the-deployment-questions) for the remaining Worker questions.
+The interview also asks **Which deployment target does this release deploy?** (`deploy_target`, default `none`): choose `cloudflare-worker` for a module or Rust/WebAssembly Cloudflare Worker, `cloudflare-static-assets` for a Cloudflare static site, `github-pages` for a GitHub Pages static site, or `none` when the repository does not deploy. See [Deploy a Cloudflare Worker](deploy-cloudflare-worker.md#answer-the-deployment-questions) or [Deploy to GitHub Pages](deploy-github-pages.md#answer-the-deployment-questions) for the remaining deployment questions.
+
+When you select a deployment target, the interview also asks **Gate deployments behind infrastructure changes?** (`infra_gate`, default No). Answer Yes when the repository owns its cloud infrastructure beside its code (for example Terraform under `infra/`) and deployments must wait until each environment's infrastructure tree has been applied. See [Gate deployments behind infrastructure changes](gate-infrastructure.md#answer-the-infrastructure-gate-questions).
 
 Then the interview asks:
 
 - "Announce each release once every target serves it?", and if so, "Which action announces the release?"
-- The workflows of your own to run in each release as release hooks. Enter one line per hook, up to 38 hooks with a Worker or 39 otherwise, as described in [Run your workflows as release hooks](hooks.md).
+- The workflows of your own to run in each release as release hooks. Enter one line per hook, up to 38 hooks with a deployment target or 39 otherwise, as described in [Run your workflows as release hooks](hooks.md).
 - "Which workflow builds and tests each push to the default branch?" The chain cuts a release each time it succeeds for a push to the default branch.
 - "Which command brings files that follow the versions, such as a lockfile, up to date?" After `intentional apply` writes a release's new versions, files that record them, such as `Cargo.lock`, can be out of date. `version.yml` runs this command next and commits what it changes with the version commit. Answer `cargo update --workspace` for a Rust workspace, or leave it empty.
 - "Does the default branch require a pull request for every change?" If it does, each version commit lands through a release pull request, which you merge when you want to release. If it does not, the chain commits the version to the default branch itself.
 - If it does, "Should the release pull request wait until it is up to date before it merges?"
 - "Require human approval before production deployment or publishing?" (`approval`, default No). Answer Yes to pause after building, smoke testing and any pre-production deployments and live checks. Approval gates production deployment, publishing, running hooks and announcing. GHCR images, Features and Feature collection metadata are pushed under `candidate-<commit>` before approval so the smoke tests can pull them by digest. Anyone with read access to a package can pull its candidate while approval is pending. Approval gates the GHCR release tags.
 - "How should production approval be enforced?" (`approval_path`). Choose `github-environment` (the default) for a public repository or a private repository on GitHub Enterprise Cloud. Choose `service` for a private repository on GitHub Free, Pro or Team.
-- "Which GitHub environment holds production approval?" (`approval_environment`, default `production`). This question appears when you choose `github-environment` without a Worker. With a Worker, the chain uses `production`.
+- "Which GitHub environment holds production approval?" (`approval_environment`, default `production`). This question appears when you choose `github-environment` with `deploy_target: none`. With a Cloudflare deploy target, the chain uses `production`; with `github-pages`, the chain uses `github-pages`.
 
 [The release chain template](release-chain.md) describes the actions you name and what each answer writes.
 
@@ -94,7 +96,8 @@ Then the interview asks:
 Toha writes the workflows and records your answers in `.toha.json`, and the template lists the setup your answers call for. Commit what it wrote and `.toha.json`, then do the setup once:
 
 - Retire the repository's previous release and publication workflows, and any scripts only they used, so they cannot publish alongside the chain. A workflow that still needs to run in each release becomes a release hook: see [Run your workflows as release hooks](hooks.md).
-- If you chose a Worker, [configure its Wrangler file, GitHub environments and verification action](deploy-cloudflare-worker.md#configure-the-worker).
+- If you chose a Cloudflare deploy target, [configure its Wrangler file, GitHub environments and verification action](deploy-cloudflare-worker.md#configure-the-worker). If you chose GitHub Pages, [enable GitHub Pages, configure the `github-pages` environment and write your site actions](deploy-github-pages.md#enable-github-pages-and-configure-the-environment).
+- If you enabled the infrastructure stall gate, wire your infrastructure workflow to `.github/actions/intentional-release/infra/` as [Gate deployments behind infrastructure changes](gate-infrastructure.md#how-the-gate-coordinates-with-your-infrastructure-workflow) describes.
 - If you use Renovate, add the rules in [Renovate](#renovate) to your configuration.
 - Let Renovate move the Intentional CLI the chain runs, or move it by hand, as [The Intentional CLI](#the-intentional-cli) describes.
 - If your organization or repository allows only selected actions, add `wyrd-company/intentional-cli@*` to the allowed actions. Its Action installs Intentional in every workflow of the chain, and an entry for one commit would block each new pin.
@@ -138,7 +141,7 @@ Add the Trusted Publisher shortly before the first automated release. npm expire
 
 For `github-environment`, configure the environment in the repository's **Settings** → **Environments**. This path uses GitHub alone.
 
-1. Create the environment you named in the interview, `production` by default. With a Worker, use the `production` environment created for deployment.
+1. Create the environment you named in the interview, `production` by default. With a Cloudflare deploy target, use `production`; with GitHub Pages, use `github-pages`.
 2. Add at least one **Required reviewer**. Clear **Allow administrators to bypass configured protection rules** (`can_admins_bypass: false`).
 3. Under **Deployment branches and tags**, allow version tags. Select **No restriction**, or use **Selected branches and tags** with tag rules matching the release tags.
 
@@ -258,6 +261,8 @@ toha apply gh:wyrd-company/intentional-release@ca079fa07849a5c239b3b8e464dc17745
 To turn approval on or off or switch paths, use `--update --reanswer` and answer the approval questions again. Finish or [abandon any release in flight](recover-standalone.md#abandon-the-release) before switching. Follow the setup list for the new answers. When moving to service approval, change each npm and crates.io trusted publisher from `release.yml` to `promote.yml`. When leaving service approval, change each back to `release.yml`.
 
 If you already adopted `github-environment` approval with `npm` or `crates-io` before `release-chain` 0.5.11, update each package's trusted publisher on npmjs.com and each crate's trusted publisher on crates.io when you upgrade: delete any existing unscoped `release.yml` trusted publisher and create a replacement scoped to the approval environment (`production` with a Worker, otherwise `approval_environment`) so unscoped workflow runs cannot publish. After upgrading, expect GitHub's job-level required reviewer prompts for the waiting `publish-npm` and `publish-crates-io` jobs after the initial approval gate (a single review releases all jobs currently waiting on the environment).
+
+If you already adopted `release-chain` 0.5.x with `cloudflare_worker: true`, `toha apply --update` automatically migrates that answer to `deploy_target: cloudflare-worker` without re-interviewing. To switch a Cloudflare static site to `deploy_target: cloudflare-static-assets` or enable `infra_gate`, run `toha apply --update --reanswer`.
 
 If you publish to `crates-io` and hand-edited the Cargo version pin in place on an earlier template before `crates_io_cargo_version` was added in `release-chain` 0.5.11, migrate non-destructively without `--force`:
 
