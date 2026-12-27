@@ -10,7 +10,7 @@ Use the `cloudflare-worker` deploy target in `release-chain` to deploy a module 
 
 ## Answer the deployment questions
 
-[Run the template interview](adopt.md#run-the-interview) and select `cloudflare-worker` or `cloudflare-static-assets` for **Which deployment target does this release deploy?** (`deploy_target`). The answer is separate from the list of publish targets. If you already use the chain, [update the template with `--reanswer`](adopt.md#update-the-template) to add or change the deploy target. Repositories upgrading from `release-chain` 0.5.x with `cloudflare_worker: true` migrate automatically to `deploy_target: cloudflare-worker` during `toha apply --update`.
+[Run the template interview](adopt.md#run-the-interview) and select `cloudflare-worker` or `cloudflare-static-assets` for **Which deployment target does this release deploy?** (`deploy_target`). The answer is separate from the list of publish targets. If you already use the chain, [update the template with `--reanswer`](adopt.md#update-the-template) to add or change the deploy target. Repositories upgrading from `release-chain` 0.5.x with `cloudflare_worker: true` migrate automatically to `deploy_target: cloudflare-worker` when you [update the template](adopt.md#update-the-template) with `toha apply gh:wyrd-company/intentional-release#templates/release-chain . --update`.
 
 | Interview question | What to enter |
 | --- | --- |
