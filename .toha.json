@@ -66,7 +66,7 @@
         "requires_pull_requests": false,
         "targets": []
       },
-      "commit": "5cdf41a20b851ee377942590fb1005850c359f1c",
+      "commit": "f7b0a9b67a4172d26e683f3985071b3184c835eb",
       "context": {},
       "generated": "2026-12-24T23:51:30.101918496-08:00[America/Los_Angeles]",
       "parts": [],
@@ -274,8 +274,8 @@
       },
       "source": "gh:wyrd-company/intentional-release#templates/release-chain",
       "target": ".",
-      "template": "gh:wyrd-company/intentional-release@feat/static-site#templates/release-chain",
-      "template_version": "0.5.5"
+      "template": "gh:wyrd-company/intentional-release@f7b0a9b67a4172d26e683f3985071b3184c835eb#templates/release-chain",
+      "template_version": "0.5.9"
     }
   ]
 }
