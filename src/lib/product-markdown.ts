@@ -5,7 +5,7 @@
 import { getCollection } from 'astro:content';
 import { ecosystems, installs, unitOf } from '../components/site/data';
 import { units, session, around } from './home-content';
-import { TAG, ADOPT_CMD, dests, questions } from './release-content';
+import { TAG, ADOPT_CMD, dests, capabilities, questions } from './release-content';
 import { docHref } from '../components/docs/sections';
 import { components, markdownHref, pageMarkdown, type Component } from './site';
 
@@ -72,7 +72,7 @@ function releaseLines(): string[] {
     '',
     '## Stop writing release glue for every repository',
     '',
-    'One GitHub Actions run builds, tests and publishes a tagged version. It waits for npm and crates.io to serve the tested bytes when you publish there.',
+    'Build from the tagged commit, smoke-test staged packages, live-verify pre-production Cloudflare environments, optionally pause for human approval, and publish the verified artifacts or deploy production’s staged bundle.',
     '',
     '## See every step. Recover without starting over',
     '',
@@ -87,6 +87,12 @@ function releaseLines(): string[] {
     '4. **Finish the release.** If the registry wait times out, choose **Re-run failed jobs** in GitHub Actions. The successful upload carries over, and the wait runs again. Hooks that follow a registry wait for it to serve the release. The optional announcement follows publication and hooks.',
     '',
     '[Recover a release](/docs/release/recover-standalone.md).',
+    '',
+    '## One chain for every target you ship',
+    '',
+    'Pick only the targets and gates each repository needs. Publish targets ship the smoke-tested artifacts in dependency order, and Cloudflare deployments verify pre-production environments before deploying production’s staged bundle.',
+    '',
+    ...capabilities.map((c) => `- **${c.name}:** ${c.text}`),
     '',
     '## Answer questions. Get exactly the workflows you need',
     '',
