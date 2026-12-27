@@ -25,6 +25,53 @@ Open the failed `deploy-<environment>` call and read the **download**, **deploy*
 
 If the fix requires changing code or configuration in the tagged commit, or you cannot recover the original staged bundle and digest, [abandon the release](#abandon-the-release) and ship a newer version. Check which Worker versions are live and which migrations applied before deciding how to recover the application.
 
+## Recover a GitHub Pages deployment
+
+Open the failed `deploy-github-pages` call and read the **download**, **deploy** or **verify** job that failed. Retry the run in **Promote release** with service approval, or in **Release** otherwise, using **Re-run failed jobs**.
+
+- If only **verify** failed, GitHub reuses the successful deployment and re-runs the HTTP 2xx and optional `github_pages_verify` checks against `page_url`.
+- If **deploy** failed, **Re-run failed jobs** reuses the `github-pages` artifact that the separate successful **download** job already verified and uploaded (which is why [artifact and log retention](adopt.md#commit-and-set-up) must be at least 30 days). Retrying a protected `github-pages` deployment can require GitHub environment review again.
+- If the uploaded `github-pages` artifact has already expired, recovery depends on which workflow ran (GitHub permits reruns within 30 days of the original run, up to 50 reruns):
+  - In **Promote release** (service approval path), there is no `build` job. Within GitHub's 30-day rerun window while the draft GitHub Release and its `github-pages.tar.gz` asset are intact, choose **Re-run all jobs** so **download** re-verifies the existing draft archive and regenerates the `github-pages` artifact without rebuilding the site.
+  - In **Release** (GitHub environment approval or approval disabled), **Re-run all jobs** executes **build** again (rebuilding the site, replacing the draft release asset if the new build's digest differs, and re-running smoke tests and any approval wait). To avoid rebuilding an already-staged release, or once the 30-day rerun window has closed, [abandon the release](#abandon-the-release) and ship a newer version.
+
+If the site itself has a defect in the tagged commit, or the staged archive is no longer available, [abandon the release](#abandon-the-release) and ship a newer version.
+
+## Recover an infrastructure stall gate
+
+When `infra-gate-<environment>` (or the post-approval `Re-check applied infrastructure before deploying` step inside a deploy workflow) fails because infrastructure has not yet been applied for the tagged commit:
+
+1. Check the repository's infrastructure workflow runs on the default branch (for example **Terraform**). If a run is waiting for production approval, review and approve it; once it applies and runs `resume-stalled.sh <environment>`, it automatically re-runs the failed jobs of the stalled release run.
+2. If the stall log reports `refs/intentional-release/infra-applying/<environment>` in `state: failed`, an earlier infrastructure apply failed or lost its runner mid-apply. A normal Terraform workflow retry returns `proceed=false` while a failed lease is held and will not supersede it automatically. Repair the environment through the fenced `--allow-supersede` path from a clean checkout of the intended commit `<commit>`:
+   1. Confirm the original failing apply job has completely stopped in GitHub Actions and inspect live cloud state and Terraform state so no apply is still mutating `<environment>`.
+   2. Acquire a repair lease superseding the failed lease and capture its new `lease-oid`:
+
+      ```bash
+      out="$(mktemp)"
+      GITHUB_OUTPUT="$out" DEFAULT_BRANCH="<default-branch>" \
+        bash .github/actions/intentional-release/infra/begin-apply.sh "<environment>" "<infra_path>" "<commit>" --allow-supersede
+      repair_lease_oid="$(awk -F= '$1 == "lease-oid" { print $2 }' "$out")"
+      ```
+
+   3. Run `terraform apply` for `<environment>` at `<commit>` so live infrastructure matches `<commit>:<infra_path>`.
+   4. Atomically record the applied marker and clear the repair lease with the new `repair_lease_oid`:
+
+      ```bash
+      DEFAULT_BRANCH="<default-branch>" \
+        bash .github/actions/intentional-release/infra/record-applied.sh "<environment>" "<infra_path>" "<commit>" \
+        --mode=applied --lease-oid "$repair_lease_oid"
+      ```
+
+   5. Trigger automatic resume of the stalled release (requires an authenticated `gh` session—confirm with `gh auth status` or set `GH_TOKEN`—and `GITHUB_REPOSITORY` set to `<owner>/<repo>`), or open the stalled **Release** / **Promote release** run in GitHub Actions and choose **Re-run failed jobs**:
+
+      ```bash
+      GITHUB_REPOSITORY="<owner>/<repo>" \
+        bash .github/actions/intentional-release/infra/resume-stalled.sh "<environment>"
+      ```
+
+3. If a manual recovery confirms `terraform plan` has zero changes (and no lease is held), capture the current marker OID before planning (`expected_oid="$(git ls-remote origin "refs/intentional-release/infra/<environment>" | awk '{print $1}')"`) and record it with `--mode=zero-diff --expected-infra-oid="$expected_oid"` (passing an empty string if no marker existed), then trigger resume with `GITHUB_REPOSITORY="<owner>/<repo>" bash .github/actions/intentional-release/infra/resume-stalled.sh "<environment>"` (using an authenticated `gh` session) or click **Re-run failed jobs** on the stalled release run.
+4. If automatic resume did not trigger after `refs/intentional-release/infra/<environment>` caught up (or if `<infra_path>` was missing from the tagged commit), open the stalled **Release** (or **Promote release**) run and choose **Re-run failed jobs**, or [abandon the release](#abandon-the-release) if the tagged commit itself must change.
+
 ## Recover an approval
 
 With GitHub environment approval, a rejection fails the production deploy job for a Worker release or **Approve production** for other releases. Within 30 days of the original **Release** run, choose **Re-run failed jobs** on that run to ask reviewers again for the same staged build. If GitHub expires the wait after 30 days, the rerun window has already closed. [Abandon the release](#abandon-the-release) and ship a newer version.
