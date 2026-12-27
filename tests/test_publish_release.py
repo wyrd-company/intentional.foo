@@ -59,7 +59,12 @@ class PlaceTest(Workspace):
                 ("public/schemas/0.2/intent", "added"),
                 ("docs/user/changelogs/intentional.md", "added"),
                 ("docs/user/releases/intentional/0.2.0.md", "added"),
+                (".intentional/intents/publish-intentional-0.2.0.md", "added"),
             ],
+        )
+        self.assertEqual(
+            (self.repo / ".intentional/intents/publish-intentional-0.2.0.md").read_text(),
+            "---\nintentional-foo: patch\n---\n\nPublish the release notes of intentional 0.2.0.\n",
         )
         self.assertEqual(summary["branch"], "publish/intentional/0.2.0")
         self.assertEqual(summary["title"], "docs: publish intentional 0.2.0")
@@ -83,7 +88,11 @@ class PlaceTest(Workspace):
         summary = self.place(self.artifact("intentional-release-1.0.0"), component="intentional-release", version="1.0.0")
         self.assertEqual(
             [c["path"] for c in summary["changes"]],
-            ["docs/user/changelogs/intentional-release.md", "docs/user/releases/intentional-release/1.0.0.md"],
+            [
+                "docs/user/changelogs/intentional-release.md",
+                "docs/user/releases/intentional-release/1.0.0.md",
+                ".intentional/intents/publish-intentional-release-1.0.0.md",
+            ],
         )
         page = (self.repo / "docs/user/releases/intentional-release/1.0.0.md").read_text()
         self.assertIn('title: "Intentional Release 1.0.0"', page)
@@ -93,6 +102,14 @@ class PlaceTest(Workspace):
         artifact = self.artifact("intentional-0.2.0")
         self.place(artifact)
         self.assertEqual(self.place(artifact)["changes"], [])
+
+    def test_a_rerun_after_the_site_released_adds_no_intent(self) -> None:
+        artifact = self.artifact("intentional-0.2.0")
+        self.place(artifact)
+        intent = self.repo / ".intentional/intents/publish-intentional-0.2.0.md"
+        intent.unlink()
+        self.assertEqual(self.place(artifact)["changes"], [])
+        self.assertFalse(intent.exists())
 
     def test_an_explicit_date_updates_the_page(self) -> None:
         artifact = self.artifact("intentional-0.2.0")
@@ -153,7 +170,10 @@ class ChangelogVersionTest(Workspace):
     def test_an_older_line_adds_its_page_and_keeps_the_newer_changelog(self) -> None:
         self.release("0.2.1")
         summary = self.release("0.1.5")
-        self.assertEqual([c["path"] for c in summary["changes"]], ["docs/user/releases/intentional/0.1.5.md"])
+        self.assertEqual(
+            [c["path"] for c in summary["changes"]],
+            ["docs/user/releases/intentional/0.1.5.md", ".intentional/intents/publish-intentional-0.1.5.md"],
+        )
         self.assertIn('version: "0.2.1"', self.changelog())
 
     def test_a_pre_release_is_older_than_its_release(self) -> None:
@@ -370,7 +390,7 @@ class CommandLineTest(Workspace):
             "--head-oid", "b" * 40, "--output", str(payload),
         )
         self.assertEqual(code, 0)
-        self.assertEqual(len(json.loads(payload.read_text())["variables"]["input"]["fileChanges"]["additions"]), 4)
+        self.assertEqual(len(json.loads(payload.read_text())["variables"]["input"]["fileChanges"]["additions"]), 5)
 
     def test_an_error_exits_nonzero_with_a_message(self) -> None:
         code, _, err = self.run_main(

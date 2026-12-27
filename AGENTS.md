@@ -1,6 +1,6 @@
 # intentional.foo
 
-The website for `intentional`, the release command line tool, and Intentional Release, the release service: the product pages (`/` and `/release/`), the user documentation (`/docs/`) and the early preview signup for Intentional Release. It is an Astro static site, deployed to Cloudflare Pages from `main` at `https://intentional.foo`.
+The website for `intentional`, the release command line tool, and Intentional Release, the release service: the product pages (`/` and `/release/`), the user documentation (`/docs/`) and the early preview signup for Intentional Release. It is an Astro static site, released through Intentional Release to Cloudflare at `https://intentional.foo`.
 
 ## Why this exists
 

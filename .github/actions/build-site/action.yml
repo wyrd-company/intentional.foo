@@ -1,0 +1,31 @@
+name: Build the site
+description: Build the Astro site into dist/ for a release, with the release's tag in dist/version.txt.
+
+inputs:
+  environment:
+    description: The environment the build is for. Every environment gets the same site.
+    required: true
+  tag:
+    description: The tag of the release being built.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+      with:
+        node-version: 22
+        package-manager-cache: false
+    - name: Build
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag }}
+      run: |
+        pnpm install --frozen-lockfile
+        pnpm build
+        # verify-site reads this to know which release a site serves.
+        printf '%s\n' "$TAG" >dist/version.txt
+    - name: Check the built site serves every schema unchanged
+      shell: bash
+      run: python3 scripts/check_schemas.py content && python3 scripts/check_schemas.py built dist

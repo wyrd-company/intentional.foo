@@ -15,6 +15,8 @@ Subcommands:
                                  unless the one there is from a newer version
            release-notes.md   -> docs/user/releases/<component>/<version>.md,
                                  with front matter added
+           and, when any of these changed, a change intent in
+           .intentional/intents/, so that merging them releases the site.
            Writes a JSON summary of what changed, and the pull request body.
 
   payload  Build the GraphQL createCommitOnBranch request that commits the
@@ -441,6 +443,11 @@ def place(component: str, version: str, artifact: Path, repo: Path, date: str) -
     changes: list[dict[str, str]] = []
     for dest, data in planned:
         write_if_changed(repo, dest, data, changes)
+    if changes:
+        # The site deploys what a change intent releases, so the pull request
+        # carries one. The site's own release then removes it.
+        intent = f"---\n{RELEASE_UNIT}: patch\n---\n\nPublish the release notes of {COMPONENTS[component]} {version}.\n"
+        write_if_changed(repo, f"{INTENTS_DIR}/publish-{component}-{version}.md", intent.encode("utf-8"), changes)
     problems = check_repo(repo)
     if problems:
         raise PublishError("the placed files fail the site's release check: " + "; ".join(problems))
@@ -457,6 +464,8 @@ def place(component: str, version: str, artifact: Path, repo: Path, date: str) -
     }
 
 
+RELEASE_UNIT = "intentional-foo"
+INTENTS_DIR = ".intentional/intents"
 RELEASES_DIR = "docs/user/releases"
 CHANGELOGS_DIR = "docs/user/changelogs"
 

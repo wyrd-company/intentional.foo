@@ -65,7 +65,11 @@ tasks:
     desc: Check the GitHub Actions workflows and actions with actionlint and zizmor
     cmds:
       - actionlint
-      - zizmor --offline .github/
+      # The release chain's workflows and actions come from its template, whose repository reviews them. .toha.json lists them.
+      - |
+          git ls-files --cached --others --exclude-standard '.github/*.yml' |
+            grep -vxF "$(jq -r '.applications[].paths | keys[]' .toha.json)" |
+            xargs zizmor --offline
 
   lint:commit-msg:
     desc: Check a commit message follows Conventional Commits

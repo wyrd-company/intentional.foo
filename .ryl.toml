@@ -5,7 +5,19 @@
 
 # public/schemas/ holds published schemas, JSON that is never reformatted.
 # tests/schema-documents/ holds files exactly as released versions wrote them.
-exclude = ["public/schemas", "tests/schema-documents"]
+# The release-chain template writes the workflows and action listed last. Applying
+# it again would undo any formatting.
+exclude = [
+  "public/schemas",
+  "tests/schema-documents",
+  ".github/actions/intentional",
+  ".github/actions/intentional-release",
+  ".github/workflows/abandon.yml",
+  ".github/workflows/build.yml",
+  ".github/workflows/deploy-cloudflare-worker.yml",
+  ".github/workflows/release.yml",
+  ".github/workflows/version.yml",
+]
 
 [files]
 yaml = ["*.yaml", "*.yml"]

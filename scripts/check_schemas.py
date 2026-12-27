@@ -98,7 +98,7 @@ def check_content(root: Path) -> list[str]:
     return problems
 
 
-# Cloudflare Pages routing files. A _redirects rule can send a schema URL elsewhere, and a _headers rule can change how its body is read.
+# Cloudflare's routing files. A _redirects rule can send a schema URL elsewhere, and a _headers rule can change how its body is read.
 PREFIX = "/schemas/"
 # The headers each schema response must carry, and the ones that would change what a client does with the body.
 REQUIRED_HEADERS = {"content-type": "application/schema+json", "access-control-allow-origin": "*"}

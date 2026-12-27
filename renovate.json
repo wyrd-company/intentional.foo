@@ -1,19 +1,36 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "github>wyrd-company/.github:renovate-config"
+    "github>wyrd-company/.github:renovate-config",
+    "local>wyrd-company/intentional.foo//.github/intentional/renovate"
   ],
   "packageRules": [
     {
-      "description": "Keep Pages deployment on Node 22 until both deployment paths are verified on a newer major.",
+      "description": "Keep the site's build on Node 22 until it is verified on a newer major.",
       "matchDepNames": [
         "node"
       ],
       "matchFileNames": [
-        ".github/actions/deploy-cf-pages/action.yml",
-        ".github/actions/deploy-gh-pages/action.yml"
+        ".github/actions/build-site/action.yml"
       ],
       "allowedVersions": "<23"
+    },
+    {
+      "description": "The release-chain template owns the Node.js version in the workflows it writes.",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchDepTypes": [
+        "uses-with"
+      ],
+      "matchPackageNames": [
+        "actions/node-versions"
+      ],
+      "matchFileNames": [
+        ".github/workflows/build.yml",
+        ".github/workflows/deploy-cloudflare-worker.yml"
+      ],
+      "enabled": false
     }
   ],
   "customManagers": [

@@ -12,7 +12,9 @@ The tasks are in `Taskfile.yml`: `task` lists them, `task install` sets up, `tas
 
 ## Deploy
 
-Deployment runs from `.github/workflows/cd.yml` on pushes to `main`, to the target the `DEPLOY_TARGET` repository variable names. It is `cf_pages` for Cloudflare Pages, which needs the `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_PROJECT_ID` and `CLOUDFLARE_PAGES_API_TOKEN` repository secrets. The other target the workflow supports is `gh_pages`.
+The site deploys through [Intentional Release](https://intentional.foo/docs/release/), the release chain it documents. Merging a pull request that carries a change intent makes a release: the chain builds the site once for each environment, deploys it to `staging.intentional.foo`, checks it there with [`verify-site`](.github/actions/verify-site/action.yml), then deploys and checks `intentional.foo`. A merge with no intent deploys nothing. The chain's workflows come from a template, so change them by applying it again, as [Adopt a repository](https://intentional.foo/docs/release/adopt/#update-the-template) says.
+
+Cloudflare serves the site as a Worker that has only files, configured in [`wrangler.json`](wrangler.json). The GitHub environments `staging` and `production` each hold the secret `CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Credits
 

@@ -16,6 +16,8 @@ The components are `intentional`, the command line tool in [wyrd-company/intenti
    | `CHANGELOG.md` | `docs/user/changelogs/<component>.md`, with front matter `component` and `version` added, unless the changelog there is from a newer release (see below) |
    | `release-notes.md` | `docs/user/releases/<component>/<version>.md`, with front matter `component`, `version`, `date` and `title` added |
 
+   When any of these files changed, the script also writes a change intent, `.intentional/intents/publish-<component>-<version>.md`, because the site deploys only what an intent releases. Merging the pull request then releases the site with the new pages and schemas.
+
 4. Commits the files through the GitHub API, so GitHub signs the commit as the App, as one commit on top of `main`. It makes the commit on a temporary branch, `publish-tmp/<component>/<version>/<run id>-<attempt>`, then, in one atomic update, points the branch `publish/<component>/<version>` at it and deletes the temporary branch.
 5. Opens a pull request against `main`, or updates the open one from that branch of wyrd-company/intentional.foo, and returns its URL. A pull request from a fork's branch of the same name is never taken for it.
 
