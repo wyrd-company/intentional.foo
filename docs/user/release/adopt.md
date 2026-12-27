@@ -70,7 +70,7 @@ The interview also asks **Deploy a Cloudflare Worker?** Choose Yes to use the `c
 Then the interview asks:
 
 - "Announce each release once every target serves it?", and if so, "Which action announces the release?"
-- The workflows of your own to run in each release as release hooks. Enter one line per hook, up to 39 hooks with a Worker or 40 otherwise, as described in [Run your workflows as release hooks](hooks.md).
+- The workflows of your own to run in each release as release hooks. Enter one line per hook, up to 38 hooks with a Worker or 39 otherwise, as described in [Run your workflows as release hooks](hooks.md).
 - "Which workflow builds and tests each push to the default branch?" The chain cuts a release each time it succeeds for a push to the default branch.
 - "Which command brings files that follow the versions, such as a lockfile, up to date?" After `intentional apply` writes a release's new versions, files that record them, such as `Cargo.lock`, can be out of date. `version.yml` runs this command next and commits what it changes with the version commit. Answer `cargo update --workspace` for a Rust workspace, or leave it empty.
 - "Does the default branch require a pull request for every change?" If it does, each version commit lands through a release pull request, which you merge when you want to release. If it does not, the chain commits the version to the default branch itself.
@@ -95,8 +95,8 @@ Toha writes the workflows and records your answers in `.toha.json`, and the temp
 - When you named a build's archive, have the smoke test action test the folder in its input `archive-directory`, where the chain extracted the archive, instead of extracting it again.
 - When you chose the rehearsal, have the build action take the input `rehearsal`, `false` by default, and skip any check that needs a version tag when it is `true`.
 - If you enabled approval, finish the [approval setup](#set-up-approval) before merging or enabling the release workflows.
-- On crates.io, add a trusted publisher for this repository to each crate. Name the calling workflow `promote.yml` for service approval or `release.yml` for GitHub environment approval and releases without approval.
-- On npmjs.com, add a Trusted Publisher to each package. For a brand-new package, follow [First-publish bootstrap for npm](#first-publish-bootstrap-for-npm) to create the package first.
+- On crates.io, add a trusted publisher for this repository to each crate. Name the calling workflow `promote.yml` for service approval or `release.yml` for GitHub environment approval and releases without approval. With `github-environment` approval, also specify the approval environment (`production` with a Worker, otherwise `approval_environment`), and delete or replace any existing unscoped `release.yml` trusted publisher so unscoped runs cannot publish.
+- On npmjs.com, add a Trusted Publisher to each package. For a brand-new package, follow [First-publish bootstrap for npm](#first-publish-bootstrap-for-npm) to create the package first. With `github-environment` approval, also specify the approval environment (`production` with a Worker, otherwise `approval_environment`), and delete or replace any existing unscoped `release.yml` trusted publisher so unscoped runs cannot publish.
 - If you chose an npm build recipe, have it write one `npm pack` tarball per selected package of the release unit directly into `output-directory`, using the supplied `version`. Follow the filename convention in the [npm workflow reference](release-chain.md#npm).
 - For crates.io, keep `.cargo/config.toml` and `.cargo/config` out of the repository's root. Wait for the `Cargo config` check to pass before merging a pull request. On the release pull request route, make it required in the default branch's rules after its first run. If `version.yml` commits versions straight to the default branch, leave the check optional so it can push those commits. The [crates.io publisher](release-chain.md#cratesio) checks again on the tagged commit.
 - For Homebrew, save an SSH key with write access to the tap as the Actions secret `FORMULAE_PUBLISH_KEY`. It can be an organization secret shared by every product that publishes to the tap, so the tap needs no deploy key for each repository. If you answered that the tap takes changes only through pull requests, save a token that can write its contents and pull requests as `FORMULAE_PUBLISH_TOKEN` instead, as [Homebrew tap](release-chain.md#a-tap-that-takes-pull-requests-only) describes.
@@ -120,7 +120,7 @@ npmjs.com lets you add a Trusted Publisher only from an existing package's setti
    npm publish --access public --registry=https://registry.npmjs.org/
    ```
 
-3. Open the package's **Settings** on npmjs.com and add a GitHub Actions **Trusted Publisher**. Enter the GitHub owner and repository, choose `promote.yml` for service approval or `release.yml` for GitHub environment approval and releases without approval, and allow `npm publish`. Use the workflow that calls `publish-npm.yml`. See the registry setup steps in [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/).
+3. Open the package's **Settings** on npmjs.com and add a GitHub Actions **Trusted Publisher**. Enter the GitHub owner and repository, choose `promote.yml` for service approval or `release.yml` for GitHub environment approval and releases without approval, and allow `npm publish`. With `github-environment` approval, also enter the approval environment (`production` with a Worker, otherwise `approval_environment`), and delete or replace any existing unscoped `release.yml` trusted publisher so unscoped runs cannot publish. Use the workflow that calls `publish-npm.yml`. See the registry setup steps in [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/).
 
 Add the Trusted Publisher shortly before the first automated release. npm expires it if unused for two days. If it expires, delete it and create it again, then [re-run any failed jobs](recover-standalone.md#retry-the-failed-jobs) within two days. The publisher uses GitHub Actions OIDC for releases, with no long-lived `NPM_TOKEN` in Actions.
 
@@ -134,9 +134,11 @@ For `github-environment`, configure the environment in the repository's **Settin
 
 `version.yml` checks for the named environment and at least one required reviewer before it tags a release. `release.yml` checks again before building. Configure administrator bypass and the tag policy in GitHub as part of setup.
 
+When a repository with `github-environment` approval publishes to `npm` or `crates-io`, `publish-npm.yml` and `publish-crates-io.yml` also run in that approval environment so the registries can enforce the environment claim on the GitHub Actions OIDC token. Because GitHub enforces required reviewers per job, those publish jobs wait on the approval environment after the initial gate (**Approve production** or the Worker production deploy); a single review releases every job currently waiting on that environment (when both `crates-io` and `npm` participate, approving once both publish jobs are waiting releases both together, whereas approving before `publish-npm` finishes downloading staged files releases `publish-crates-io` first and leaves `publish-npm` waiting for another review).
+
 Service approval requires early preview access for the GitHub user or organization that owns the repository. If you see `account-not-allowed` in the release log, that account does not have access. [Sign up for early preview updates](/release/#s-join-h) to hear when your repositories can join.
 
-Once you have access, install the [Intentional Release GitHub App](https://github.com/apps/intentional-release) on the repository. It needs repository permissions **Actions: write**, **Checks: write** and **Metadata: read**.
+Once you have access, install the [Intentional Release GitHub App](https://github.com/apps/intentional-release) on the repository. It needs repository permissions **Actions: write**, **Checks: write** and **Metadata: read**. When a release waits for review, the **Intentional Release** check run shows the Phase 1 build run link, the staged file digests, and—when supplied by the workflow—the draft GitHub Release link (falling back to the repository's GitHub Releases page when omitted) and an inline release-notes summary (when it fits within the check-run size limit); if the approval service is configured with `APPROVAL_NOTIFICATION_WEBHOOK_URL` (an HTTPS Discord- or Slack-compatible webhook), it also sends an approval-wait notification with the check-run and build-run links plus the draft release link and summary when supplied.
 
 If you installed the App before your account had access, the service did not register the repository, and re-running the release alone fails with `unregistered-repository`. Register it:
 
@@ -221,6 +223,15 @@ toha apply gh:wyrd-company/intentional-release@ca079fa07849a5c239b3b8e464dc17745
 ```
 
 To turn approval on or off or switch paths, use `--update --reanswer` and answer the approval questions again. Finish or [abandon any release in flight](recover-standalone.md#abandon-the-release) before switching. Follow the setup list for the new answers. When moving to service approval, change each npm and crates.io trusted publisher from `release.yml` to `promote.yml`. When leaving service approval, change each back to `release.yml`.
+
+If you already adopted `github-environment` approval with `npm` or `crates-io` before `release-chain` 0.5.11, update each package's trusted publisher on npmjs.com and each crate's trusted publisher on crates.io when you upgrade: delete any existing unscoped `release.yml` trusted publisher and create a replacement scoped to the approval environment (`production` with a Worker, otherwise `approval_environment`) so unscoped workflow runs cannot publish. After upgrading, expect GitHub's job-level required reviewer prompts for the waiting `publish-npm` and `publish-crates-io` jobs after the initial approval gate (a single review releases all jobs currently waiting on the environment).
+
+If you publish to `crates-io` and hand-edited the Cargo version pin in place on an earlier template before `crates_io_cargo_version` was added in `release-chain` 0.5.11, migrate non-destructively without `--force`:
+
+1. Restore only the previously generated Cargo pin lines (`toolchain:`, `CARGO_VERSION:`, and any versioned `Set up Cargo` step name) in `.github/workflows/build.yml`, `.github/workflows/smoke.yml`, and `.github/workflows/publish-crates-io.yml`.
+2. Commit those restored lines (`toha apply --update` refuses uncommitted changes).
+3. Run `toha apply --update` (with `--reanswer` if needed) with `crates_io_cargo_version` set to your custom pin (or empty to follow the template's pinned Cargo version).
+4. Verify that no conflict markers remain before committing the update.
 
 ### Add another npm package
 
