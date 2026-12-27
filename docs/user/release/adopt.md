@@ -138,7 +138,7 @@ When a repository with `github-environment` approval publishes to `npm` or `crat
 
 Service approval requires early preview access for the GitHub user or organization that owns the repository. If you see `account-not-allowed` in the release log, that account does not have access. [Sign up for early preview updates](/release/#s-join-h) to hear when your repositories can join.
 
-Once you have access, install the [Intentional Release GitHub App](https://github.com/apps/intentional-release) on the repository. It needs repository permissions **Actions: write**, **Checks: write** and **Metadata: read**.
+Once you have access, install the [Intentional Release GitHub App](https://github.com/apps/intentional-release) on the repository. It needs repository permissions **Actions: write**, **Checks: write** and **Metadata: read**. When a release waits for review, the **Intentional Release** check run shows the Phase 1 build run link, the draft GitHub Release link, an inline release-notes summary and the staged file digests; if the approval service is configured with `APPROVAL_NOTIFICATION_WEBHOOK_URL` (an HTTPS Discord- or Slack-compatible webhook), it also sends an approval-wait notification with those links and summary.
 
 If you installed the App before your account had access, the service did not register the repository, and re-running the release alone fails with `unregistered-repository`. Register it:
 
@@ -224,4 +224,11 @@ toha apply gh:wyrd-company/intentional-release@ca079fa07849a5c239b3b8e464dc17745
 
 To turn approval on or off or switch paths, use `--update --reanswer` and answer the approval questions again. Finish or [abandon any release in flight](recover-standalone.md#abandon-the-release) before switching. Follow the setup list for the new answers. When moving to service approval, change each npm and crates.io trusted publisher from `release.yml` to `promote.yml`. When leaving service approval, change each back to `release.yml`.
 
-If you already adopted `github-environment` approval with `npm` or `crates-io` before `release-chain` 0.5.10, update each package's trusted publisher on npmjs.com and each crate's trusted publisher on crates.io when you upgrade: delete any existing unscoped `release.yml` trusted publisher and create a replacement scoped to the approval environment (`production` with a Worker, otherwise `approval_environment`) so unscoped workflow runs cannot publish. After upgrading, expect GitHub's job-level required reviewer prompts for the waiting `publish-npm` and `publish-crates-io` jobs after the initial approval gate.
+If you already adopted `github-environment` approval with `npm` or `crates-io` before `release-chain` 0.6.0, update each package's trusted publisher on npmjs.com and each crate's trusted publisher on crates.io when you upgrade: delete any existing unscoped `release.yml` trusted publisher and create a replacement scoped to the approval environment (`production` with a Worker, otherwise `approval_environment`) so unscoped workflow runs cannot publish. After upgrading, expect GitHub's job-level required reviewer prompts for the waiting `publish-npm` and `publish-crates-io` jobs after the initial approval gate.
+
+If you publish to `crates-io` and hand-edited the Cargo version pin in place on an earlier template before `crates_io_cargo_version` was added in `release-chain` 0.6.0, migrate non-destructively without `--force`:
+
+1. Restore only the previously generated Cargo pin lines (`toolchain:`, `CARGO_VERSION:`, and any versioned `Set up Cargo` step name) in `.github/workflows/build.yml`, `.github/workflows/smoke.yml`, and `.github/workflows/publish-crates-io.yml`.
+2. Commit those restored lines (`toha apply --update` refuses uncommitted changes).
+3. Run `toha apply --update` (with `--reanswer` if needed) with `crates_io_cargo_version` set to your custom pin (or empty to follow the template's pinned Cargo version).
+4. Verify that no conflict markers remain before committing the update.
