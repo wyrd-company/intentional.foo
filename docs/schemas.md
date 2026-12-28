@@ -40,14 +40,15 @@ The `0.6/config` and `0.6/init-plan` fixtures come from initializing a repositor
 
 ## Addresses not written by any release
 
-Released versions never wrote these, so they are not required. The first four are still served because the tool's schemas and Intentional Release name them, or to keep a retired address frozen.
+Released versions never wrote these, so they are not required. The rows marked Served are still served because the tool's schemas and Intentional Release name them, or to keep a retired address frozen.
 
 | Address | Why served or not |
 |---|---|
 | `0.2/change-intent`, `0.2/tag-record` | Served. The `$id` of schemas that `0.5.0` and later embed, but no code writes them into a file. Each is the same blob in every tag from `0.5.0` to `0.6.2`, served as it is. |
 | `release-approval/1` | Served (frozen). The v1 `$id` of Intentional Release's approval service and standalone plan schema, `docs/specifications/release-approval.schema.v1.json` on `wyrd-company/intentional-release` (publish-only and `cloudflare-worker` plans). Kept frozen at this address under the schema immutability rule. |
 | `release-approval/2` | Served (frozen). The v2 `$id` of Intentional Release's approval service and standalone plan schema, `docs/specifications/release-approval.schema.v2.json` on `wyrd-company/intentional-release`, extending `release-approval/1` with `github-pages` deployment plans. Kept frozen at this address under the schema immutability rule. |
-| `release-approval/3` | Served. The v3 `$id` of Intentional Release's approval service and standalone plan schema, `docs/specifications/release-approval.schema.v3.json` on `wyrd-company/intentional-release`, extending `release-approval/2` with `pypi` and `nuget` publish targets and served from a byte-identical copy in this repository. |
+| `release-approval/3` | Served (frozen). The v3 `$id` of Intentional Release's approval service and standalone plan schema, `docs/specifications/release-approval.schema.v3.json` on `wyrd-company/intentional-release`, extending `release-approval/2` with `pypi` and `nuget` publish targets. Kept frozen at this address under the schema immutability rule. |
+| `release-approval/4` | Served. The v4 `$id` of Intentional Release's approval service and standalone plan schema, `docs/specifications/release-approval.schema.v4.json` on `wyrd-company/intentional-release`, extending `release-approval/3` with `scoop`, `winget` and `chocolatey` Windows package manager publish targets and served from a byte-identical copy in this repository. |
 | `release-messages/1` | Served (frozen). The retired saga message schema of Intentional Release, removed in `wyrd-company/intentional-release#156` and superseded by `release-approval/1`. Kept frozen at this address under the schema immutability rule. |
 | `release-plan.yml`, `tag-record.yml` (`0.1.2` to `0.4.1`) | Not served. Only the `$id` of the schema files of those tags, and the code never wrote them. |
 | `change-intent.yml` (`0.5.0` to `0.6.2`) | Not served. An unused constant, and no schema ever had it as `$id`. |
