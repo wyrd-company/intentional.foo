@@ -24,7 +24,7 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@owenlamont/ryl": "^0.30.0",
+    "@owenlamont/ryl": "^0.31.0",
     "@wyrd-company/intentional": "0.6.1",
     "ajv": "8.20.0",
     "fast-xml-parser": "5.12.1",

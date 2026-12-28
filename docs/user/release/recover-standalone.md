@@ -19,11 +19,63 @@ A run that ends in `startup_failure` cannot be retried because no jobs started. 
 
 GitHub allows up to 50 reruns within 30 days of the original run. A rerun can also fail if a required artifact has expired or the staged draft was changed. Keep [artifact and log retention](adopt.md#commit-and-set-up) at 30 days or more.
 
+## Recover a PyPI or NuGet publish
+
+- **PyPI (`publish-pypi.yml`).** If `publish` failed because the Trusted Publisher was missing or named the wrong workflow/environment, update the Trusted Publisher on PyPI (or TestPyPI) to name `publish-pypi.yml` (and the approval environment on `github-environment`), then choose **Re-run failed jobs**. Files PyPI already serves with the staged SHA-256 are skipped automatically. If `served` timed out waiting for PEP 691 propagation, **Re-run failed jobs** retries `served` alone without uploading again. If PyPI lists a staged file with different bytes or as yanked, yank the release on PyPI, [abandon the release](#abandon-the-release) and ship a newer version.
+- **NuGet (`publish-nuget.yml`).** If `publish` failed because `vars.NUGET_USER` was unset, the NuGet.org policy creator changed, or the seven-day temporary policy window expired, update `NUGET_USER` in GitHub Settings or renew the Trusted Publishing policy on NuGet.org (`publish-nuget.yml`), then choose **Re-run failed jobs** without burning a tag. If a `.snupkg` symbol push failed closed after five minutes of HTTP 409 Conflict (pending symbol validation on NuGet.org), wait for NuGet.org validation to complete and choose **Re-run failed jobs** (already-served `.nupkg` packages are skipped while the `.snupkg` is re-submitted). If `served` timed out past fifteen minutes, **Re-run failed jobs** waits again without re-pushing. If `dotnet nuget verify --all` or the ZIP entry comparison (excluding `.signature.p7s`) reports a mismatch, unlist the version on NuGet.org, [abandon the release](#abandon-the-release) and ship a newer version.
+
 ## Recover a Worker deployment
 
 Open the failed `deploy-<environment>` call and read the **download**, **deploy** or **verify** job that failed. Retry pre-production jobs in **Release**. Retry production in **Promote release** with service approval, or in **Release** otherwise. Fix the problem and choose **Re-run failed jobs** in that run. If only **verify** failed, it reuses the successful deploy's version ID. If **deploy** runs again, it checks the active Worker tag. A match skips migrations and upload, then the live check runs. Otherwise the deploy applies only pending migrations before uploading. Retrying the protected production deploy job can require GitHub review again.
 
 If the fix requires changing code or configuration in the tagged commit, or you cannot recover the original staged bundle and digest, [abandon the release](#abandon-the-release) and ship a newer version. Check which Worker versions are live and which migrations applied before deciding how to recover the application.
+
+## Recover a GitHub Pages deployment
+
+Open the failed `deploy-github-pages` call and read the **download**, **deploy** or **verify** job that failed. Retry the run in **Promote release** with service approval, or in **Release** otherwise, using **Re-run failed jobs**.
+
+- If only **verify** failed, GitHub reuses the successful deployment and re-runs the HTTP 2xx and optional `github_pages_verify` checks against `page_url`.
+- If **deploy** failed, **Re-run failed jobs** reuses the `github-pages` artifact that the separate successful **download** job already verified and uploaded (which is why [artifact and log retention](adopt.md#commit-and-set-up) must be at least 30 days). Retrying a protected `github-pages` deployment can require GitHub environment review again.
+- If the uploaded `github-pages` artifact has already expired, recovery depends on which workflow ran (GitHub permits reruns within 30 days of the original run, up to 50 reruns):
+  - In **Promote release** (service approval path), there is no `build` job. Within GitHub's 30-day rerun window while the draft GitHub Release and its `github-pages.tar.gz` asset are intact, choose **Re-run all jobs** so **download** re-verifies the existing draft archive and regenerates the `github-pages` artifact without rebuilding the site.
+  - In **Release** (GitHub environment approval or approval disabled), **Re-run all jobs** executes **build** again (rebuilding the site, replacing the draft release asset if the new build's digest differs, and re-running smoke tests and any approval wait). To avoid rebuilding an already-staged release, or once the 30-day rerun window has closed, [abandon the release](#abandon-the-release) and ship a newer version.
+
+If the site itself has a defect in the tagged commit, or the staged archive is no longer available, [abandon the release](#abandon-the-release) and ship a newer version.
+
+## Recover an infrastructure stall gate
+
+When `infra-gate-<environment>` (or the post-approval `Re-check applied infrastructure before deploying` step inside a deploy workflow) fails because infrastructure has not yet been applied for the tagged commit:
+
+1. Check the repository's infrastructure workflow runs on the default branch (for example **Terraform**). If a run is waiting for production approval, review and approve it; once it applies and runs `resume-stalled.sh <environment>`, it automatically re-runs the failed jobs of the stalled release run.
+2. If the stall log reports `refs/intentional-release/infra-applying/<environment>` in `state: failed`, an earlier infrastructure apply failed or lost its runner mid-apply. A normal Terraform workflow retry returns `proceed=false` while a failed lease is held and will not supersede it automatically. Repair the environment through the fenced `--allow-supersede` path from a clean checkout of the intended commit `<commit>`:
+   1. Confirm the original failing apply job has completely stopped in GitHub Actions and inspect live cloud state and Terraform state so no apply is still mutating `<environment>`.
+   2. Acquire a repair lease superseding the failed lease and capture its new `lease-oid`:
+
+      ```bash
+      out="$(mktemp)"
+      GITHUB_OUTPUT="$out" DEFAULT_BRANCH="<default-branch>" \
+        bash .github/actions/intentional-release/infra/begin-apply.sh "<environment>" "<infra_path>" "<commit>" --allow-supersede
+      repair_lease_oid="$(awk -F= '$1 == "lease-oid" { print $2 }' "$out")"
+      ```
+
+   3. Run `terraform apply` for `<environment>` at `<commit>` so live infrastructure matches `<commit>:<infra_path>`.
+   4. Atomically record the applied marker and clear the repair lease with the new `repair_lease_oid`:
+
+      ```bash
+      DEFAULT_BRANCH="<default-branch>" \
+        bash .github/actions/intentional-release/infra/record-applied.sh "<environment>" "<infra_path>" "<commit>" \
+        --mode=applied --lease-oid "$repair_lease_oid"
+      ```
+
+   5. Trigger automatic resume of the stalled release (requires an authenticated `gh` session—confirm with `gh auth status` or set `GH_TOKEN`—and `GITHUB_REPOSITORY` set to `<owner>/<repo>`), or open the stalled **Release** / **Promote release** run in GitHub Actions and choose **Re-run failed jobs**:
+
+      ```bash
+      GITHUB_REPOSITORY="<owner>/<repo>" \
+        bash .github/actions/intentional-release/infra/resume-stalled.sh "<environment>"
+      ```
+
+3. If a manual recovery confirms `terraform plan` has zero changes (and no lease is held), capture the current marker OID before planning (`expected_oid="$(git ls-remote origin "refs/intentional-release/infra/<environment>" | awk '{print $1}')"`) and record it with `--mode=zero-diff --expected-infra-oid="$expected_oid"` (passing an empty string if no marker existed), then trigger resume with `GITHUB_REPOSITORY="<owner>/<repo>" bash .github/actions/intentional-release/infra/resume-stalled.sh "<environment>"` (using an authenticated `gh` session) or click **Re-run failed jobs** on the stalled release run.
+4. If automatic resume did not trigger after `refs/intentional-release/infra/<environment>` caught up (or if `<infra_path>` was missing from the tagged commit), open the stalled **Release** (or **Promote release**) run and choose **Re-run failed jobs**, or [abandon the release](#abandon-the-release) if the tagged commit itself must change.
 
 ## Recover an approval
 

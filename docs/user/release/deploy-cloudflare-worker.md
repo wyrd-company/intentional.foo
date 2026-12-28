@@ -6,11 +6,11 @@ order: 4
 early-preview: true
 ---
 
-Use the `cloudflare-worker` deploy target in `release-chain` 0.5.0 to deploy a module Worker. From 0.5.6 it also deploys a [static site](#deploy-a-static-site), such as one Astro builds. Start with a repository that has a release unit for the Worker and meets the prerequisites in [Adopt a repository](adopt.md#before-you-start). Your GitHub plan must support [environment secrets for your repository's visibility](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
+Use the `cloudflare-worker` deploy target in `release-chain` to deploy a module or Rust/WebAssembly Cloudflare Worker, or `cloudflare-static-assets` to deploy a [static site](#deploy-a-static-site), such as one Astro builds. Start with a repository that has a release unit for the Worker and meets the prerequisites in [Adopt a repository](adopt.md#before-you-start). Your GitHub plan must support [environment secrets for your repository's visibility](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
 
 ## Answer the deployment questions
 
-[Run the template interview](adopt.md#run-the-interview) and answer Yes to **Deploy a Cloudflare Worker?** The answer is separate from the list of publish targets. If you already use the chain, [update the template with `--reanswer`](adopt.md#update-the-template) to add the Worker.
+[Run the template interview](adopt.md#run-the-interview) and select `cloudflare-worker` or `cloudflare-static-assets` for **Which deployment target does this release deploy?** (`deploy_target`). The answer is separate from the list of publish targets. If you already use the chain, [update the template with `--reanswer`](adopt.md#update-the-template) to add or change the deploy target. Repositories upgrading from `release-chain` 0.5.x with `cloudflare_worker: true` migrate automatically to `deploy_target: cloudflare-worker` when you [update the template](adopt.md#update-the-template) with `toha apply gh:wyrd-company/intentional-release#templates/release-chain . --update`.
 
 | Interview question | What to enter |
 | --- | --- |
@@ -31,9 +31,15 @@ To hold production for human acceptance, answer Yes to **Require human approval 
 
 Wrangler bundles the Worker for each environment using the original configuration, so a custom `build.command` runs at build time without the deploy token. The chain stages the bundle with a deployment copy of the config. It strips `build` from the top level and every environment in that copy, then deploys with `--no-bundle`. Keep dependency installation, code generation and asset preparation in the build.
 
+If your Worker depends on repository-owned infrastructure (such as Terraform custom domains, D1 databases or R2 buckets under `infra/`), answer Yes to **Gate deployments behind infrastructure changes?** and follow [Gate deployments behind infrastructure changes](gate-infrastructure.md).
+
+## Deploy a Rust or WebAssembly Worker
+
+Workers built with Rust and `wasm-bindgen --target web` (such as `workers-rs` / `worker-build` projects) compile to a JavaScript entrypoint beside one or more `.wasm` sidecar modules. Select `cloudflare-worker` for `deploy_target`, run the Rust and WASM build inside your Worker preparation action (so compilation happens in `build.yml` with zero Cloudflare deploy credentials), and keep `find_additional_modules` enabled (`true`) in your Wrangler configuration so Wrangler discovers and packages every statically imported `.wasm` sidecar when bundling. The staged bundle carries the entrypoint and every `.wasm` sidecar together, and `deploy-cloudflare-worker.yml` uploads the complete bundle with `--no-bundle` without re-running Cargo or `worker-build`.
+
 ## Deploy a static site
 
-Cloudflare serves a static site as a Worker that has only files. Answer Yes to **Deploy a Cloudflare Worker?** and give the site a Wrangler file that names the built files in `assets.directory` and has no `main`. For an Astro site:
+Cloudflare serves a static site as a Worker that has only files. Select `cloudflare-static-assets` for **Which deployment target does this release deploy?** and give the site a Wrangler file that names the built files in `assets.directory` and has no `main`. For an Astro site:
 
 ```json
 {
@@ -94,7 +100,7 @@ If Cloudflare Pages already serves a domain in such a zone, the first production
 3. Under **Deployment branches and tags**, allow the release dispatch tags in every environment. In a repository with several release units, the dispatch tag can belong to another unit. Include those tags in your rules too.
 4. Leave required reviewers unset for pre-production. With GitHub environment approval, [set up reviewers and disable administrator bypass](adopt.md#set-up-approval) on `production`. With the service path or approval disabled, leave required reviewers unset on `production` too.
 
-Commit the rendered workflows and your actions, retire competing deploy workflows, and keep artifact and log retention at 30 days or more. If you use Renovate, [exclude `.github/intentional/wrangler/`](adopt.md#renovate) so the template manages the Wrangler toolchain.
+Commit the rendered workflows and your actions, retire competing deploy workflows, and keep artifact and log retention at 30 days or more. If you use Renovate, [extend the generated preset](adopt.md#renovate) so the template manages the Wrangler toolchain and the Node.js version.
 
 ## Write the live verification action
 

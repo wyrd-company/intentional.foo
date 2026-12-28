@@ -9,7 +9,7 @@ The release chain template writes the release plan and the workflows that cut, b
 
 ## Standalone chain
 
-The standalone chain publishes to GitHub Releases, Homebrew taps, Linux packages (APT, RPM and AUR), GitHub Actions floating major version tags, npm, crates.io and GitHub Container Registry (GHCR). The GHCR targets publish container images and Dev Container Features. The chain can also deploy a Cloudflare Worker or static site. Publish targets are optional. `version.yml` cuts the release and starts `release.yml` at the tag. That run calls `build.yml` to verify, build and stage the release. Configuring a publish target generates `smoke.yml`. The release calls it for each target that participates, so a release whose units have no publish target, such as a docs-only release, reaches its hooks without running smoke tests. If you enabled approval, the chain waits for it before deploying to production, publishing or running hooks. Every completed release ends with a [published GitHub Release](#github-release). The announcement, when configured, comes last. The interview accepts up to 38 release hooks with a Worker or 39 otherwise.
+The standalone chain publishes to GitHub Releases, Homebrew taps, Linux packages (APT, RPM and AUR), GitHub Actions floating major version tags, npm, crates.io, PyPI (or TestPyPI), NuGet.org and GitHub Container Registry (GHCR). The GHCR targets publish container images and Dev Container Features. The chain can also deploy a Cloudflare Worker, a Cloudflare static site or a GitHub Pages site, and can gate deployments behind repository-owned infrastructure changes. Publish targets are optional. `version.yml` cuts the release and starts `release.yml` at the tag. That run calls `build.yml` to verify, build and stage the release. Configuring a publish target or a GitHub Pages local smoke action generates `smoke.yml`. The release calls it for each target that participates, so a release whose units have no publish target and no Pages smoke action, such as a docs-only release, reaches its hooks without running smoke tests. If you enabled approval, the chain waits for it before deploying to production, publishing or running hooks. Every completed release ends with a [published GitHub Release](#github-release). The announcement, when configured, comes last. The interview accepts up to 36 release hooks with a deploy target or 37 otherwise.
 
 On public repositories, `build.yml` adds a GitHub build attestation for each staged file and pushes OCI build provenance attestations for staged container images, Features and Feature collection metadata. Verify a downloaded file's attestation with the file path and GitHub repository:
 
@@ -23,7 +23,7 @@ See [Recover a standalone release](recover-standalone.md) for failures.
 
 The release holds `intentional-release/in-flight` while it waits for approval. Later intents stay pending and no runner is active during the wait. With approval off, **Release** proceeds from build and any smoke tests through any configured deployments to publishers and hooks. For both GHCR targets, `build.yml` pushes `candidate-<commit>` before approval so `smoke.yml` can pull it by digest. Anyone who can read the package can pull its candidate while approval is pending. Approval gates promoting the verified digests to the release tags.
 
-- **GitHub environment** (`github-environment`). In **Actions**, open the waiting **Release** run. For a release that carries the Worker, the production deploy job is the gate. For other releases, the run waits at **Approve production**. A required reviewer selects **Review deployments**, selects the environment and approves the deployment. The same run continues. When the repository publishes to `npm` or `crates-io`, those publishing jobs also enter the approval environment so the registries can enforce the environment claim on the GitHub Actions OIDC token; because GitHub enforces required reviewers per job, those publish jobs also wait on the approval environment after the initial gate. A single review releases every job currently waiting on that environment: when both `crates-io` and `npm` participate, approving once both publish jobs are waiting releases both together, whereas approving while `publish-npm` is still downloading staged files releases `publish-crates-io` first and leaves `publish-npm` waiting for another review. GitHub records every review on the run.
+- **GitHub environment** (`github-environment`). In **Actions**, open the waiting **Release** run. For a release that carries a deploy target, the production deploy job is the gate. For other releases, the run waits at **Approve production**. A required reviewer selects **Review deployments**, selects the environment and approves the deployment. The same run continues. When the repository publishes to `npm`, `crates-io`, `pypi` or `nuget`, those publishing jobs also enter the approval environment so the registries can enforce the environment claim on the GitHub Actions OIDC token; because GitHub enforces required reviewers per job, those publish jobs also wait on the approval environment after the initial gate. A single review releases every job currently waiting on that environment: approving once all participating registry publish jobs are waiting releases them together, whereas approving while a `download` job is still running releases only the jobs already waiting and leaves the others waiting for another review. GitHub records every review on the run.
 - **Intentional Release service** (`service`). In Phase 1, **Release** ends after `request-approval` submits the staged build for review. Open the **Intentional Release** check run on the tagged commit to review the linked Phase 1 build run, the staged files with digests, and—when supplied by the workflow—the draft GitHub Release link (falling back to the repository's GitHub Releases page when omitted) and an inline release-notes summary (included when space remains within the check-run size limit, and truncated with a link to the draft release when long). A person with write, maintain or admin access selects **Approve production** or **Abandon**. Approval starts Phase 2, **Promote release**, at the same tag. It checks the staged digests before deploying or publishing, runs hooks and announces if configured. The check run records who approved and when. When the approval service is configured with `APPROVAL_NOTIFICATION_WEBHOOK_URL` (an HTTPS Discord- or Slack-compatible webhook), it also posts an `approval.waiting` notification with the check-run URL and build-run URL, plus the draft release link and release-notes summary when supplied by the workflow.
 
 For a Worker release, the chain opens either gate after the pre-production deployments and their live checks pass. Use the wait to [accept the release in staging](deploy-cloudflare-worker.md#accept-the-release-before-production). See [Set up approval](adopt.md#set-up-approval) and [Recover an approval](recover-standalone.md#recover-an-approval).
@@ -62,22 +62,23 @@ If a release fails, or you abandon it, its GitHub Release is still a draft unles
 | `.github/workflows/release.yml` | Builds, stages and smoke tests the targets in the release, then deploys and verifies any pre-production Workers. With service approval, it ends after requesting approval. With GitHub environment approval, it waits for review. The rest of the run deploys and verifies production if the Worker participates, runs any publishers and hooks, makes the [GitHub Release](#github-release) public if no publisher did, sends any announcement, then clears the in-flight branch. |
 | `.github/workflows/promote.yml` | With service approval, deploys and verifies the approved Worker in production if it participates, publishes the approved build, runs hooks, makes the [GitHub Release](#github-release) public if no publisher did, sends the optional announcement, then clears the in-flight branch. |
 | `.github/workflows/build.yml` | Verifies the tagged release, builds and stages each participating target's files with their digests, and packs npm tarballs before the builds that consume them. On public repositories it attests the staged files and OCI digests. |
-| `.github/workflows/smoke.yml` | Tests each participating target before publication. For a Dev Container Feature, it calls the repository's smoke action with the staged OCI digest references. Written only when at least one publish target is configured. |
-| `.github/workflows/publish-<target>.yml` | Publishes one configured target. The template writes the relevant workflows for GitHub Releases, Homebrew, the GitHub Action's floating major tag, npm, crates.io, [GHCR container images](#ghcr-container-images) and [Dev Container Features](#dev-container-features). |
-| `.github/workflows/deploy-cloudflare-worker.yml` | Downloads and checks the staged Worker bundle for one environment, deploys it and runs the live verification action. Written when a Worker is configured. |
+| `.github/workflows/smoke.yml` | Tests each participating publish target or GitHub Pages site before publication or deployment. For a Dev Container Feature, it calls the repository's smoke action with the staged OCI digest references. Written when at least one publish target or `github_pages_smoke` is configured. |
+| `.github/workflows/publish-<target>.yml` | Publishes one configured target. The template writes the relevant workflows for GitHub Releases, Homebrew, the GitHub Action's floating major tag, npm, crates.io, [PyPI](#pypi), [NuGet](#nuget), [GHCR container images](#ghcr-container-images), [Dev Container Features](#dev-container-features) and [Linux packages](#linux-packages). |
+| `.github/workflows/deploy-cloudflare-worker.yml` | Downloads and checks the staged Worker bundle for one environment, deploys it and runs the live verification action. Written when `deploy_target` is `cloudflare-worker` or `cloudflare-static-assets`. |
+| `.github/workflows/deploy-github-pages.yml` | Downloads and checks the staged GitHub Pages archive, uploads it via `actions/upload-pages-artifact`, deploys via `actions/deploy-pages` in the `github-pages` environment and runs HTTP 2xx plus optional custom live verification. Written when `deploy_target` is `github-pages`. |
 | `.github/workflows/announce.yml` | Runs the announcement after publication and hooks, when enabled. |
 | `.github/workflows/abandon.yml` | Lets a maintainer abandon a release from the default branch using a version tag. |
 | `.github/workflows/rehearse.yml` | When enabled, exercises the build and smoke tests in a separate run on eligible pull requests, pushes to the default branch, a weekly schedule, or manual dispatch. See [Rehearsal](#rehearsal). |
 | `.github/workflows/cargo-config.yml` | For crates.io, checks pull requests for Cargo config files that would block publishing. |
 | `.github/workflows/release-contents.yml` | Checks that the release pull request leaves no intent pending when the up-to-date requirement is enabled. |
-| `.github/actions/intentional-release/` | Holds the reusable actions and scripts for cutting, building, staging, publishing and ending releases. |
+| `.github/actions/intentional-release/` | Holds the reusable actions and scripts for cutting, building, staging, publishing, infrastructure gating (when `infra_gate` is enabled) and ending releases. |
 | `.github/actions/intentional/action.yml` | Records the Intentional CLI version the workflows install. |
-| `.github/intentional/renovate.json` | Keeps updates to that CLI pin within the template's compatibility line and excludes the generated Wrangler toolchain when you use the preset. |
+| `.github/intentional/renovate.json` | A Renovate preset to [extend](adopt.md#renovate). Keeps updates to that CLI pin within the template's compatibility line, and leaves the generated Node.js version, the Wrangler toolchain and the Linux packages' test images to the template. |
 | `.toha.json` | Records the answers Toha replays with `--update` and the installed `template_version` that Toha checks on update to refuse a lower declared template version unless `--allow-downgrade` is passed. |
 
 ## Branches
 
-The chain keeps one release in flight using `intentional-release/in-flight`. Cut records and release claims live under `refs/intentional-release/`. On the release pull request route, `intentional-release/next` is the head of the pull request and `intentional-release/candidate` keeps its workflow files available for the tag push after merge. See [Commit and set up](adopt.md#commit-and-set-up) for ruleset exemptions.
+The chain keeps one release in flight using `intentional-release/in-flight`. Cut records, release claims and (when `infra_gate` is enabled) infrastructure applied markers (`refs/intentional-release/infra/<environment>`) and apply leases (`refs/intentional-release/infra-applying/<environment>`) live under `refs/intentional-release/`. On the release pull request route, `intentional-release/next` is the head of the pull request and `intentional-release/candidate` keeps its workflow files available for the tag push after merge. See [Commit and set up](adopt.md#commit-and-set-up) for ruleset exemptions.
 
 ## Actions you provide
 
@@ -88,13 +89,21 @@ Name each action as `./`, or `./` and a folder of this repository, or as `owner/
 | Build | `./.github/actions/build-release` | `build.yml`, in a checkout of the tagged commit, once for each GitHub Release build; and `rehearse.yml`, in a checkout of the commit it rehearses | `target`, the build's name, and `output-directory`, the folder to write that build's files to. `rehearse.yml` also passes `rehearsal` as `true`: the commit has no version tag, so skip any check that needs one. |
 | Smoke test | `./.github/actions/smoke-release` | `smoke.yml` and `rehearse.yml`, on the build's smoke runner | `target`, the build's name, `version`, the version of its release unit, `files-directory`, the checked files of every build, and, when you named any build's archive, `archive-directory`, the folder the chain extracted this build's archive into, empty for a build with no archive named. It tests the files of that build. |
 | Homebrew formula | `./.github/actions/homebrew-formula` | `build.yml`, after the builds; and `rehearse.yml`, in a checkout of the commit it rehearses, unless the formula [installs an npm package](#formula-of-an-npm-package) | `release`, the staging GitHub Release's tag, such as `package@1.2.3`, `version`, the release unit's bare version, such as `1.2.3`, `files-directory`, the folder that holds the GitHub Release's files, and `output`, the file to write the formula to. Use `release` in archive download URLs and `version` as the formula's version. A formula that installs an npm package also gets `npm-directory`, as [Formula of an npm package](#formula-of-an-npm-package) describes. |
-| npm build | Empty (use `npm pack`) | `build.yml`, in a checkout of the tagged commit, when `npm_build_recipe` names an action | `version` (the npm release unit's bare version) and `output-directory` (an empty directory for the recipe's tarballs). |
+| npm build | Empty (use `npm pack`) | `build.yml`, in a checkout of the tagged commit, once for each participating npm release unit when `npm_build_recipe` names an action | `version` (the release unit's bare version) and `output-directory` (an empty directory for the recipe's tarballs). When the template has selected packages from more than one unit, the action also receives `release-unit` (the unit's ID). When the npm packages [carry programs the release builds](#a-program-for-each-platform), it also receives `files-directory`, the folder that holds the GitHub Release's files and `SHA256SUMS`, which is empty for an npm target of another release unit. |
+| PyPI build | Empty (use `python -m build`) | `build.yml`, in a checkout of the tagged commit, once per leg in `pypi_builds` when `pypi_build_recipe` names an action | `target` (the leg name), `version` (SemVer version), `pep440-version` (canonical PEP 440 version) and `output-directory` (empty directory for wheels and sdists). |
+| PyPI smoke test | Empty | `smoke.yml`, after `pip install` and `pip check` in an isolated virtual environment when `pypi_smoke_recipe` names an action | `version`, `pep440-version`, `venv-directory` and `files-directory`. When `pypi_from_release` is true and the current release carries `github-release`, `INTENTIONAL_RELEASE_FILES` points to the staged GitHub Release files directory (otherwise it is empty). |
+| NuGet build | Empty (use `dotnet pack`) | `build.yml`, in a checkout of the tagged commit when `nuget_build_recipe` names an action | `version` and `output-directory` (empty directory for `.nupkg` and companion `.snupkg` files). |
+| NuGet smoke test | Empty | `smoke.yml`, after isolated `dotnet restore` and `dotnet build` when `nuget_smoke_recipe` names an action | `version` and `files-directory`. When `nuget_from_release` is true and the current release carries `github-release`, `INTENTIONAL_RELEASE_FILES` points to the staged GitHub Release files directory (otherwise it is empty). |
 | GHCR image build | `./.github/actions/build-image` | `build.yml`, in a checkout of the tagged commit | `image` (`ghcr.io/<owner>/<name>`), `tag` (`candidate-<commit>`), `version` (the release unit's bare version), and `digest-file` (the file path to write the pushed manifest or index `sha256:<64-hex>` digest to). Push only `image:tag`. When the image follows npm, the action also gets `npm-directory`. |
 | GHCR image smoke test | `./.github/actions/smoke-image` | `smoke.yml`, after the candidate digest is verified | `image` (`ghcr.io/<owner>/<name>`), `digest` (`sha256:<64-hex>`), `image-ref` (`ghcr.io/<owner>/<name>@sha256:<64-hex>`), and `version` (the release unit's bare version). Tests the candidate image by digest. |
 | Dev Container Feature build | `./.github/actions/build-devcontainer-feature` | `build.yml`, in a checkout of the tagged commit | `feature` (`ghcr.io/<namespace>/<feature-id>`), `collection` (`ghcr.io/<namespace>`), `tag` (`candidate-<commit>`), `version` (the release unit's bare version), `digest-file` and `collection-digest-file` (paths for the respective pushed manifest digests). When the Feature follows npm, the action also gets `npm-directory`. |
 | Dev Container Feature smoke test | `./.github/actions/smoke-devcontainer-feature` | `smoke.yml`, after the candidate digests are verified | `feature` (the Feature's registry path), `digest` (the Feature's manifest digest), `feature-ref` and `collection-ref` (the registry paths qualified by their staged digests), and `version` (the release unit's bare version). The action also gets `npm-directory` when the Feature follows npm and `files-directory` when it follows the GitHub Release. |
+| Linux package submission | Required when publishing Linux packages | `smoke.yml`, with `dry-run` set to `true`, and `publish-linux-packages.yml`, with `dry-run` set to `false`, each in a checkout of the tagged commit | `version`, `release`, `files-directory`, `consumer-path` and `dry-run`. See [The submit action](#the-submit-action). |
 | Worker preparation | Empty | `build.yml`, in a checkout of the tagged commit before Wrangler bundles the Worker | `environment` and `tag`, the Worker release unit's tag. |
 | Worker verification | Required when deploying a Worker | `deploy-cloudflare-worker.yml`, after deployment in a separate job without the deploy token | `environment`, `tag` and `version-id`, the active Cloudflare Worker version ID. See [Write the live verification action](deploy-cloudflare-worker.md#write-the-live-verification-action). |
+| GitHub Pages build | `./.github/actions/build-site` (when `deploy_target` is `github-pages`) | `build.yml`, in a checkout of the tagged commit without Pages deployment credentials | `output-directory` (empty directory for the built site) and `tag` (the site release unit's tag). See [Deploy to GitHub Pages](deploy-github-pages.md#build-action-required). |
+| GitHub Pages smoke test | Empty (`github_pages_smoke`) | `smoke.yml`, after verifying and extracting the staged Pages archive | `site-directory` (extracted built site) and `tag`. See [Local smoke test action](deploy-github-pages.md#local-smoke-test-action-optional). |
+| GitHub Pages verification | Empty (`github_pages_verify`) | `deploy-github-pages.yml`, after the built-in two-minute HTTP 2xx check in a separate job without deploy permissions | `page-url` (the published `page_url`) and `tag`. See [Live verification action](deploy-github-pages.md#live-verification-action-optional). |
 | Announcement | `./.github/actions/announce-release` | `announce.yml`, after the release is complete | `release`, the release's tag, `release-url`, the [GitHub Release](#github-release)'s URL, and `notes`, the Markdown release notes |
 
 `release-url` and `notes` describe the release's [GitHub Release](#github-release). When the release carries the `github-release` target, `release-url` comes from that target's release unit, which can differ from the unit that the `release` tag names; otherwise it is the URL for the `release` tag. In both cases, `notes` covers every release unit in the release. If the announcement action needs a credential, set the Actions secret `INTENTIONAL_ANNOUNCEMENT_SECRET`; the action receives it as an environment variable of that name. If the destination needs several values, store them together in that secret, for example as JSON.
@@ -145,9 +154,9 @@ Each rehearsal costs the runner minutes of your release's builds and smoke tests
 
 ## Publish target dependencies
 
-The release plan records publication dependencies in each target's `follows` list. Both `release.yml` and `promote.yml` wait for each followed publisher that participates in the current release. The interview can make crates.io, npm, Homebrew or the root Action's major tag follow `github-release`, can make Homebrew follow `npm` instead, and can make `ghcr` and `devcontainer-feature` follow `github-release`, `npm` or both. Following `github-release` waits for it to be public. Following `npm` waits for npm to serve the verified tarballs. A release carrying only the image or Feature unit can publish it with either upstream target skipped.
+The release plan records publication dependencies in each target's `follows` list. Both `release.yml` and `promote.yml` wait for each followed publisher that participates in the current release. Linux packages always follow `github-release`. The interview can make crates.io, npm, PyPI, NuGet, Homebrew or the root Action's major tag follow `github-release`, can make Homebrew follow `npm` instead, and can make `ghcr` and `devcontainer-feature` follow `github-release`, `npm` or both. Following `github-release` waits for it to be public. Following `npm` waits for npm to serve the verified tarballs. A release carrying only the image or Feature unit can publish it with either upstream target skipped.
 
-When an image or Feature follows npm and both participate, `build.yml` packs the npm tarballs first and passes their directory to the downstream build action as `npm-directory`. The directory holds the exact tarballs that `build.yml` stages for npm and `intentional-release-npm.json`. The JSON's `packages` array lists each package's `name`, `version`, `file`, `sha256` and `integrity` (`sha512-<base64>`). An image build can install the tarballs directly. A Feature build can pin the package versions and integrity values, and the Feature smoke action can serve the same tarballs through a local registry. `npm-directory` is empty when the release leaves out the npm target.
+When an image or Feature follows npm and both participate, `build.yml` packs the npm tarballs first and passes their directory to the downstream build action as `npm-directory`. The directory holds the exact tarballs that `build.yml` stages for npm and `intentional-release-npm.json`. The JSON's `packages` array lists each package's `name`, `version`, `file`, `sha256` and `integrity` (`sha512-<base64>`). An image build can install the tarballs directly. A Feature build can pin the package versions and integrity values, and the Feature smoke action can serve the same tarballs through a local registry. `npm-directory` is empty when the release carries no npm target.
 
 ## Cloudflare Worker deployments
 
@@ -157,21 +166,103 @@ For each environment, the deploy workflow checks the staged digest and reads the
 
 See [Deploy a Cloudflare Worker](deploy-cloudflare-worker.md) for setup and [Recover a Worker deployment](recover-standalone.md#recover-a-worker-deployment) if the release stops.
 
+## GitHub Pages deployments
+
+When `deploy_target` is `github-pages` and a release carries the site release unit, `build.yml` runs `github_pages_build` from the tagged commit with zero deployment credentials, packs the output into `github-pages.tar.gz` (refusing empty directories, symlinks, hardlinks, device or special files, and path traversal), and stages the archive with its SHA-256 digest on the draft GitHub Release. When `github_pages_smoke` is configured, `smoke.yml` verifies and extracts the staged archive and runs the local smoke check before approval. `deploy-github-pages.yml` runs a `download` job that verifies the digest again, extracts the archive cleanly, and uploads it with `actions/upload-pages-artifact` (30-day retention), then a `deploy` job that deploys via `actions/deploy-pages` in the `github-pages` environment, and finally a separate unprivileged `verify` job that polls `page_url` for HTTP 2xx within a strict two-minute wall-clock deadline and runs any optional `github_pages_verify` action with `page-url` and `tag`. The staged `github-pages.tar.gz` archive is removed before the GitHub Release becomes public.
+
+See [Deploy to GitHub Pages](deploy-github-pages.md) for setup and [Recover a GitHub Pages deployment](recover-standalone.md#recover-a-github-pages-deployment) if the release stops.
+
+## Infrastructure stall gate
+
+When `infra_gate` is enabled alongside a deploy target, `release.yml` (and `promote.yml` on the `service` approval path) runs an `infra-gate-<environment>` job before each environment's deployment and re-checks the gate inside the deploy workflow after approval and before mutating cloud resources. The gate verifies that `refs/intentional-release/infra-applying/<environment>` is absent and `refs/intentional-release/infra/<environment>` matches the tagged commit's `<infra_path>` tree SHA. When infrastructure is behind, applying, or marked `failed`, the gate stalls cleanly until your infrastructure workflow applies the commit and runs `.github/actions/intentional-release/infra/resume-stalled.sh <environment>`. When a release finishes or is abandoned, `end.sh` and `abandon.yml` dispatch `infra_workflow` automatically if the default branch's `<infra_path>` tree is ahead of any environment's applied marker.
+
+See [Gate deployments behind infrastructure changes](gate-infrastructure.md) for setup and [Recover an infrastructure stall gate](recover-standalone.md#recover-an-infrastructure-stall-gate) if a release stays stalled.
+
 ## Package registries
 
-The publishing run calls `publish-npm.yml` and `publish-crates-io.yml` for the configured registry targets. Trusted publisher settings use that run's workflow name, `promote.yml` with service approval or `release.yml` otherwise. With `github-environment` approval, both registry publishing jobs also run in the approval environment (`production` with a Worker, otherwise `approval_environment`), so bind each trusted publisher on npmjs.com and crates.io to that environment and remove any unscoped `release.yml` trusted publisher (see [Set up approval](adopt.md#set-up-approval) and [Update the template](adopt.md#update-the-template)). Each publisher's `served` job checks the registry every five seconds, for up to ten minutes, until installers can download the version and its bytes match what the build staged. Publishers and hooks that follow the target, the announcement and release completion wait for that check.
+The publishing run calls `publish-npm.yml`, `publish-crates-io.yml`, `publish-pypi.yml` and `publish-nuget.yml` for the configured registry targets. Each registry's Trusted Publisher workflow name matches the OIDC claim that registry verifies: npm and crates.io verify `workflow_ref` and name the calling workflow (`promote.yml` with service approval or `release.yml` otherwise), whereas PyPI (`publish-pypi.yml`) and NuGet.org (`publish-nuget.yml`) verify `job_workflow_ref` and name their local reusable workflow on every approval path. With `github-environment` approval, all four registry publish jobs also enter the approval environment (`production` with a Worker, `github-pages` with GitHub Pages, otherwise `approval_environment`), so bind each trusted publisher to that environment and remove any unscoped trusted publisher (see [Set up approval](adopt.md#set-up-approval) and [Update the template](adopt.md#update-the-template)). Each publisher's `served` job polls the registry until installers can download the version and its contents match what the build staged (up to ten minutes every five seconds for npm, crates.io and PyPI; up to fifteen minutes every ten seconds for NuGet.org signed `.nupkg` packages). For NuGet.org, companion `.snupkg` uploads are gated on HTTP 201 Created from the upload endpoint, and `symbols.nuget.org` symbol-server indexing can finish after the release completes. Publishers and hooks that follow the target, the announcement and release completion wait for that check.
 
-If only the `served` job fails, [re-run the failed jobs](recover-standalone.md#retry-the-failed-jobs) to wait again. GitHub reuses the successful publish job. A publish job that does run again leaves a version already listed with the staged checksum in place. If the registry accepted an earlier upload and still has to list it, the job treats a duplicate-version refusal as an accepted upload and checks the version once it is listed.
+If only the `served` job fails, [re-run the failed jobs](recover-standalone.md#retry-the-failed-jobs) to wait again. GitHub reuses the successful publish job. A publish job that does run again leaves a version already listed with the staged checksum in place. If the registry accepted an earlier upload and still has to list it, npm, crates.io and NuGet.org `.nupkg` pushes treat a duplicate-version refusal as an accepted upload and verify the version once it is listed; PyPI instead returns HTTP 200 for an identical re-upload and HTTP 400 when a filename's bytes conflict, which fails the workflow immediately because `skip-existing` is `false`.
 
 ### npm
 
-`build.yml` runs `npm pack` on the package folders named by the Release Model by default. When `npm_build_recipe` names a composite action, the action writes one tarball per named package directly into `output-directory` using the supplied `version`. Use npm's filename convention, for example `scope-package-1.2.3.tgz` for `@scope/package` at `1.2.3`. The build refuses missing or unexpected tarballs, then stages the validated set with its digests. `smoke.yml` tests those tarballs. When the stand-in registry is enabled, its publish request limit is 256 MB, including npm's encoded tarball and metadata. `npm_node_version` selects the same Node.js version for the build, smoke test and publisher. An empty answer follows the template's Node.js version, currently `24`. The selector must resolve to Node.js `22.14.0` or later and support the pinned npm CLI. See the runtime requirements for [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/).
+The release chain uses the Release Model to find each selected package's release unit. It packs, smoke tests and publishes the packages of the units that the release carries, each at its own unit's version. A custom-built package without an npm projection uses the default npm release unit from the interview.
+
+`build.yml` runs `npm pack` on the package folders named by the Release Model by default. When `npm_build_recipe` names a composite action, the chain calls it for each participating npm release unit. Write one tarball per selected package of that unit directly into `output-directory` using the supplied `version`. When selected packages belong to several units, use `release-unit` to choose which packages to build. Use npm's filename convention, for example `scope-package-1.2.3.tgz` for `@scope/package` at `1.2.3`. The build refuses missing or unexpected tarballs, then stages the validated set with its digests. `npm_node_version` selects the same Node.js version for the build, smoke test and publisher. An empty answer follows the template's Node.js version, currently `24`. The selector must resolve to Node.js `22.14.0` or later and support the pinned npm CLI. See the runtime requirements for [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/).
+
+`smoke.yml` publishes the tarballs to a local registry on the smoke runner. It installs each package from there twice, once with npm and once with pnpm at its default settings, and runs each of the package's commands with `--help`, which must succeed. It does not install a [platform package](#a-program-for-each-platform) by itself: npm and pnpm add the one that fits the runner when they install its launcher, as they do for a person. One upload to the local registry can be up to 256 MB, including npm's encoded tarball and metadata.
+
+pnpm does not run a package's install scripts until the person installing it approves them. When pnpm refuses to install a package because of its scripts or those of its dependencies (`ERR_PNPM_IGNORED_BUILDS`), the smoke test installs it again with the scripts pnpm named approved, tests it, and shows a warning that people who use pnpm have to approve them too. To avoid that, ship [a program for each platform](#a-program-for-each-platform) instead of downloading one in an install script. The launcher of such a package gets no approval: if pnpm blocks a script when it installs the launcher, the smoke test fails. So does any other install error, for every package.
 
 `publish-npm.yml` publishes each staged tarball with the `latest` tag for a stable version and `next` for a prerelease. Its `served` job waits for both the version listing and the tarball download. It checks the downloaded tarball's SHA-256 against the staged digest and its SHA-512 against the listing's `dist.integrity`.
 
 It authenticates through npm Trusted Publishing with GitHub Actions OIDC. For a package that does not exist yet, follow [First-publish bootstrap for npm](adopt.md#first-publish-bootstrap-for-npm) before attaching a Trusted Publisher.
 
 If npm serves different bytes for a version this release published, deprecate that version, [abandon the release](recover-standalone.md#abandon-the-release) and ship a newer version.
+
+### A program for each platform
+
+To ship a compiled program through npm without an install script, publish a small launcher package and one package for each platform that holds the program. npm and pnpm install the launcher and the one platform package that fits the computer.
+
+1. Give each platform package one `os` (`linux`, `darwin` or `win32`), one `cpu` (`x64` or `arm64`) and the program for that platform, with its executable bit set:
+
+   ```json
+   {
+     "name": "@scope/tool-linux-x64",
+     "version": "1.2.3",
+     "os": ["linux"],
+     "cpu": ["x64"]
+   }
+   ```
+
+2. In the launcher, name each platform package in `optionalDependencies` at exactly the version being released:
+
+   ```json
+   {
+     "name": "@scope/tool",
+     "version": "1.2.3",
+     "bin": { "tool": "cli.cjs" },
+     "optionalDependencies": {
+       "@scope/tool-darwin-arm64": "1.2.3",
+       "@scope/tool-linux-x64": "1.2.3"
+     }
+   }
+   ```
+
+3. Have the launcher's command start the program and pass its arguments on, such as in `cli.cjs`:
+
+   ```js
+   #!/usr/bin/env node
+   const { spawnSync } = require("node:child_process");
+
+   const file = process.platform === "win32" ? "tool.exe" : "tool";
+   const program = require.resolve(
+     `@scope/tool-${process.platform}-${process.arch}/${file}`,
+   );
+   const { status } = spawnSync(program, process.argv.slice(2), {
+     stdio: "inherit",
+   });
+   process.exit(status ?? 1);
+   ```
+
+4. In the interview, name the launcher and every platform package, all from one release unit, and choose a build action for the npm packages. When the programs are the ones on the GitHub Release, answer yes to "Do the npm packages carry programs the release builds?". Your action then gets the release's files in `files-directory` and copies each program into its package, extracting it first when the file is an archive. When your action makes the programs itself, answer no.
+
+With a yes, the packages have to belong to the GitHub Release's release unit, and a Homebrew formula in the same release cannot install an npm package. The formula can [download the program from the GitHub Release](#homebrew-runners) instead.
+
+The build stops before anything is staged unless all of these hold:
+
+- The launcher names each platform package in `optionalDependencies` alone, at exactly the version being released.
+- Each platform package holds at least one Linux (ELF), macOS (Mach-O) or Windows (PE) program, and the header of every program in it matches the package's `os` and `cpu`.
+- Every Linux and macOS program has its executable bit set.
+- With a yes, every program is byte for byte a file of the GitHub Release, or a file inside one of its `.zip`, `.tar.gz` or `.tgz` archives.
+
+The build does not run the programs. The smoke test does, on the platforms it has a runner for. After the launcher's commands pass, it takes the platform package away and runs them again, and the release stops if one still succeeds, because the launcher did not start the program.
+
+With a yes, the npm smoke test of the GitHub Release's release unit runs on each smoke runner of the GitHub Release's builds. When you answered that the npm packages download files from the GitHub Release as they install, the smoke test of every npm package does. Otherwise it runs on `ubuntu-latest` alone.
+
+A platform package is tested when a runner installed it with its launcher and the launcher's commands succeeded with it and failed without it, under npm and under pnpm. The run shows a warning that names each platform package no runner tested, and still publishes it when the smoke tests pass. If the npm smoke test uses the GitHub Release's smoke runners, add a build with a smoke runner of that platform to test it. A Linux package for musl alone (`"libc": ["musl"]`) always keeps its warning, because the smoke test expects a Linux runner to use glibc.
+
+`publish-npm.yml` publishes the platform packages first and the launcher once npm serves all of them, because npm and pnpm report no error when they install a launcher whose platform package is missing. It waits up to ten minutes. If npm takes longer, the job fails and the launcher is not published: [re-run the failed jobs](recover-standalone.md#retry-the-failed-jobs) to go on from there.
 
 ### crates.io
 
@@ -182,6 +273,26 @@ The `served` job checks the index checksum and the SHA-256 of the `.crate` downl
 The `Cargo config` pull request check runs the publisher's guard on the proposed merge and fails if the repository root holds `.cargo/config.toml` or `.cargo/config`. [Set up the check for your release route](adopt.md#commit-and-set-up) and wait for it to pass before merging. If GitHub holds the check on a release pull request opened or updated by `GITHUB_TOKEN`, select **Approve workflows to run** in the pull request's merge box.
 
 `publish-crates-io.yml` refuses to publish when the tagged commit has `.cargo/config.toml` or `.cargo/config` at the repository's root. It runs Cargo there with the crates.io token, and a Cargo config can choose a credential provider, proxy or registry that receives the token. Its log names the file. To release, take the file out of the root of the commit you tag: move a build-only setting into `Cargo.toml` or a `CARGO_*` environment variable of your build where Cargo supports one, and otherwise remove the file, then cut a new release. Some settings have neither, such as source replacement for vendored dependencies, so a repository that needs one at the root cannot publish to crates.io through the chain. Within the repository, the publisher refuses only the root's `.cargo` folder, as Cargo reads no other there; a Cargo config the runner provides, above the checkout or in `CARGO_HOME`, gets a warning instead. A `.cargo` folder inside a package's folder, such as `crates/app/.cargo`, does not stop it, but if your crate's manifest is at the repository root, its `.cargo` is the root's.
+
+### PyPI
+
+`build.yml` converts the release unit's SemVer version to canonical PEP 440 (`-alpha.N` → `aN`, `-beta.N` → `bN`, `-rc.N` → `rcN`, `-dev.N` → `.devN`, refusing channels without a PEP 440 representation). When `pypi_build_recipe` is empty, `build.yml` runs `python -m build --sdist --wheel` on `ubuntu-latest` for each declared package's `pyproject.toml` directory from the Release Model's `python` projections and requires both a wheel and an sdist per package. When `pypi_build_recipe` is set, a `build-pypi` matrix runs the recipe for each leg in `pypi_builds`. Before staging under `pypi/`, `build.yml` verifies every `.whl` (PEP 427) and `.tar.gz` (PEP 625) filename and internal `METADATA` / `PKG-INFO` against `pypi_packages` (PEP 503 normalized) and the canonical PEP 440 version, rejects symlinks, duplicates and stray files, and runs `twine check --strict`.
+
+`smoke.yml` tests staged source distributions and wheels locally in fresh isolated virtual environments with zero credentials and zero TestPyPI uploads:
+
+- `pypi-sdist` (when at least one `.tar.gz` is staged) installs each sdist from source with `pip install --no-binary <pkg> --find-links <staged> <sdist>`, asserts `importlib.metadata.version` and `pip check`, and runs optional `pypi_smoke_recipe`.
+- `pypi-wheel` (when at least one `.whl` is staged) runs across the unique `(smoke-runner, python-version)` legs expanded from `pypi_builds` (or `(ubuntu-latest, <pypi_python_version or 3.13>)` on the default path), selects wheels compatible with both `packaging.tags.sys_tags()` and each wheel's `Requires-Python` metadata (matching pip's numeric `major.minor.micro` comparison so prerelease Python legs agree with pip), installs each compatible wheel in its own isolated virtual environment, checks version and `pip check`, and runs optional `pypi_smoke_recipe` in isolated environments holding one compatible wheel per package (exercising any additional compatible variants for the same package through `pypi-wheel-recipe`).
+- `pypi-coverage` joins `pypi-wheel`, requires a valid report from every configured smoke leg, and fails closed if any report is missing or if any untested staged wheel matches a configured smoke runner's platform tags (including `any`), warning only for unconfigured cross-compiled platforms.
+
+`publish-pypi.yml` runs three jobs (`download`, `publish`, `served`). Before signing in, `publish` sparse-checks out only `.github/actions/intentional-release` and `.github/intentional` and queries the PEP 691 JSON Simple API (`https://pypi.org` when `pypi_registry` is `pypi`, or `https://test.pypi.org` when `testpypi`). Files already listed unyanked with the staged SHA-256 are skipped; differing digests or yanked files fail immediately before upload. Remaining files upload through SHA-pinned `pypa/gh-action-pypi-publish` with `attestations: false` (keeping `publish-pypi.yml` uniform as a reusable publisher and avoiding public Sigstore disclosure for private repositories, while public repositories retain GitHub build provenance from `build.yml`'s `Stage` job), `verify-metadata: true` and `skip-existing: false` (relying on PyPI's native HTTP 200 on identical re-uploads during propagation and failing immediately on HTTP 400 byte conflicts). Both PyPI and `pypa/gh-action-pypi-publish` document reusable-workflow Trusted Publishing as unsupported; confirm live acceptance with a pilot release before retiring an existing PyPI publisher. `served` polls PEP 691 every five seconds for up to ten minutes until every staged file is listed unyanked and its download URL serves the exact staged SHA-256. If PyPI serves different bytes or a yanked file, yank the release on PyPI, [abandon the release](recover-standalone.md#abandon-the-release) and ship a newer version.
+
+### NuGet
+
+`build.yml` checks out full Git history (`fetch-depth: 0` for SourceLink), sets up the .NET SDK from `nuget_dotnet_version`, `global.json`, or the template's pinned version (`10.0`)—failing setup before build or smoke if an explicit `nuget_dotnet_version` conflicts with a committed `global.json`—and runs `dotnet pack --configuration Release -p:ContinuousIntegrationBuild=true` on each declared `.csproj` from the Release Model's `msbuild` projections (or invokes `nuget_build_recipe`). Before staging under `nuget/`, it requires `<PackageId>.<Version>.nupkg` for every declared package in `nuget_packages`, verifies each `.nuspec` `<id>` and normalized `<version>`, validates every companion `.snupkg` contains Portable PDBs (`BSJB` header, rejecting native Windows PDBs), and rejects `.symbols.nupkg` and stray files.
+
+`smoke.yml` downloads and checks the staged `.nupkg` and `.snupkg` digests, selects a consumer `<TargetFramework>` deterministically from `nuget_smoke_tfm` or the staged packages and installed SDK (defaulting to `net<SDK_MAJOR>.0` for framework-agnostic packages and compatible TFMs, or failing clearly if no compatible TFM exists on the runner), generates an isolated `nuget.config` whose `<packageSources>` starts with `<clear />` (keeping `local-staged`, `nuget.org` and any additional HTTPS sources from the repository's root `nuget.config` while rejecting non-HTTPS/local sources) and whose `<packageSourceMapping>` maps staged package IDs exclusively to `local-staged`, restores into a fresh cache with exact `[<version>]` pins, builds with `--no-restore --configuration Release`, verifies every `.snupkg` PDB matches a `.nupkg` assembly (matching package IDs case-insensitively), and runs optional `nuget_smoke_recipe`.
+
+`publish-nuget.yml` runs three jobs (`download`, `publish`, `served`). `publish` sparse-checks out only `.github/actions/intentional-release` and `.github/intentional`, pre-checks `v3-flatcontainer` discovered from `https://api.nuget.org/v3/index.json` (skipping `.nupkg` versions already served with identical ZIP entries excluding `.signature.p7s`, and failing closed before sign-in on any content mismatch), verifies `vars.NUGET_USER` is set, exchanges a single-use OIDC token via SHA-pinned `NuGet/login` for a temporary one-hour `NUGET_API_KEY`, pushes each unlisted `.nupkg` in dependency order with `--source https://api.nuget.org/v3/index.json --no-symbols --skip-duplicate`, and pushes each companion `.snupkg` via HTTP `PUT` to the `SymbolPackagePublish/4.9.0` endpoint discovered from the same V3 service index (requiring HTTP 201 Created, rejecting HTTP 202 Accepted, and retrying HTTP 409 pending-validation conflicts every 15 seconds while enforcing a strict five-minute deadline across each in-flight request, or failing closed). `served` polls `v3-flatcontainer` every ten seconds for up to fifteen minutes, runs `dotnet nuget verify --all`, and compares every uncompressed ZIP entry path and SHA-256 excluding `.signature.p7s` against the staged `.nupkg`. If NuGet.org serves differing package entries or fails verification, unlist that version on NuGet.org, [abandon the release](recover-standalone.md#abandon-the-release) and ship a newer version.
 
 ## Floating major tags
 
@@ -255,3 +366,79 @@ In `build.yml`, the build action pushes the packaged Feature to `feature:tag` an
 In `smoke.yml`, the smoke action installs `feature-ref` in a container and tests it. `collection-ref` points to the verified collection metadata. Both references use their staged digests. When the Feature follows the GitHub Release, `files-directory` contains the draft release's staged files and `SHA256SUMS`, or is empty if the release leaves out that target. Use the staged files for the Feature's downloads during the smoke test. When the Feature follows npm, the action can install from the tarballs in `npm-directory`, as described in [Publish target dependencies](#publish-target-dependencies).
 
 `publish-devcontainer-feature.yml` promotes the staged digests without rebuilding. Every release publishes the Feature's exact version tag, omitting SemVer build metadata. With `devcontainer_feature_floating_tags` enabled (the default), stable releases also move the Feature's `major.minor` and `latest` tags, its `major` tag from `1.0.0` onward, and the collection's `latest` tag. Prereleases and releases with floating tags disabled publish only the Feature's exact version tag. The publisher refuses an exact version tag pointing to a different digest, skips tags already at the staged digest on retry, and checks that GHCR serves the expected digest for every tag it publishes.
+
+## Linux packages
+
+The `linux-packages` target publishes the GitHub Release's `.deb` and `.rpm` files to your APT and RPM repositories, and can include AUR packages made from the same release. The chain installs, orders and checks the packages. Every package repository takes packages its own way, so an action you name submits them. [Set up Linux packages](adopt.md#set-up-linux-packages) has the steps.
+
+A prerelease publishes no Linux packages, because a package repository serves everyone who installed the stable version.
+
+### How files match packages
+
+The chain reads the metadata inside each `.deb` and `.rpm`. For each package, format and architecture you chose, exactly one file must match, or the release stops:
+
+- **Name:** the package's name, as you gave it in the interview.
+- **Architecture:** `amd64` or `arm64` in a `.deb`, `x86_64` or `aarch64` in an `.rpm`. A file for all architectures, `all` in a `.deb` or `noarch` in an `.rpm`, counts for both.
+- **Version:** the upstream version is the release's version. The file can add an epoch and a packaging revision, so `2:1.2.3-4` matches release `1.2.3`.
+
+### Before anything is public
+
+`smoke.yml` tests the packages you named in the interview, on each architecture you chose: the `.deb` files on Debian if you publish to an APT repository, and the `.rpm` files on Fedora if you publish to an RPM repository. It does not test other `.deb` and `.rpm` files of the GitHub Release. The test systems run systemd and hold the packages an ordinary system has, so a package can start its service when it installs, and a file that clashes with the base system is found. Each package is tested by itself:
+
+1. On a clean system, the chain installs the new file, with its dependencies from the distribution's repositories, and runs your command.
+2. On a second system, it installs the version your repository serves today, upgrades it to the new file and runs your command again.
+
+If the version you serve today does not install on an ordinary system, the chain tries the upgrade on a smaller one, so you can release a fix for such a package. The upgrade is skipped, and the log says why, when your repository does not list the package or its version installs on neither system. The test fails when the repository cannot be read, or when it already lists a newer version than the release, whether or not that version installs.
+
+`smoke.yml` also calls your submit action with `dry-run` set to `true`, so your publisher can refuse the release while nothing is public.
+
+[Rehearsal](#rehearsal), when enabled, installs the packages on clean systems as step 1 does, unless the commit's version is a prerelease.
+
+### Once the GitHub Release is public
+
+`publish-linux-packages.yml` submits the packages, then checks them. Steps 3 and 4 can run at the same time:
+
+1. It calls your submit action.
+2. It waits up to ten minutes until every package downloads at the new version, from every repository and for every architecture. For each AUR package, the public recipe's `pkgver` must be the release's version, and the recipe's sources for every architecture must download and match their checksums.
+3. It adds your repository to new systems, as your users do, and installs each package by name. On a second system it installs the newest earlier version your repository lists and upgrades it by name. It skips the upgrade as the first test does, for example when your repository keeps only the current version. It fails if the package manager picks another version, or a package of the same name from another source.
+4. It builds each AUR package from its public recipe on x86-64, installs it, checks its name and version, and runs its command. The check also fails when the package's install script fails, which pacman itself reports as a success. Arch Linux has no arm64 image, so only the sources are checked for arm64.
+
+Once all of this passes, the Linux packages are published. The release then finishes anything else it has left, such as other publishers, hooks and the announcement.
+
+If the submission or the wait fails, [re-run the failed jobs](recover-standalone.md#retry-the-failed-jobs). The chain submits the same files again. If only an install test fails, a re-run repeats the test and submits nothing.
+
+### The submit action
+
+Every input is text:
+
+| Input | Value |
+| --- | --- |
+| `version` | The release unit's version, such as `1.2.3` |
+| `release` | The GitHub Release's tag, which is part of its files' download URLs |
+| `files-directory` | The folder that holds the files the build staged for the GitHub Release, and `SHA256SUMS`, which lists them. Files added to the GitHub Release another way are not there. |
+| `consumer-path` | The packages, architectures and repositories of the release: the JSON itself, not a path to a file |
+| `dry-run` | `true` before the release is public, `false` when it publishes |
+
+`consumer-path` has this form. `apt`, `rpm` and `aur` are there only if you publish to them:
+
+```json
+{
+  "packages": ["app"],
+  "architectures": ["amd64", "arm64"],
+  "apt": {
+    "url": "https://packages.example.com/apt",
+    "suite": "stable",
+    "component": "main",
+    "key": "https://packages.example.com/key.asc"
+  },
+  "rpm": { "repository_file": "https://packages.example.com/app.repo" },
+  "aur": { "packages": ["app-bin"] }
+}
+```
+
+Both calls have `contents: read` and no OIDC token. The dry run gets no secrets. When the release publishes, the action receives the secrets you named as environment variables of the same names, in capitals. The job stops before it submits if one of them is empty.
+
+The chain relies on the action for two things:
+
+- **A dry run gives the answer a submission would.** It also fails when `consumer-path` does not match what the publisher would publish, so the chain checks everything you make public. It leaves to the submission only what depends on the credential, on the GitHub Release being public, and on the publisher being available.
+- **A submission can be repeated.** Submitting the same files again succeeds and publishes them again. Submitting other files under a version you already published fails.
