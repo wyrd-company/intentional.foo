@@ -5,6 +5,17 @@
   ],
   "packageRules": [
     {
+      "description": "Keep the Latin glyph coverage of the self-hosted fonts. Fontsource 6.0.0 drops U+0102 in every Latin weight the site uses.",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchPackageNames": [
+        "@fontsource/instrument-sans",
+        "@fontsource/jetbrains-mono"
+      ],
+      "allowedVersions": "<6"
+    },
+    {
       "description": "Keep Pages deployment on Node 22 until both deployment paths are verified on a newer major.",
       "matchDepNames": [
         "node"
