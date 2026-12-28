@@ -5,7 +5,7 @@ kind: how-to
 order: 1
 ---
 
-`intentional` is one native executable. Homebrew installs the binary from Intentional's GitHub Releases, the npm package installs it through a platform-specific optional dependency built from those release archives, and Cargo builds it from the published Rust crates. [Supported platforms](platforms.md) lists the operating systems and architectures each method covers.
+`intentional` is one native executable. Homebrew installs the binary from Intentional's GitHub Releases, the npm package installs the same binary through a platform-specific optional dependency, and Cargo builds it from the published Rust crates. [Supported platforms](platforms.md) lists the operating systems and architectures each method covers.
 
 ## Homebrew
 
@@ -37,7 +37,7 @@ Or run it without a global installation:
 npx --yes @wyrd-company/intentional --version
 ```
 
-The npm package does not contain a second implementation and has no `postinstall` script. During the release build, Intentional verifies each native archive from the matching immutable, attested GitHub Release against `SHA256SUMS` and packs it into a platform-specific npm package (`@wyrd-company/intentional-linux-x64`, `@wyrd-company/intentional-linux-arm64`, `@wyrd-company/intentional-darwin-arm64`, or `@wyrd-company/intentional-win32-x64`). Your package manager (`npm`, `npx`, or `pnpm`) installs the matching binary via an optional dependency with no lifecycle scripts and no separate GitHub download at install time. The launcher then forwards arguments, standard streams, signals where the platform supports them, and the native process exit status. It covers Linux x64 and arm64 (glibc), macOS arm64, and Windows x64; on other platforms, use Cargo or build from source.
+The npm package does not contain a second implementation and has no `postinstall` script. Each release builds its native archives once, writes their checksums to `SHA256SUMS`, checks each archive against it and packs the binary into a platform-specific npm package (`@wyrd-company/intentional-linux-x64`, `@wyrd-company/intentional-linux-arm64`, `@wyrd-company/intentional-darwin-arm64`, or `@wyrd-company/intentional-win32-x64`). The same archives and `SHA256SUMS` are then published in the GitHub Release. Your package manager (`npm`, `npx`, or `pnpm`) installs the matching binary via an optional dependency with no lifecycle scripts and no separate GitHub download at install time. The launcher then forwards arguments, standard streams, signals where the platform supports them, and the native process exit status. It covers Linux x64 and arm64 (glibc), macOS arm64, and Windows x64; on other platforms, use Cargo or build from source.
 
 ## GitHub Release binaries
 
@@ -65,7 +65,7 @@ gh release verify-asset "$release" "$asset" \
 sha256sum --check --ignore-missing SHA256SUMS
 ```
 
-GitHub's signed release attestation is the independent identity authority for the tag and every archive digest; `SHA256SUMS` provides portable verification inside that immutable record. `gh release verify` prints the stable per-asset digests from the attestation. `gh release verify-asset` binds the downloaded bytes to that specific release rather than trusting a checksum file as an independent authority. The release build verifies each archive against `SHA256SUMS` when packing the npm platform packages; the commands above also check GitHub's independently signed proof directly.
+GitHub's signed release attestation is the independent identity authority for the tag and every archive digest; `SHA256SUMS` provides portable verification inside that immutable record. `gh release verify` prints the stable per-asset digests from the attestation. `gh release verify-asset` binds the downloaded bytes to that specific release rather than trusting a checksum file as an independent authority. The commands above check the archives on the GitHub Release. The npm platform packages are packed from the same archives before that release is published, and npm serves its own signed provenance for each package.
 
 ## GitHub Actions
 
