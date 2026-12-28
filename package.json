@@ -25,9 +25,9 @@
   },
   "devDependencies": {
     "@owenlamont/ryl": "^0.31.0",
-    "@wyrd-company/intentional": "0.6.1",
+    "@wyrd-company/intentional": "0.6.8",
     "ajv": "8.20.0",
-    "fast-xml-parser": "5.12.1",
+    "fast-xml-parser": "5.12.2",
     "lefthook": "^2.3.1",
     "pagefind": "^1.6.0",
     "rumdl": "^0.4.0",

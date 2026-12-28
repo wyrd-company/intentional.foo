@@ -214,23 +214,23 @@ importers:
         specifier: ^0.31.0
         version: 0.31.0
       '@wyrd-company/intentional':
-        specifier: 0.6.1
-        version: 0.6.1
+        specifier: 0.6.8
+        version: 0.6.8
       ajv:
         specifier: 8.20.0
         version: 8.20.0
       fast-xml-parser:
-        specifier: 5.12.1
-        version: 5.12.1
+        specifier: 5.12.2
+        version: 5.12.2
       lefthook:
         specifier: ^2.3.1
-        version: 2.3.1
+        version: 2.3.3
       pagefind:
         specifier: ^1.6.0
         version: 1.6.0
       rumdl:
         specifier: ^0.4.0
-        version: 0.4.1
+        version: 0.4.4
       wrangler:
         specifier: 4.177.0
         version: 4.177.0(@types/node@26.6.11)
@@ -1221,50 +1221,50 @@ packages:
   '@rolldown/pluginutils@1.1.1':
     resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
 
-  '@rumdl/cli-darwin-arm64@0.4.1':
-    resolution: {integrity: sha512-eIMrigf6/39erxKHWwHF32vL3N9ixieBdGUpUKwHZXZDu564OSP7hfS1xRkX0gi13tX2LC/WPCfx5QoVFupuNg==}
+  '@rumdl/cli-darwin-arm64@0.4.4':
+    resolution: {integrity: sha512-AG8P0p1V2zWYMT+iFDJJo6hKMaHKpCANP5g7K1hfDg7GJYl5wUnPtxyrCVCfAQCSp27X9M9x+aGaFi9jMTpEng==}
     engines: {node: '>=18.0.0'}
     cpu: [arm64]
     os: [darwin]
 
-  '@rumdl/cli-darwin-x64@0.4.1':
-    resolution: {integrity: sha512-ww0Z2hxyZIHTF6s0i1RDrMhJSCR7DvGCwunKYHeECDjn1/XgR7MWM8p4fJIT1D7L3DmFSz4rbXqj/6pXOia69w==}
+  '@rumdl/cli-darwin-x64@0.4.4':
+    resolution: {integrity: sha512-8PxUBFLPh/1rb5t7h4bg7QeZOGxymVdc9HDbk7qHxtKOHxPmMVnNbUUijI1PrXbqmX3fOmBgBUz71CdpAYJNMQ==}
     engines: {node: '>=18.0.0'}
     cpu: [x64]
     os: [darwin]
 
-  '@rumdl/cli-linux-arm64-musl@0.4.1':
-    resolution: {integrity: sha512-PII0BcDsqeFdzDsL0JYwEuTIxkr6Y5DJnqTxgDZ05Vpep8H8tz0NS5jnadQJg4Xt0sIFK2zL+dd5HGfm2lhB3A==}
+  '@rumdl/cli-linux-arm64-musl@0.4.4':
+    resolution: {integrity: sha512-/Tvlivy1KoeX2q4hIYzPfChmUMExiWeYi57Ep9KEJ1+k86nFGIW3yZh5HmOwPTY1w/jHQtBojZwXgP50b3MP1Q==}
     engines: {node: '>=18.0.0'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@rumdl/cli-linux-arm64@0.4.1':
-    resolution: {integrity: sha512-X/zprhbWV/0DKOJ72YHUyEhReSiyKSZ+SRWCMWTEZjI21nFvXGLRdm5RRr5T4uTxP1L9NfkPilK1RcSxTlpy3g==}
+  '@rumdl/cli-linux-arm64@0.4.4':
+    resolution: {integrity: sha512-oA+omUC/S6l4YPQLIAIvFdx0xKlkKWM7o5FI/FszJ3pYXlQoCzztLclpwXRAI+WB7gHwa6T7QNp36CR6Z6qT6Q==}
     engines: {node: '>=18.0.0'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@rumdl/cli-linux-x64-musl@0.4.1':
-    resolution: {integrity: sha512-5zOXRHzEJzmO0hBULaQeQg0Uzh+VMQVHKkY5cYEIMhHbuHXWnABIQxoOCIJaMdEyEeYj/ihlL9ULuhwQR3WI7w==}
+  '@rumdl/cli-linux-x64-musl@0.4.4':
+    resolution: {integrity: sha512-EF41rmQU/W34nZMztHStVCy/6pbOsYwsuxyNz08cMIvKJZMAk7Iq2hUN7HwHtnIqqF5lcm0CVU9tLOLbZkfR7w==}
     engines: {node: '>=18.0.0'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@rumdl/cli-linux-x64@0.4.1':
-    resolution: {integrity: sha512-x7C4rKf4o3RQKIl8VKedMRPhGGlKlhzjNfbCeDvN0MR/wUN2TlNHkbK0sp89ymhhgLcSNMgwTIYBuvpi24+PVA==}
+  '@rumdl/cli-linux-x64@0.4.4':
+    resolution: {integrity: sha512-WlEdmbT2j2kmqOGFlsymgPSdExQt0n8bbSCri/8fOQhq6mATzAM52otttE0/NG4+DQEOWYmZplgVu4zqsJEUAw==}
     engines: {node: '>=18.0.0'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@rumdl/cli-win32-x64@0.4.1':
-    resolution: {integrity: sha512-eyJPWuilUIUstaSmLwULQbWAOuenrtaCeSUM+KsV853q5Tr+ftWrVCntNbyExG9EegsgtZm71/oiFw1O+JU0Aw==}
+  '@rumdl/cli-win32-x64@0.4.4':
+    resolution: {integrity: sha512-5Bbuf+huz6eBwREK68DbjDsg2x5/KBEAtpErR7vg9USLj0MSxj0pXX6YVfWru4qvy2x3BIQouVVwXOOFSx0P7g==}
     engines: {node: '>=18.0.0'}
-    cpu: [x64]
+    cpu: [x64, arm64]
     os: [win32]
 
   '@shikijs/core@4.6.1':
@@ -1437,8 +1437,30 @@ packages:
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
 
-  '@wyrd-company/intentional@0.6.1':
-    resolution: {integrity: sha512-rnisM+3/QnCykbktCspULMWTQcaT2RCm32J0PSc/uu2SYv5Mw+Ct8dpYniiHMpSxrD8YrSDwoHzMMRnA8+6Wqw==}
+  '@wyrd-company/intentional-darwin-arm64@0.6.8':
+    resolution: {integrity: sha512-fQtiadODM2AT55e5sMN0SCujXpAN+iZdsf3mccJvxxWU/GEWTyBhHzM79gMlK09BjkRVElJ4gh/K/vWCZPOwug==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@wyrd-company/intentional-linux-arm64@0.6.8':
+    resolution: {integrity: sha512-TGUkydf8Q49RRH7Ck1aNccACfBXY8w+BAHDv8H8uIuq7+xA7PyQswI/+w25mjmWfSsT7VCeNIg8cBt0biwlsEA==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@wyrd-company/intentional-linux-x64@0.6.8':
+    resolution: {integrity: sha512-VLDd7IEbQjuEXD/WZTzuOCInmgkk94RrCMXuIwWhLl6Ifl0anlf3heq2hCfHuTlFmjRRFDFzX5eYYSpgiPo5ig==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@wyrd-company/intentional-win32-x64@0.6.8':
+    resolution: {integrity: sha512-bIKnXHzN8NQhCpAe8XRFCzPwak+HMoMuAfg/QeQrdjyjf/8aNdyIlaAgVHHzJ0LDNpfcMdQmc8MDEEitIjeikA==}
+    cpu: [x64]
+    os: [win32]
+
+  '@wyrd-company/intentional@0.6.8':
+    resolution: {integrity: sha512-wRd93N07Rvqn4+dekNaPxAFs9PpXDRV+LgosGok8ZAXhAKZcpHuBMcc509vxjz8Xy1eu0hLTVy7fN2zWGafVPA==}
     engines: {node: '>=18'}
     hasBin: true
 
@@ -1653,11 +1675,11 @@ packages:
   fast-wrap-ansi@0.2.4:
     resolution: {integrity: sha512-JOeD2reFcbgF7Qz7OXH6wZ+BQUGGJYvMBjYl6wGJHhAe2sLahOawXXMYdoV37pGZnjp/RY5d5XFijOgO20CWMw==}
 
-  fast-xml-builder@1.3.2:
-    resolution: {integrity: sha512-OX91VSlShLPDgRZV7tk/YQ4l8tT75QziF5Ixg8g4PFbCVPjuTWwN+yQfAxLJ0dufJpprdOd6HlM74Jhd39TcBQ==}
+  fast-xml-builder@1.3.4:
+    resolution: {integrity: sha512-BKUAe8H4sxOXpBILAojILqaAyQnqHvBRajhRAO+in9Qojq/4Moq4X3r8e29XcU+0rbyohDkflx7K4QZHtB9gpg==}
 
-  fast-xml-parser@5.12.1:
-    resolution: {integrity: sha512-wR8dO/fx+z8C5exuem1e7BKOWvjsuzvjS/tvA/Xu3Z1zQqJGcXrPzXbcAiaMgp2KjreEROcTkmnnisrcmJ2hYQ==}
+  fast-xml-parser@5.12.2:
+    resolution: {integrity: sha512-41m7UgssYJpDLS/25I6IS+4ESRp3Qc4MJUKhTKM/nRw9mBvSvu+/VkwAFW7rSrpMNF9ZrEZC3zcZMf7wsgd65Q==}
     hasBin: true
 
   fdir@6.5.0:
@@ -1728,8 +1750,8 @@ packages:
     resolution: {integrity: sha512-+Pgi+vMuUNkJyExiMBt5IlFoMyKnr5zhJ4Uspz58WOhBF5QoIZkFyNHIbBAtHwzVAgk5RtndVNsDRN61/mmDqg==}
     engines: {node: '>=12'}
 
-  is-unsafe@2.0.3:
-    resolution: {integrity: sha512-ZBllczCCO267vgdFb6Tq3pv+LhHaCiGMdr+ZsuL+OopruAg7S+3ZDs1vD0RPC0uSrkjzbraxaGjtX1YBxjPeFQ==}
+  is-unsafe@2.0.4:
+    resolution: {integrity: sha512-H9vAIRrT2wGRwuNu3aj9L7RbsMfNT5tFa0UdnXs+hEedXa6Ai8WiXlqdeRsp6KMrH111S+NwyBlYEwDpSgXhlQ==}
 
   jiti@2.7.0:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
@@ -1745,63 +1767,63 @@ packages:
     resolution: {integrity: sha512-o+NO+8WrRiQEE4/7nwRJhN1HWpVmJm511pBHUxPLtp0BUISzlBplORYSmTclCnJvQq2tKu/sgl3xVpkc7ZWuQQ==}
     engines: {node: '>=6'}
 
-  lefthook-android-arm64@2.3.1:
-    resolution: {integrity: sha512-HOI7NXb9wgjiqd09oleSCeythyJF5zi4809H7AblRoWJfhgOSQQbqsEE99NM5Mpvk4Ec1DhYub7zhrRy7CH0AQ==}
+  lefthook-android-arm64@2.3.3:
+    resolution: {integrity: sha512-fISK31Qj9Tc1x4CeLMRkCqx3CThKE3VpNyPpv28FxOMl7atVmbJsrCNjAKBRt5TBrSVERzB7Vd3TC2iZcskT1A==}
     cpu: [arm64]
     os: [android]
 
-  lefthook-darwin-arm64@2.3.1:
-    resolution: {integrity: sha512-AN9JsOl40I/00ZKUDZMQhi7YzGzEu4gTeAWl6nAeYgg6dJgTu6G4umDdOgLp6KgZhEKG54Nk96fPvTTpMqH91g==}
+  lefthook-darwin-arm64@2.3.3:
+    resolution: {integrity: sha512-waCiJ/FXUcpdd/pME1NuvbYiCI1BgUXCzkZ1yaGLfCz3mLFFtyn5nAuvnLc+pxJhhzJyhKkoykicpMGEPY83Wg==}
     cpu: [arm64]
     os: [darwin]
 
-  lefthook-darwin-x64@2.3.1:
-    resolution: {integrity: sha512-VYQwBYqN/f1j5+cqc5tFnkh0hoCVkSA131NZEZFl8mCMiO+Xb/sSmWBR3+OeR+Dd+bxP03+c3FrVwi369AeX8A==}
+  lefthook-darwin-x64@2.3.3:
+    resolution: {integrity: sha512-F+/Hgcq8jZsIf8JjUddDLcPxHkczunBozaJ/7mcIiworyCbeMA3mrL4s5lgzwTyHSsfcBG/WHOgqI/DdUcxMwg==}
     cpu: [x64]
     os: [darwin]
 
-  lefthook-freebsd-arm64@2.3.1:
-    resolution: {integrity: sha512-N1JD0Ci/m6ic4UBB+9X19ODMhzYw9+ZIJpXzRJUn7oe8DBmJ7nXW+/U2JiCO31g8Q19RobeMOZRijKEl2wuHjg==}
+  lefthook-freebsd-arm64@2.3.3:
+    resolution: {integrity: sha512-8X/h29iuyFupCcZJgXZqYoSEjxXqVgMhrYf9siopd9NcIxoUrzhq9ntP4zbDJ69N8uKu3lH2obCgxRpqCAIQmg==}
     cpu: [arm64]
     os: [freebsd]
 
-  lefthook-freebsd-x64@2.3.1:
-    resolution: {integrity: sha512-Z1Klq+DXy4NtXLWncdcy99t+vS7qgzASQCC9p5JTYYFygnqwdJq0L0I2ACjxc+UL8dtQtvAU3AlCnS6n2oieag==}
+  lefthook-freebsd-x64@2.3.3:
+    resolution: {integrity: sha512-NkNFH3hAv4O+fCn8drJ8djIumuxrnJUYNWnawQ5Sf7WyuEjmC8AyBcGDglql4ZLWf1nwR5wV/9e9X+jRVi/xBQ==}
     cpu: [x64]
     os: [freebsd]
 
-  lefthook-linux-arm64@2.3.1:
-    resolution: {integrity: sha512-3vB7rmqQFBZ99TVDdgl3Gt70hPtun6m4o4HTg/6Hdr4qNL9Uttd1jKT0shv+Rl5G9OmAq2sDDGU/+mMC/moWyQ==}
+  lefthook-linux-arm64@2.3.3:
+    resolution: {integrity: sha512-cbHMGFWjCw7zfP1nJVFqIgmZZC2CXY0CpCFV4yINWnZS72m3/TwwMhZm1ieQjNlFgVnyRx19GWd+Z9K9jJ1xdg==}
     cpu: [arm64]
     os: [linux]
 
-  lefthook-linux-x64@2.3.1:
-    resolution: {integrity: sha512-sxhGDfSDvEDuBm2D/6MOjLwkOQfaAgVwUBhVTH+gG/B/ILTWVZoMJ6Js6cH6f8YAxvSEvs/h6fOAYloLC95hyA==}
+  lefthook-linux-x64@2.3.3:
+    resolution: {integrity: sha512-NsV/laJc5DnxMv3wLcwFn//tWv4kz419zsjQ3F4QGjbUszoORjJ/Z1gG4H1t3UJuj1Ya9ZmIyS7KzPr1t+f2+g==}
     cpu: [x64]
     os: [linux]
 
-  lefthook-openbsd-arm64@2.3.1:
-    resolution: {integrity: sha512-ODfScQTsjI5KlmKrxkHclhZ0cUcfAifY8N7b/dPdqoaAfObFaJmyOQBdFryLoY4L8WjZ8IQO2hd94bNYTs1uUA==}
+  lefthook-openbsd-arm64@2.3.3:
+    resolution: {integrity: sha512-axtxHVgJG22DUpq/gZpJoUoyTstE/4LBorYgDWhP3Ze/Mm9G/k0zOD2ra1OxXWe3Y7v2Px9xATm/vHrT/ZZxpQ==}
     cpu: [arm64]
     os: [openbsd]
 
-  lefthook-openbsd-x64@2.3.1:
-    resolution: {integrity: sha512-8it2a9LWreBHVzubmAF6+czUbJaEPblXGMqwBKEcC7MtIMah9huxXfAsKb1SQ7X4Nl9cSzFRWm2jxrpZEqRCeQ==}
+  lefthook-openbsd-x64@2.3.3:
+    resolution: {integrity: sha512-59pYWkoYJySpfBr0wprL4sd8iJVNRtEyfHCgE90CUJuQvHO/m3C9YNCd0rymNt3n/bOh+dDhy9/0bZFjNeLggg==}
     cpu: [x64]
     os: [openbsd]
 
-  lefthook-windows-arm64@2.3.1:
-    resolution: {integrity: sha512-I9VZqBMVdfjvyrXPia/8vCqme1XyoOL5x1oCRomLzBUe8lPcMiiqfYeCGnikw/bD6nr2/4rF54iUUSgpjuH2fQ==}
+  lefthook-windows-arm64@2.3.3:
+    resolution: {integrity: sha512-YDxejwcJkb4jZsE+mW5fYnASS2giGeFsfjlAtedgwofGjSK0ma6xDHf12JxREn2Bfq6+rzTWSxmFyR7BAoo3XQ==}
     cpu: [arm64]
     os: [win32]
 
-  lefthook-windows-x64@2.3.1:
-    resolution: {integrity: sha512-+35Jlu7kRgx7SaunqgtM73YptHEfWCWwb1aap0mhmByzkTdOqEDkT4RGYJfjZOgnPZ/ClItJdnqlIo0UwQaWqw==}
+  lefthook-windows-x64@2.3.3:
+    resolution: {integrity: sha512-liIiNioWnIBElfkr3joUBLBB44ctz3udXedGWmgKXeEYBC0MYKuF/Y9UREg7gQvHgZuT0KLk6Xbn/L1yk2uyNQ==}
     cpu: [x64]
     os: [win32]
 
-  lefthook@2.3.1:
-    resolution: {integrity: sha512-+qC18Z0Gc/58uuECJSKboCuXV8cumW/9Q5OtlpKnj0+A6e5WvIw0RebfYEKahfEX0VluvfCNU/Gb5E6/8tzFgA==}
+  lefthook@2.3.3:
+    resolution: {integrity: sha512-nUhgDucuyHyaPsDyVDnRsb5RUBIkP1MobSYUU1dDxwyPFj9vEMXOfX7tgja/1Tf7fk+S19HGQP7G8Qt/aQ0+IQ==}
     hasBin: true
 
   lightningcss-android-arm64@1.33.0:
@@ -2058,8 +2080,8 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
-  rumdl@0.4.1:
-    resolution: {integrity: sha512-oKEpvUQr81nBCRHjHgqWiHjsqhOlyY82QT6smvyOocmc/ZqeA0bFYd/a2AgJeVwDPbdGe69fnOukqVH7mCOxnw==}
+  rumdl@0.4.4:
+    resolution: {integrity: sha512-nnAcrFQfSP8j65haDCu0LWEJ3Y5MSHOJxkCkiUxbd6OtTxX9X2AYVoe6yVzbWIFYrm8Nicwr9qLNbrZY/zYQYg==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
@@ -3096,25 +3118,25 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.1': {}
 
-  '@rumdl/cli-darwin-arm64@0.4.1':
+  '@rumdl/cli-darwin-arm64@0.4.4':
     optional: true
 
-  '@rumdl/cli-darwin-x64@0.4.1':
+  '@rumdl/cli-darwin-x64@0.4.4':
     optional: true
 
-  '@rumdl/cli-linux-arm64-musl@0.4.1':
+  '@rumdl/cli-linux-arm64-musl@0.4.4':
     optional: true
 
-  '@rumdl/cli-linux-arm64@0.4.1':
+  '@rumdl/cli-linux-arm64@0.4.4':
     optional: true
 
-  '@rumdl/cli-linux-x64-musl@0.4.1':
+  '@rumdl/cli-linux-x64-musl@0.4.4':
     optional: true
 
-  '@rumdl/cli-linux-x64@0.4.1':
+  '@rumdl/cli-linux-x64@0.4.4':
     optional: true
 
-  '@rumdl/cli-win32-x64@0.4.1':
+  '@rumdl/cli-win32-x64@0.4.4':
     optional: true
 
   '@shikijs/core@4.6.1':
@@ -3274,7 +3296,24 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@wyrd-company/intentional@0.6.1': {}
+  '@wyrd-company/intentional-darwin-arm64@0.6.8':
+    optional: true
+
+  '@wyrd-company/intentional-linux-arm64@0.6.8':
+    optional: true
+
+  '@wyrd-company/intentional-linux-x64@0.6.8':
+    optional: true
+
+  '@wyrd-company/intentional-win32-x64@0.6.8':
+    optional: true
+
+  '@wyrd-company/intentional@0.6.8':
+    optionalDependencies:
+      '@wyrd-company/intentional-darwin-arm64': 0.6.8
+      '@wyrd-company/intentional-linux-arm64': 0.6.8
+      '@wyrd-company/intentional-linux-x64': 0.6.8
+      '@wyrd-company/intentional-win32-x64': 0.6.8
 
   ajv@8.20.0:
     dependencies:
@@ -3554,16 +3593,16 @@ snapshots:
     dependencies:
       fast-string-width: 3.0.2
 
-  fast-xml-builder@1.3.2:
+  fast-xml-builder@1.3.4:
     dependencies:
       path-expression-matcher: 1.6.2
       xml-naming: 0.3.1
 
-  fast-xml-parser@5.12.1:
+  fast-xml-parser@5.12.2:
     dependencies:
       '@nodable/entities': 3.1.0
-      fast-xml-builder: 1.3.2
-      is-unsafe: 2.0.3
+      fast-xml-builder: 1.3.4
+      is-unsafe: 2.0.4
       path-expression-matcher: 1.6.2
       strnum: 2.5.1
       xml-naming: 0.3.1
@@ -3637,7 +3676,7 @@ snapshots:
 
   is-plain-obj@4.1.0: {}
 
-  is-unsafe@2.0.3: {}
+  is-unsafe@2.0.4: {}
 
   jiti@2.7.0: {}
 
@@ -3647,52 +3686,52 @@ snapshots:
 
   kleur@4.1.5: {}
 
-  lefthook-android-arm64@2.3.1:
+  lefthook-android-arm64@2.3.3:
     optional: true
 
-  lefthook-darwin-arm64@2.3.1:
+  lefthook-darwin-arm64@2.3.3:
     optional: true
 
-  lefthook-darwin-x64@2.3.1:
+  lefthook-darwin-x64@2.3.3:
     optional: true
 
-  lefthook-freebsd-arm64@2.3.1:
+  lefthook-freebsd-arm64@2.3.3:
     optional: true
 
-  lefthook-freebsd-x64@2.3.1:
+  lefthook-freebsd-x64@2.3.3:
     optional: true
 
-  lefthook-linux-arm64@2.3.1:
+  lefthook-linux-arm64@2.3.3:
     optional: true
 
-  lefthook-linux-x64@2.3.1:
+  lefthook-linux-x64@2.3.3:
     optional: true
 
-  lefthook-openbsd-arm64@2.3.1:
+  lefthook-openbsd-arm64@2.3.3:
     optional: true
 
-  lefthook-openbsd-x64@2.3.1:
+  lefthook-openbsd-x64@2.3.3:
     optional: true
 
-  lefthook-windows-arm64@2.3.1:
+  lefthook-windows-arm64@2.3.3:
     optional: true
 
-  lefthook-windows-x64@2.3.1:
+  lefthook-windows-x64@2.3.3:
     optional: true
 
-  lefthook@2.3.1:
+  lefthook@2.3.3:
     optionalDependencies:
-      lefthook-android-arm64: 2.3.1
-      lefthook-darwin-arm64: 2.3.1
-      lefthook-darwin-x64: 2.3.1
-      lefthook-freebsd-arm64: 2.3.1
-      lefthook-freebsd-x64: 2.3.1
-      lefthook-linux-arm64: 2.3.1
-      lefthook-linux-x64: 2.3.1
-      lefthook-openbsd-arm64: 2.3.1
-      lefthook-openbsd-x64: 2.3.1
-      lefthook-windows-arm64: 2.3.1
-      lefthook-windows-x64: 2.3.1
+      lefthook-android-arm64: 2.3.3
+      lefthook-darwin-arm64: 2.3.3
+      lefthook-darwin-x64: 2.3.3
+      lefthook-freebsd-arm64: 2.3.3
+      lefthook-freebsd-x64: 2.3.3
+      lefthook-linux-arm64: 2.3.3
+      lefthook-linux-x64: 2.3.3
+      lefthook-openbsd-arm64: 2.3.3
+      lefthook-openbsd-x64: 2.3.3
+      lefthook-windows-arm64: 2.3.3
+      lefthook-windows-x64: 2.3.3
 
   lightningcss-android-arm64@1.33.0:
     optional: true
@@ -3935,15 +3974,15 @@ snapshots:
       '@rolldown/binding-win32-arm64-msvc': 1.5.1
       '@rolldown/binding-win32-x64-msvc': 1.5.1
 
-  rumdl@0.4.1:
+  rumdl@0.4.4:
     optionalDependencies:
-      '@rumdl/cli-darwin-arm64': 0.4.1
-      '@rumdl/cli-darwin-x64': 0.4.1
-      '@rumdl/cli-linux-arm64': 0.4.1
-      '@rumdl/cli-linux-arm64-musl': 0.4.1
-      '@rumdl/cli-linux-x64': 0.4.1
-      '@rumdl/cli-linux-x64-musl': 0.4.1
-      '@rumdl/cli-win32-x64': 0.4.1
+      '@rumdl/cli-darwin-arm64': 0.4.4
+      '@rumdl/cli-darwin-x64': 0.4.4
+      '@rumdl/cli-linux-arm64': 0.4.4
+      '@rumdl/cli-linux-arm64-musl': 0.4.4
+      '@rumdl/cli-linux-x64': 0.4.4
+      '@rumdl/cli-linux-x64-musl': 0.4.4
+      '@rumdl/cli-win32-x64': 0.4.4
 
   satteri@0.11.7:
     dependencies:
