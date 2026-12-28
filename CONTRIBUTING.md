@@ -13,6 +13,8 @@ task install
 task dev
 ```
 
+When resolving dependencies, pnpm waits three days after each dated release, even if some versions of the package have no publish date. [pnpm-workspace.yaml](pnpm-workspace.yaml) lists the packages we maintain that skip the wait. CI and deploys install from the committed lockfile.
+
 ## Making a change
 
 Branch from `main` with a short semantic name, such as `fix/docs-nav-overflow`. Write each commit as a [Conventional Commit](https://www.conventionalcommits.org), such as `fix: keep the docs navigation inside the viewport`, and say why in the body. The `commit-msg` hook checks the subject.
