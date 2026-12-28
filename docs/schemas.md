@@ -40,7 +40,7 @@ The `0.6/config` and `0.6/init-plan` fixtures come from initializing a repositor
 
 ## Addresses not written by any release
 
-Released versions never wrote these, so they are not required. The first four are still served because the tool's schemas and Intentional Release name them, or to keep a retired address frozen.
+Released versions never wrote these, so they are not required. The rows marked Served are still served because the tool's schemas and Intentional Release name them, or to keep a retired address frozen.
 
 | Address | Why served or not |
 |---|---|
