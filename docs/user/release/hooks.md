@@ -19,6 +19,7 @@ Write the hook's name, the workflow file under `.github/workflows/`, and the rel
 
 - `follows=` and the publish targets the hook waits for, separated by commas. It waits for none when you name none.
 - `tag-input=` and the name of the optional string input that receives the hook's own release unit tag. Use it when a repository has several units and the workflow needs its unit's tag.
+- `traceparent-input=` and the name of the optional string input that receives the release's trace context, when you [trace releases](trace-releases.md#add-spans-from-a-release-hook).
 - `permissions=` and the `GITHUB_TOKEN` permissions its workflow needs, as `scope:level` separated by commas. `id-token` takes `write` or `none`, and `models` `read` or `none`. It gets `contents:read` when you name none.
 - `secrets=` and the repository and organization secrets its workflow reads, separated by commas. A secret's name cannot start with `GITHUB_`, which GitHub reserves. It gets none when you name none.
 
