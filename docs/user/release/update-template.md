@@ -65,7 +65,24 @@ When a new `release-chain` release adds interview questions:
 
 ![Interview UI completion view showing Pull Request #42 opened by octocat with the changed files table](/docs/release/interview-ui-pr-opened.png)
 
-To regenerate these synthetic Interview UI screenshots after UI changes, run `node scripts/capture-interview-ui.mjs`.
+The recording below walks through the full browser flow from answering a round-1 batch, hitting a validation error on `linux_runner`, correcting the value to `ubuntu-latest`, submitting the form, watching the live dispatch progress view poll for workflow completion, and landing on the Pull Request #42 result page:
+
+<video controls playsinline width="900" src="/docs/release/interview-ui-walkthrough.webm">
+  <a href="/docs/release/interview-ui-walkthrough.webm">Download the Interview UI walkthrough recording (WebM)</a>
+</video>
+
+Written walkthrough of the recording:
+
+1. The Interview UI opens round 1 for `example/service-app` (`0.10.0` → `0.11.0`) with two pending questions (`otel_tracing` and `linux_runner`).
+2. Selecting **Yes** for `otel_tracing`, entering `invalid runner!` for `linux_runner`, and clicking **Submit answers** returns an inline validation alert keeping both entered values in place.
+3. Replacing `linux_runner` with `ubuntu-latest` and clicking **Submit answers** dispatches `update-template.yml` and shows the live status banner while the page polls `/updates/<session_id>/status`.
+4. Once the workflow opens the rolling pull request and reports completion, the page refreshes automatically to show **Pull request opened**, the **Open Pull Request #42** button, and the changed files table.
+
+To regenerate these synthetic Interview UI screenshots and the walkthrough recording from the versioned Worker renderer (`src/template-updates-ui.ts`), run:
+
+```console
+INTENTIONAL_RELEASE_DIR=/path/to/intentional-release node scripts/capture-interview-ui.mjs
+```
 
 ## Manage subscriptions and opt out
 

@@ -1,15 +1,19 @@
 #!/usr/bin/env node
-// Captures reproducible screenshots of the release.intentional.foo Interview UI
-// states documented in docs/user/release/update-template.md using synthetic data
-// and agent-browser.
+// Captures reproducible screenshots and an interactive WebM walkthrough of the
+// release.intentional.foo Interview UI rendered by the companion
+// intentional-release Worker (src/template-updates-ui.ts, including its real
+// CSS and browser JavaScript) using synthetic data and agent-browser.
 //
-// Usage: node scripts/capture-interview-ui.mjs
+// Usage:
+//   node scripts/capture-interview-ui.mjs
+//   INTENTIONAL_RELEASE_DIR=/path/to/intentional-release node scripts/capture-interview-ui.mjs
 
 import { execFile } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { createServer } from "node:http";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { dirname, join, resolve } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
@@ -18,181 +22,341 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const outDir = join(root, "public/docs/release");
 mkdirSync(outDir, { recursive: true });
 
-// Exact CSS served by release.intentional.foo (/updates/assets/ui.css)
-const UI_CSS = `:root {
-  color-scheme: light dark;
-  --bg: #f8fafc;
-  --card: #ffffff;
-  --text: #0f172a;
-  --muted: #475569;
-  --border: #cbd5e1;
-  --accent: #0b57d0;
-  --accent-text: #ffffff;
-  --danger-bg: #fef2f2;
-  --danger-border: #dc2626;
-  --danger-text: #991b1b;
-  --ok-bg: #f0fdf4;
-  --ok-border: #16a34a;
-  --ok-text: #166534;
-  --code-bg: #f1f5f9;
+const defaultReleaseDir = resolve(root, "../../intentional-release/main");
+const releaseDir = resolve(
+  process.env.INTENTIONAL_RELEASE_DIR ?? defaultReleaseDir,
+);
+const uiModulePath = join(releaseDir, "src/template-updates-ui.ts");
+const schemaModulePath = join(releaseDir, "src/template-updates-schema.ts");
+
+if (!existsSync(uiModulePath) || !existsSync(schemaModulePath)) {
+  throw new Error(
+    `Cannot find intentional-release UI modules under ${releaseDir}. Set INTENTIONAL_RELEASE_DIR to a checkout of wyrd-company/intentional-release.`,
+  );
 }
-* { box-sizing: border-box; }
-body { margin: 0; padding: 2rem 1rem; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; background: var(--bg); color: var(--text); }
-main.card { max-width: 44rem; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1.75rem; }
-header.meta { border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.5rem; }
-header.meta h1 { margin: 0 0 0.25rem; font-size: 1.35rem; }
-.sub { color: var(--muted); font-size: 0.92rem; margin: 0; }
-code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.9em; }
-pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.75rem 1rem; overflow-x: auto; }
-.banner { border-radius: 0.5rem; padding: 0.85rem 1rem; margin-bottom: 1.25rem; border: 1px solid var(--border); }
-.banner.error { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
-.banner.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
-.field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1.35rem; }
-.field label { font-weight: 600; }
-.hint { color: var(--muted); font-size: 0.88rem; }
-.field-error { color: var(--danger-text); font-size: 0.9rem; font-weight: 600; }
-input[type="text"], textarea, select { width: 100%; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: 0.4rem; background: var(--card); color: var(--text); font: inherit; }
-input[aria-invalid="true"] { border-color: var(--danger-border); }
-fieldset { border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.75rem 1rem; margin: 0 0 1.35rem; }
-legend { font-weight: 600; padding: 0 0.25rem; }
-.choice { display: flex; align-items: center; gap: 0.5rem; margin: 0.35rem 0; }
-.choice label { font-weight: 400; }
-.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-top: 1.25rem; }
-button, a.btn { display: inline-block; padding: 0.55rem 1.05rem; border-radius: 0.45rem; font: inherit; font-weight: 600; text-decoration: none; border: 1px solid transparent; }
-button[type="submit"].primary, a.btn.primary { background: var(--accent); color: var(--accent-text); }
-button.secondary, a.btn.secondary { background: transparent; color: var(--text); border-color: var(--border); }
-table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.92rem; }
-th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--border); }
-.footer-bar { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; color: var(--muted); }
-`;
 
-const page = (title, body) => `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>${title} — Intentional Release</title>
-  <link rel="stylesheet" href="/ui.css">
-</head>
-<body>
-  <main class="card">
-    ${body}
-    <footer class="footer-bar">
-      <span>Signed in as <strong>octocat</strong></span>
-      <button type="button" class="secondary">Sign out</button>
-    </footer>
-  </main>
-</body>
-</html>`;
+const { renderSessionPage, UI_CSS, UI_JS } = await import(
+  pathToFileURL(uiModulePath).href
+);
+const { parseBatchFormData, validateBatchSubmission } = await import(
+  pathToFileURL(schemaModulePath).href
+);
 
-const pages = {
-  "/interview": page(
-    "Template update 0.11.0",
-    `<header class="meta">
-      <h1>Update <code>release-chain</code> for example/service-app</h1>
-      <p class="sub"><code>0.10.0</code> &rarr; <code>0.11.0</code> &middot; Round 1</p>
-    </header>
-    <div class="banner error" role="alert">
-      <strong>Please fix the following errors:</strong>
-      <ul><li><code>linux_runner</code>: Does not match the required format.</li></ul>
-    </div>
-    <form>
-      <fieldset>
-        <legend>Send a trace of each release to an OpenTelemetry collector? <span aria-hidden="true">*</span></legend>
-        <div class="choice"><input type="radio" id="otel-y" name="otel_tracing" checked><label for="otel-y">Yes</label></div>
-        <div class="choice"><input type="radio" id="otel-n" name="otel_tracing"><label for="otel-n">No</label></div>
-      </fieldset>
-      <div class="field">
-        <label for="runner">Which Linux runner builds, packages and tests, with read-only access? <span aria-hidden="true">*</span></label>
-        <input type="text" id="runner" value="invalid runner!" aria-invalid="true">
-        <span class="hint">A runner label such as ubuntu-latest or blacksmith-4vcpu-ubuntu-2404.</span>
-        <span class="field-error" role="alert">Does not match the required format.</span>
-      </div>
-      <div class="actions">
-        <button type="submit" class="primary">Submit answers</button>
-      </div>
-    </form>`,
-  ),
-  "/unconfirmed": page(
-    "Unconfirmed dispatch",
-    `<header class="meta">
-      <h1>Update <code>release-chain</code> for example/service-app</h1>
-      <p class="sub"><code>0.10.0</code> &rarr; <code>0.11.0</code> &middot; Round 1</p>
-    </header>
-    <div class="banner error" role="alert">
-      <strong>Unconfirmed dispatch</strong>
-      <p>Dispatch confirmation was not received from GitHub. Check your repository's Actions tab first to confirm whether a run already started before retrying.</p>
-    </div>
-    <div class="actions">
-      <button type="submit" class="primary">Retry dispatch</button>
-      <a class="btn secondary" href="#">Open Actions tab</a>
-    </div>
-    <h2>Local CLI fallback</h2>
-    <pre><code>toha apply gh:wyrd-company/intentional-release@062925d9bba3bc81d28c8d844b88c7bf8ee038ee#templates/release-chain . --update</code></pre>`,
-  ),
-  "/opened": page(
-    "Pull request opened (0.11.0)",
-    `<header class="meta">
-      <h1>Update <code>release-chain</code> for example/service-app</h1>
-      <p class="sub"><code>0.10.0</code> &rarr; <code>0.11.0</code> &middot; Round 2</p>
-    </header>
-    <div class="banner ok">
-      <strong>Pull request opened</strong>
-      <p>Answered by @octocat.</p>
-    </div>
-    <p><a class="btn primary" href="#">Open Pull Request #42</a></p>
-    <h2>Changed files</h2>
-    <table>
-      <thead><tr><th>Path</th><th>Change</th></tr></thead>
-      <tbody>
-        <tr><td><code>.github/workflows/release.yml</code></td><td>updated</td></tr>
-        <tr><td><code>.github/workflows/otel-trace.yml</code></td><td>added</td></tr>
-        <tr><td><code>.toha.json</code></td><td>updated</td></tr>
-      </tbody>
-    </table>`,
-  ),
+// Verify the Worker browser script parses cleanly before launching Chromium.
+// biome-ignore lint/security/noGlobalEval: syntax validation of bundled UI_JS
+new Function(UI_JS);
+
+const ACTOR = { id: 1, login: "octocat" };
+const CSRF_TOKEN = "synthetic-csrf-token";
+const TARGET_COMMIT = "062925d9bba3bc81d28c8d844b88c7bf8ee038ee";
+const FORMAL_TEMPLATE = `gh:wyrd-company/intentional-release@${TARGET_COMMIT}#templates/release-chain`;
+
+const DEMO_BATCH = {
+  context: {},
+  messages: [],
+  schema: {
+    type: "object",
+    properties: {
+      otel_tracing: {
+        type: "boolean",
+        title: "Send a trace of each release to an OpenTelemetry collector?",
+        default: false,
+      },
+      linux_runner: {
+        type: "string",
+        title:
+          "Which Linux runner builds, packages and tests, with read-only access?",
+        description:
+          "A runner label such as ubuntu-latest or blacksmith-4vcpu-ubuntu-2404.",
+        pattern: "^[A-Za-z0-9._-]+$",
+      },
+    },
+    required: ["otel_tracing", "linux_runner"],
+    additionalProperties: false,
+  },
 };
 
-const server = createServer((req, res) => {
-  if (req.url === "/ui.css") {
+function makeSession(overrides = {}) {
+  return {
+    sessionId: "tu_demo_questions",
+    repositoryId: 12345678,
+    repositoryFullName: "example/service-app",
+    repositoryOwnerId: 987654,
+    targetVersion: "0.11.0",
+    targetCommit: TARGET_COMMIT,
+    installedVersion: "0.10.0",
+    formalTemplate: FORMAL_TEMPLATE,
+    baseSha: "1111111111111111111111111111111111111111",
+    tohaRecordSha256: "2".repeat(64),
+    round: 1,
+    state: "waiting_for_answers",
+    dispatchState: "none",
+    dispatchRunId: null,
+    dispatchRunUrl: null,
+    dispatchError: null,
+    currentBatch: DEMO_BATCH,
+    accumulatedAnswers: {},
+    lastSubmittedAnswers: {},
+    answeredByLogin: null,
+    answeredById: null,
+    prUrl: null,
+    prNumber: null,
+    issueUrl: null,
+    changes: null,
+    conflictedFiles: null,
+    detail: null,
+    createdAt: 1735689600000,
+    updatedAt: 1735689600000,
+    expiresAt: 1738281600000,
+    ...overrides,
+  };
+}
+
+const PR_OPENED_SESSION = makeSession({
+  sessionId: "tu_demo_pr_opened",
+  round: 2,
+  state: "pr_opened",
+  dispatchState: "dispatched",
+  answeredByLogin: "octocat",
+  answeredById: 1,
+  prUrl: "https://github.com/example/service-app/pull/42",
+  prNumber: 42,
+  changes: [
+    { path: ".github/workflows/release.yml", action: "updated" },
+    { path: ".github/workflows/otel-trace.yml", action: "added" },
+    { path: ".toha.json", action: "updated" },
+  ],
+});
+
+const UNCONFIRMED_SESSION = makeSession({
+  sessionId: "tu_demo_unconfirmed",
+  state: "dispatching",
+  dispatchState: "unconfirmed",
+  dispatchError:
+    "Dispatch confirmation was not received from GitHub. Check your repository's Actions tab first to confirm whether a run already started before retrying.",
+});
+
+// Mutable interactive session for the live browser walkthrough recording.
+let flowSession = makeSession({ sessionId: "tu_demo_flow" });
+let flowStatusPolls = 0;
+
+function readBody(req) {
+  return new Promise((resolveBody, reject) => {
+    const chunks = [];
+    req.on("data", (c) => chunks.push(c));
+    req.on("end", () => resolveBody(Buffer.concat(chunks).toString("utf8")));
+    req.on("error", reject);
+  });
+}
+
+async function sendWebResponse(res, webRes, statusOverride) {
+  const html = await webRes.text();
+  res.writeHead(statusOverride ?? webRes.status, {
+    "content-type": "text/html; charset=utf-8",
+  });
+  res.end(html);
+}
+
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url ?? "/", "http://127.0.0.1");
+
+  if (url.pathname === "/updates/assets/ui.css") {
     res.writeHead(200, { "content-type": "text/css; charset=utf-8" });
     res.end(UI_CSS);
     return;
   }
-  const html = pages[req.url];
-  if (html) {
-    res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-    res.end(html);
+  if (url.pathname === "/updates/assets/ui.js") {
+    res.writeHead(200, {
+      "content-type": "application/javascript; charset=utf-8",
+    });
+    res.end(UI_JS);
     return;
   }
+
+  if (url.pathname === "/updates/tu_demo_questions") {
+    await sendWebResponse(
+      res,
+      renderSessionPage({
+        session: makeSession({ sessionId: "tu_demo_questions" }),
+        actor: ACTOR,
+        csrfToken: CSRF_TOKEN,
+        validationErrors: {
+          linux_runner: "Does not match the required format.",
+        },
+        submittedValues: {
+          otel_tracing: true,
+          linux_runner: "invalid runner!",
+        },
+      }),
+    );
+    return;
+  }
+
+  if (url.pathname === "/updates/tu_demo_unconfirmed") {
+    await sendWebResponse(
+      res,
+      renderSessionPage({
+        session: UNCONFIRMED_SESSION,
+        actor: ACTOR,
+        csrfToken: CSRF_TOKEN,
+      }),
+    );
+    return;
+  }
+
+  if (url.pathname === "/updates/tu_demo_pr_opened") {
+    await sendWebResponse(
+      res,
+      renderSessionPage({
+        session: PR_OPENED_SESSION,
+        actor: ACTOR,
+        csrfToken: CSRF_TOKEN,
+      }),
+    );
+    return;
+  }
+
+  if (url.pathname === "/updates/tu_demo_flow" && req.method === "GET") {
+    await sendWebResponse(
+      res,
+      renderSessionPage({
+        session: flowSession,
+        actor: ACTOR,
+        csrfToken: CSRF_TOKEN,
+      }),
+    );
+    return;
+  }
+
+  if (
+    url.pathname === "/updates/tu_demo_flow/answers" &&
+    req.method === "POST"
+  ) {
+    const raw = await readBody(req);
+    const params = new URLSearchParams(raw);
+    const parsed = parseBatchFormData(DEMO_BATCH.schema, params);
+    const validated = validateBatchSubmission(DEMO_BATCH.schema, parsed);
+    if (!validated.ok) {
+      await sendWebResponse(
+        res,
+        renderSessionPage({
+          session: flowSession,
+          actor: ACTOR,
+          csrfToken: CSRF_TOKEN,
+          validationErrors: validated.errors,
+          submittedValues: parsed,
+        }),
+        422,
+      );
+      return;
+    }
+    flowStatusPolls = 0;
+    flowSession = makeSession({
+      sessionId: "tu_demo_flow",
+      state: "dispatched",
+      dispatchState: "dispatched",
+      answeredByLogin: "octocat",
+      answeredById: 1,
+      accumulatedAnswers: validated.answers,
+    });
+    res.writeHead(303, { location: "/updates/tu_demo_flow" });
+    res.end();
+    return;
+  }
+
+  if (url.pathname === "/updates/tu_demo_flow/status" && req.method === "GET") {
+    flowStatusPolls += 1;
+    if (flowStatusPolls >= 1 && flowSession.state === "dispatched") {
+      flowSession = {
+        ...PR_OPENED_SESSION,
+        sessionId: "tu_demo_flow",
+      };
+    }
+    res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
+    res.end(
+      JSON.stringify({
+        state: flowSession.state,
+        round: flowSession.round,
+        dispatch_state: flowSession.dispatchState,
+      }),
+    );
+    return;
+  }
+
   res.writeHead(404);
   res.end("Not found");
 });
 
-await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+await new Promise((resolveListen) =>
+  server.listen(0, "127.0.0.1", resolveListen),
+);
 const { port } = server.address();
 const base = `http://127.0.0.1:${port}`;
+const browserEnv = {
+  ...process.env,
+  PATH: `/home/linuxbrew/.linuxbrew/bin:${process.env.PATH ?? ""}`,
+};
+
+async function browser(...args) {
+  return execFileAsync("agent-browser", args, { env: browserEnv });
+}
 
 try {
-  await execFileAsync("agent-browser", ["set", "viewport", "900", "760"]);
+  await browser("set", "viewport", "900", "760");
+
+  // 1. Capture the 3 static state screenshots from the real Worker renderer.
   for (const [route, file] of [
-    ["/interview", "interview-ui-questions.png"],
-    ["/unconfirmed", "interview-ui-unconfirmed.png"],
-    ["/opened", "interview-ui-pr-opened.png"],
+    ["/updates/tu_demo_questions", "interview-ui-questions.png"],
+    ["/updates/tu_demo_unconfirmed", "interview-ui-unconfirmed.png"],
+    ["/updates/tu_demo_pr_opened", "interview-ui-pr-opened.png"],
   ]) {
-    await execFileAsync("agent-browser", ["open", `${base}${route}`]);
-    await execFileAsync("agent-browser", [
-      "screenshot",
-      "--full",
-      join(outDir, file),
-    ]);
+    await browser("open", `${base}${route}`);
+    const { stdout: errs } = await browser("errors");
+    if (errs.trim()) {
+      throw new Error(`Browser JS errors on ${route}: ${errs.trim()}`);
+    }
+    await browser("screenshot", "--full", join(outDir, file));
   }
+
+  // 2. Record the real end-to-end Interview UI walkthrough (validation error ->
+  //    correction -> submission -> real UI_JS status polling -> PR opened).
+  const videoPath = join(outDir, "interview-ui-walkthrough.webm");
+  await browser("open", `${base}/updates/tu_demo_flow`);
+  await browser("record", "restart", videoPath, "--fps", "15", "--cursor");
+  await delay(600);
+
+  // Select Yes for otel_tracing and submit an invalid linux_runner to show validation.
+  await browser("check", 'input[name="otel_tracing"][value="true"]');
+  await browser("fill", 'input[name="linux_runner"]', "invalid runner!");
+  await delay(400);
+  await browser("click", 'button[type="submit"].primary');
+  await delay(1000);
+
+  // Correct linux_runner and submit again; UI_JS polls /status and reloads to PR #42.
+  await browser("fill", 'input[name="linux_runner"]', "ubuntu-latest");
+  await delay(400);
+  await browser("click", 'button[type="submit"].primary');
+  await delay(3500);
+
+  const { stdout: flowErrs } = await browser("errors");
+  if (flowErrs.trim()) {
+    throw new Error(`Browser JS errors during walkthrough: ${flowErrs.trim()}`);
+  }
+  await browser("record", "stop");
 } finally {
   try {
-    await execFileAsync("agent-browser", ["close"]);
+    await browser("record", "stop");
+  } catch {
+    // ignore
+  }
+  try {
+    await browser("close");
   } catch {
     // ignore
   }
   server.close();
 }
-console.log("Captured Interview UI screenshots into public/docs/release/");
+
+console.log(
+  "Captured Interview UI screenshots and walkthrough recording into public/docs/release/",
+);
