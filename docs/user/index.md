@@ -18,4 +18,5 @@ description: Learn, use and look up intentional, the release command line tool, 
 Intentional Release takes a tagged version from your repository to everywhere your users get it. It is in early preview.
 
 - [Adopt a repository](release/adopt.md) from a short interview, and [run your own workflows as release hooks](release/hooks.md).
+- [Sign your Windows programs](release/sign-windows.md), [choose your runners](release/choose-runners.md), [use a merge queue](release/merge-queues.md) and [trace your releases](release/trace-releases.md).
 - Look up [the release chain template](release/release-chain.md): the files it writes and the actions you provide.
