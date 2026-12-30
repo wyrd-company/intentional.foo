@@ -41,7 +41,13 @@ queue_rules:
       - check-success = CI
 ```
 
-To keep batches with that answer, set `merge_method: fast-forward` instead, and let Mergify, and the account in `merge_bot_account` if you use one, bypass the rule that requires a pull request. See [Mergify's guide to GitHub rulesets](https://docs.mergify.com/merge-queue/github-rulesets/).
+To keep batches with that answer, set `merge_method: fast-forward` instead. Mergify then moves the default branch itself, so the rule that requires a pull request must let it:
+
+1. Open each ruleset that requires a pull request on the default branch.
+2. Under **Bypass list**, add Mergify's GitHub App with the mode **Exempt**. **For pull requests only** is not enough, because it still blocks an update that comes without a pull request.
+3. If you set `merge_bot_account`, add that account in the same way.
+
+With classic branch protection, let them bypass required pull requests there. See [Mergify's guide to GitHub rulesets](https://docs.mergify.com/merge-queue/github-rulesets/).
 
 ## GitHub's merge queue
 

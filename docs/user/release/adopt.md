@@ -84,7 +84,7 @@ When you select a deployment target, the interview also asks **Gate deployments 
 
 Then the interview asks:
 
-- With a Windows build in the GitHub Release, "How are the Windows programs in the GitHub Release signed?" (`windows_signing`, default `none`). See [Sign Windows programs](sign-windows.md).
+- With a Windows build in the GitHub Release, "How are the Windows programs in the GitHub Release signed?" (`windows_signing`, default `none`). A private or internal repository needs GitHub Pro, Team or Enterprise to sign, whatever approval path it uses. See [Sign Windows programs](sign-windows.md).
 - "Announce each release once every target serves it?", and if so, "Which action announces the release?"
 - The workflows of your own to run in each release as release hooks. Enter one line per hook, up to 33 hooks with a deployment target or 34 otherwise, as described in [Run your workflows as release hooks](hooks.md).
 - "Send a trace of each release to an OpenTelemetry collector?" (`otel_tracing`, default No). See [Trace releases](trace-releases.md).

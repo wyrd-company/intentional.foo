@@ -8,7 +8,11 @@ early-preview: true
 
 Windows warns people about a program that no known publisher signed. The release chain can sign the programs of your Windows builds with Azure Artifact Signing, which was called Trusted Signing. `build.yml` signs them before any other job reads them, so `SHA256SUMS`, build attestations and your Scoop, WinGet, Chocolatey and npm packages are all made from the signed files. `smoke.yml` then checks every signature on Windows before anything is published.
 
-You need the `github-release` target with at least one Windows build, and an Azure subscription.
+You need:
+
+- the `github-release` target with at least one Windows build;
+- an Azure subscription;
+- a public repository, or a private or internal one on GitHub Pro, Team or Enterprise. The signing job depends on an environment with a tag rule and variables of its own, which GitHub Free offers only in public repositories. A private repository on GitHub Free cannot sign this way, even when it uses service approval.
 
 ## Set up Azure
 
@@ -106,12 +110,18 @@ Get-AuthenticodeSignature .\app.exe | Format-List Status, SignerCertificate, Tim
 
 ## When signing fails
 
-A failed signature stops the release before anything is public. Fix the cause and [re-run the failed jobs](recover-standalone.md#retry-the-failed-jobs).
+A failed signature stops the release before anything is public. What to do next depends on where the fix is, because a rerun uses the tagged commit:
 
-| The run says | Do this |
-| --- | --- |
-| **Sign in to Azure** fails and names no matching federated identity | Compare the credential's three claims with the subject and workflow in the error. |
-| **Sign the programs** fails with HTTP 403 | Check that the identity has the signer role on this certificate profile, and that the endpoint is the account's own region. |
-| `its signature is UnknownError` | Windows does not trust the certificate. Check that the certificate profile's type is **Public Trust**. |
-| `its publisher is '…', not '…'` | Correct `windows_signing_publisher_cn`, or choose the profile you meant. |
-| `gives a checksum of … from before it was signed` | Stop your build action from writing that checksum. |
+- **Retry:** the fix is in Azure or in the GitHub environment. [Re-run the failed jobs](recover-standalone.md#retry-the-failed-jobs).
+- **New version:** the fix is in the repository, such as an interview answer or your build action. A rerun would fail again. [Ship the fix in a newer version](recover-standalone.md#ship-a-fix-in-a-newer-version).
+
+| The run says | Fix | Then |
+| --- | --- | --- |
+| **Sign in to Azure** fails and names no matching federated identity | Compare the credential's three claims with the subject and workflow in the error, and correct the credential. | Retry |
+| `Ensure 'client-id' and 'tenant-id' are supplied`, or the same for `subscription-id` | Set the environment's three variables. | Retry |
+| **Sign the programs** fails with HTTP 403 | Give the identity the signer role on this certificate profile. | Retry |
+| **Sign the programs** fails with HTTP 403, and the identity has that role | Correct `windows_signing_endpoint` to the account's own region. | New version |
+| `its signature is UnknownError` | Windows does not trust the certificate. Create a **Public Trust** certificate profile, and name it in `windows_signing_certificate_profile`. | New version |
+| `its publisher is '…', not '…'` | Correct `windows_signing_publisher_cn`, or name the profile you meant. | New version |
+| `gives a checksum of … from before it was signed` | Stop your build action from writing that checksum. | New version |
+| `wrote no program to sign`, or a format or archive the chain refuses | Change what your build action writes, or leave the build out of `windows_signing_builds`. | New version |

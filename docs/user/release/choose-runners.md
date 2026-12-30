@@ -44,6 +44,8 @@ gh api --paginate "repos/<owner>/<repository>/actions/runs/<run-id>/jobs" \
 
 **Prepare the staged files**, or **Read the version** in a rehearsal, shows your runner's name and label.
 
+If a release's job waits for a runner or fails on it, give the repository access to the runner or fix it at the provider, then [re-run the failed jobs](recover-standalone.md#retry-the-failed-jobs). A wrong label is in the tagged commit, so a rerun asks for it again. Cancel the run if it is still waiting, and [ship the corrected answer in a newer version](recover-standalone.md#ship-a-fix-in-a-newer-version).
+
 ## What stays where it is
 
 Some jobs do not move:

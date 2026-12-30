@@ -19,6 +19,17 @@ A run that ends in `startup_failure` cannot be retried because no jobs started. 
 
 GitHub allows up to 50 reruns within 30 days of the original run. A rerun can also fail if a required artifact has expired or the staged draft was changed. Keep [artifact and log retention](adopt.md#commit-and-set-up) at 30 days or more.
 
+## Ship a fix in a newer version
+
+A rerun uses the tagged commit, with the workflows, interview answers and actions it holds. A change you merge later does not reach it, so a retry repeats the failure. Retry only when the fix is outside the repository, such as a role, a registry setting or a secret.
+
+When the fix is in the repository:
+
+1. Merge the fix into the default branch, with a change intent for a release unit that the failed release carries. To change an interview answer, [update the template with `--reanswer`](adopt.md#update-the-template).
+2. [Abandon the release](#abandon-the-release). That starts **Version**, which cuts a newer version from the pending intents. On the release pull request route, it updates the release pull request, and you merge it.
+
+The failed version's tag, and anything it already published, stay in place.
+
 ## Recover a PyPI or NuGet publish
 
 - **PyPI (`publish-pypi.yml`).** If `publish` failed because the Trusted Publisher was missing or named the wrong workflow/environment, update the Trusted Publisher on PyPI (or TestPyPI) to name `publish-pypi.yml` (and the approval environment on `github-environment`), then choose **Re-run failed jobs**. Files PyPI already serves with the staged SHA-256 are skipped automatically. If `served` timed out waiting for PEP 691 propagation, **Re-run failed jobs** retries `served` alone without uploading again. If PyPI lists a staged file with different bytes or as yanked, yank the release on PyPI, [abandon the release](#abandon-the-release) and ship a newer version.
