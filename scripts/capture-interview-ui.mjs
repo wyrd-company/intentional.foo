@@ -270,6 +270,7 @@ const server = createServer(async (req, res) => {
       flowSession = {
         ...PR_OPENED_SESSION,
         sessionId: "tu_demo_flow",
+        round: 1,
       };
     }
     res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
@@ -332,11 +333,12 @@ try {
   await browser("click", 'button[type="submit"].primary');
   await delay(1000);
 
-  // Correct linux_runner and submit again; UI_JS polls /status and reloads to PR #42.
+  // Correct linux_runner and submit again; UI_JS polls /status (after 4s) and reloads to PR #42.
   await browser("fill", 'input[name="linux_runner"]', "ubuntu-latest");
   await delay(400);
   await browser("click", 'button[type="submit"].primary');
-  await delay(3500);
+  await browser("wait", "--text", "Open Pull Request #42");
+  await delay(1500);
 
   const { stdout: flowErrs } = await browser("errors");
   if (flowErrs.trim()) {
