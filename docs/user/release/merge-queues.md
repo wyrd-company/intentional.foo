@@ -12,7 +12,7 @@ This page applies when your default branch [takes changes only through pull requ
 
 ## Mergify
 
-Add the condition `head != intentional-release/next` wherever your `.mergify.yml` queues, merges or updates pull requests. For example, in a configuration that queues each approved pull request:
+Match the release pull request by its branch. Add the condition `head != intentional-release/next` wherever your `.mergify.yml` queues, merges or updates pull requests. For example, in a configuration that queues each approved pull request, which needs [Merge Protections](https://docs.mergify.com/merge-protections/setup/) turned on for the repository:
 
 ```yaml
 merge_protections_settings:
@@ -50,9 +50,11 @@ To keep batches with that answer, set `merge_method: fast-forward` instead, and 
 3. Add `merge_group` to your own workflows whose checks are required. The chain's required checks, `Release contents` and `Cargo config`, already report on it.
 4. Do not require the [rehearsal](release-chain.md#rehearsal)'s checks. It does not run for the queue, so the queue would wait for them.
 
-## Match the release pull request by label
+## Label the release pull request
 
-To match the release pull request by label as well as by branch, create the label in the repository, then enter it for "Which labels does the release pull request get?" (`release_pr_labels`). Separate several with commas. `version.yml` adds them each time it updates the pull request, and fails its run if a label does not exist.
+To mark the release pull request for people or for other rules, create the label in the repository, then enter it for "Which labels does the release pull request get?" (`release_pr_labels`). Separate several with commas. `version.yml` adds them each time it updates the pull request, and fails its run if a label does not exist.
+
+Do not rely on a label to keep the release pull request out of a queue. `version.yml` can add it only once the pull request is open, so a queue could take the pull request first. A rule can match the label in addition to the branch, never in place of it.
 
 ## Tap and bucket pull requests
 
@@ -61,15 +63,38 @@ When your Homebrew tap or Scoop bucket [takes pull requests only](release-chain.
 | The tap or bucket uses | Merge mode | Also |
 | --- | --- | --- |
 | No queue, or GitHub's merge queue | `github-auto-merge` (default) | Turn on **Allow auto-merge** in its settings. The release then asks GitHub to merge the pull request, which puts it in the queue. A label alone does not. |
-| Mergify | `none` | Have Mergify match the branch or a label, as below. |
+| Mergify | `none` | [Set Mergify up in the tap or bucket](#set-mergify-up-in-a-tap-or-bucket). |
 | A person | `none` | Nothing. |
 
-The answers are `homebrew_pull_request_merge_mode` and `homebrew_pull_request_labels`, and `scoop_pull_request_merge_mode` and `scoop_pull_request_labels`. In a tap that Mergify manages:
+The answers are `homebrew_pull_request_merge_mode` and `homebrew_pull_request_labels`, and `scoop_pull_request_merge_mode` and `scoop_pull_request_labels`.
 
-```yaml
-merge_protections_settings:
-  auto_merge_conditions:
-    - head ~= ^intentional-release/
-```
+### Set Mergify up in a tap or bucket
+
+With `none`, the release opens the pull request and asks nobody to merge it. Mergify merges it only when all of this is set up in the tap or bucket itself:
+
+1. Install [Mergify's GitHub App](https://docs.mergify.com/integrations/github/) on the repository.
+2. In [Mergify's dashboard](https://dashboard.mergify.com), open **Merge Protections** and turn it on for the repository.
+3. Add a protection rule that covers the pull request, and say which pull requests merge themselves. Without Mergify's queue, a pull request that no rule of yours covers never merges. In `.mergify.yml`:
+
+   ```yaml
+   merge_protections:
+     - name: Checks pass
+       if:
+         - base = main
+       success_conditions:
+         - check-success = test
+
+   merge_protections_settings:
+     auto_merge_conditions:
+       - head ~= ^intentional-release/
+   ```
+
+   Replace `main` with the default branch and `test` with a check the repository runs on pull requests, with one line for each check you rely on. The rule takes effect once it is on the default branch.
+4. Keep the repository's own required checks and reviews in its branch rules. Mergify then merges only what they allow, as long as you do not let it bypass them. If a review is required, someone must still approve each pull request.
+5. Require the check `Mergify Merge Protections` in the same rules, with Mergify's GitHub App as its source. Nobody can then merge past your rule by hand.
+
+If the repository uses Mergify's queue, the same `auto_merge_conditions` puts the pull request in the queue. It must also meet the `queue_conditions` of one of your `queue_rules`.
+
+To match a label instead of the branch, enter it for the tap's or bucket's labels and use `label = <name>` in `auto_merge_conditions`.
 
 A label the tap does not have is a warning in the release's run. The pull request is still open: create the label and add it by hand.

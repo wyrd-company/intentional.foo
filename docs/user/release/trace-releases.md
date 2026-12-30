@@ -22,7 +22,13 @@ Tracing runs in a workflow of its own, `otel-trace.yml`, once a release run comp
 
 The collector must accept OTLP as JSON. GitHub starts `otel-trace.yml` from your default branch, so merge the template's change before you expect a trace.
 
-After the next release, open its **Release telemetry** run in **Actions**. It prints the trace's ID and how many spans it sent.
+## Check that a trace arrived
+
+After the next release, open its **Release telemetry** run in **Actions**. The run is green even when the collector refuses the trace, so read its steps:
+
+1. **Trace the run** prints the trace's ID and how many spans it collected. Nothing is sent yet.
+2. **Send the trace to the collector** prints `Exported the trace.` when the collector accepted it. A warning there says why it did not, or how many spans it refused.
+3. Find the trace in your collector by its ID.
 
 ## What a trace holds
 

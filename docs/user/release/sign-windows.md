@@ -12,7 +12,7 @@ You need the `github-release` target with at least one Windows build, and an Azu
 
 ## Set up Azure
 
-1. [Create an Artifact Signing account and a certificate profile](https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart). Microsoft validates your identity first, which can take days. Note the account's name, its **Account URI** and the profile's name.
+1. [Create an Artifact Signing account and a certificate profile](https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart). Choose the profile type **Public Trust**. Windows does not trust a **Public Trust Test** or **Private Trust** profile by default, so the release's signature checks refuse one and stop the release. See [Microsoft's trust models](https://learn.microsoft.com/en-us/azure/artifact-signing/concept-trust-models). Microsoft validates your identity before it issues the profile, which can take days. Note the account's name, its **Account URI** and the profile's name.
 2. Register an application in Microsoft Entra ID, or create a user-assigned managed identity. Note its client ID and its tenant ID, and your subscription ID.
 3. On the certificate profile, and nowhere wider, give that identity the role **Artifact Signing Certificate Profile Signer**. Some tenants still list it as **Trusted Signing Certificate Profile Signer**.
 
@@ -74,7 +74,7 @@ A repository created, renamed or transferred after 15 July 2026 has numeric IDs 
 | Which GitHub environment does the signing job enter? (`windows_signing_environment`) | `windows-signing` |
 | What is the signing account's endpoint? (`windows_signing_endpoint`) | The **Account URI**, such as `https://eus.codesigning.azure.net/` |
 | What is the signing account's name? (`windows_signing_account`) | The account's name |
-| Which certificate profile signs? (`windows_signing_certificate_profile`) | The profile's name |
+| Which certificate profile signs? (`windows_signing_certificate_profile`) | The Public Trust profile's name |
 | Which publisher name must the signatures carry? (`windows_signing_publisher_cn`) | Optional. The common name on the certificate, such as `Example Company LLC`. The release then refuses a program signed under any other name. |
 
 If your organization allows only selected actions, allow `azure/login@*` and `azure/artifact-signing-action@*`.
@@ -88,7 +88,9 @@ A signed build fails when:
 - it has no program to sign;
 - it has a file in a format the chain cannot open or sign, such as `.7z`, `.tar.xz` or `.msixbundle`;
 - an archive holds a link, an encrypted file, or a path outside the archive;
-- your build action writes its own checksum of a file that signing changes. Leave checksums to the release's `SHA256SUMS`.
+- another file of the build holds the SHA-256 or SHA-512 checksum, in hexadecimal, of a file from before it was signed.
+
+Have your build action write no checksums, and leave them to the release's `SHA256SUMS`, which covers the signed files. The chain looks for old checksums only in files of up to 1 MiB, and does not recognize another algorithm or encoding such as Base64. A checksum it misses is published wrong.
 
 ## Check the result
 
@@ -110,5 +112,6 @@ A failed signature stops the release before anything is public. Fix the cause an
 | --- | --- |
 | **Sign in to Azure** fails and names no matching federated identity | Compare the credential's three claims with the subject and workflow in the error. |
 | **Sign the programs** fails with HTTP 403 | Check that the identity has the signer role on this certificate profile, and that the endpoint is the account's own region. |
+| `its signature is UnknownError` | Windows does not trust the certificate. Check that the certificate profile's type is **Public Trust**. |
 | `its publisher is '…', not '…'` | Correct `windows_signing_publisher_cn`, or choose the profile you meant. |
 | `gives a checksum of … from before it was signed` | Stop your build action from writing that checksum. |

@@ -22,14 +22,31 @@ The release chain's Linux jobs run on GitHub's `ubuntu-latest` by default. You c
    ```yaml
    self-hosted-runner:
      labels:
-       - blacksmith-4vcpu-ubuntu-2404
+       - "blacksmith-4vcpu-ubuntu-2404"
    ```
 
-4. Run [the rehearsal](release-chain.md#rehearsal) from the **Actions** tab to try the runner before a release needs it.
+4. Check the runner, as below.
 
 The runner needs `bash`, `git`, `jq`, Python 3, `gh` and Docker, as GitHub's Ubuntu runners have.
 
-Some jobs stay where they are:
+## Check the runner
+
+If you publish a GitHub Release and [rehearse its builds](release-chain.md#rehearsal), run **Release rehearsal** from the **Actions** tab. It uses the runner before a release needs it.
+
+Without a rehearsal, for example when you publish only to npm or PyPI or deploy a site, no other run uses the runner before a release does. Try the answers first in a test repository that releases to a test destination, such as TestPyPI. If you have none, check the first release that uses the runner. A job that fails there stops the release before anything is public, because these jobs run before the publishers.
+
+In either case, list where each job of the finished run ran:
+
+```sh
+gh api --paginate "repos/<owner>/<repository>/actions/runs/<run-id>/jobs" \
+  --jq '.jobs[] | [.name, .runner_name, (.labels | join(","))] | @tsv'
+```
+
+**Prepare the staged files**, or **Read the version** in a rehearsal, shows your runner's name and label.
+
+## What stays where it is
+
+Some jobs do not move:
 
 - The runners you name for each GitHub Release and PyPI build. To move a build, change its line in `github_release_builds` or `pypi_builds`.
 - Windows and macOS jobs.
