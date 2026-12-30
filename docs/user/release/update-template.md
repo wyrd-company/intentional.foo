@@ -24,6 +24,8 @@ The release chain can check for newer stable `release-chain` releases and open a
    - **Recommended — dedicated Template Updater GitHub App:** Create a GitHub App with **Contents** (Read and write), **Workflows** (Read and write), and **Pull requests** (Read and write) permissions installed on the repository. Under **Settings** → **Secrets and variables** → **Actions**, set the variable `TEMPLATE_UPDATE_APP_ID` to the App ID and the secret `TEMPLATE_UPDATE_APP_PRIVATE_KEY` to its private key.
    - **App-free alternative — repository-scoped fine-grained PAT:** Create a fine-grained personal access token restricted to this repository with **Contents** (Read and write), **Workflows** (Read and write), and **Pull requests** (Read and write) permissions, and save it as the Actions secret `TEMPLATE_UPDATE_TOKEN`. Rotate it before expiration.
 
+`update-template.yml` delays minting or reading this workflow-write credential until Toha has completed a clean apply and the Git index matches only `merge.changes` plus `.toha.json`. Already-current, interview-required, and conflicted runs never mint or receive the write token.
+
 ## Turn automated updates on
 
 1. [Run the interview](adopt.md#run-the-interview) or [update the template with `--reanswer`](adopt.md#update-the-template) and answer **Yes** to `template_updates`.
@@ -34,7 +36,7 @@ When `template_updates` is enabled, `update-template.yml` is reserved by the tem
 
 ## Standalone mode
 
-In standalone mode (`template_update_ui: false`), `update-template.yml` runs on a weekly Monday schedule and via manual `workflow_dispatch` (accepting an optional `target_version` input that bypasses the 24-hour cooldown). It never contacts `release.intentional.foo` and does not require installing the Intentional Release GitHub App.
+In standalone mode (`template_update_ui: false`), `update-template.yml` runs on a weekly Monday schedule and via manual `workflow_dispatch` on the default branch (accepting an optional `target_version` input that bypasses the 24-hour cooldown). It never contacts `release.intentional.foo` and does not require installing the Intentional Release GitHub App.
 
 - **No new questions and clean merge:** `update-template.yml` peels the `release-chain@<version>` tag to its 40-character commit SHA, verifies the pinned Toha binary by SHA-256, applies the update on `intentional-release/template-update`, stages every file in `merge.changes` plus `.toha.json`, and opens or updates a pull request titled `chore(release-chain): update template to <version>`. Normal CI checks and branch protection govern merging.
 - **New interview questions:** `update-template.yml` does not modify the repository. It opens or updates a single tracking issue labeled `template-update` (via `GITHUB_TOKEN` `issues: write`, or writes to the run's Job Summary when Issues are disabled) listing the new question prompts and the exact commit-resolved `toha apply ... --update` command to run locally.
@@ -43,19 +45,37 @@ In standalone mode (`template_update_ui: false`), `update-template.yml` runs on 
 
 In service-driven mode (`template_update_ui: true`), `update-template.yml` omits `on: schedule` so opted-in repositories run zero idle cron jobs.
 
-1. Install the **Intentional Release** GitHub App (`intentional-release[bot]`, which holds only **Actions: write**, **Checks: write**, and **Metadata: read** — never code or workflow write access) on the repository. The repository's owner account ID must be in the service's allowlist.
-2. When you merge `.github/workflows/update-template.yml` or `.toha.json` to the default branch, the lightweight `register-subscription` job (`id-token: write` alone, zero checkout, zero secrets) registers the repository for push-based release fan-out.
-3. If `register-subscription` runs before the App is installed (or after an App reinstall or repository re-add, which resets the subscription), it writes instructions to the Job Summary. Install or restore the App and run **Update release-chain template** once via `workflow_dispatch` to activate fan-out.
+### Register and subscribe the repository
+
+App registration and template-update subscription are separate steps:
+
+1. **Install the App on an allowlisted account:** Install the [Intentional Release GitHub App](https://github.com/apps/intentional-release) (`intentional-release[bot]`, which holds only **Actions: write**, **Checks: write**, and **Metadata: read** — never code or workflow write access) on the repository. If you installed the App *before* your owner account was added to the service allowlist, the service discarded the original installation webhook and running `update-template.yml` alone still returns `403 unregistered-repository`; remove and re-add the repository (or reinstall the App) as described in [Adopt a repository](adopt.md#set-up-approval) first.
+2. **Subscribe via push or manual dispatch:** Once the App is registered on an allowlisted account, merging `.github/workflows/update-template.yml` or `.toha.json` to the default branch runs the lightweight `register-subscription` job (`id-token: write` alone, zero checkout, zero secrets) and subscribes silently. Reinstalling the App or re-adding a repository resets the subscription and does not trigger `register-subscription` on its own; run **Update release-chain template** once via `workflow_dispatch` on the default branch to activate push-based release fan-out.
+
+### Answer new questions in the Interview UI
 
 When a new `release-chain` release adds interview questions:
 
-1. `update-template.yml` creates an Interview UI session on `release.intentional.foo` and opens or updates the repository's `template-update` tracking issue (or Job Summary) with a link to `https://release.intentional.foo/updates/<session_id>`.
-2. A maintainer with write or admin permission on the repository opens the link, signs in with GitHub OAuth, and answers only the newly added or changed questions.
-3. Submitting the form dispatches `update-template.yml` with only `{ session_id, dispatch_nonce }` (raw answers never pass through `workflow_dispatch` inputs). The workflow fetches the accumulated answers over OIDC, re-probes Toha for any conditional follow-up questions (advancing to round 2 in the browser if needed), or applies the update and opens the pull request crediting the maintainer.
+1. `update-template.yml` creates an Interview UI session on `release.intentional.foo` and opens or updates the repository's `template-update` tracking issue (or Job Summary if Issues are disabled) with a link to `https://release.intentional.foo/updates/<session_id>`. If session creation is refused (`403`) or exhausts retries (`503`), the tracking issue or Job Summary omits the browser link and instead prints the refusal reason, the pending question prompts, and the commit-pinned `toha apply ... --update` command to run locally.
+2. A maintainer with write or admin permission on the repository opens the link, signs in with GitHub OAuth, and answers only the newly added or changed questions. Validation errors keep entered values in place with an alert summary and inline field guidance:
+
+![Interview UI form showing the pending template update questions for example/service-app with an inline validation error on linux_runner](/docs/release/interview-ui-questions.png)
+
+3. Submitting the form dispatches `update-template.yml` on the default branch with only `{ session_id, dispatch_nonce }` (raw answers never pass through `workflow_dispatch` inputs). The workflow fetches the accumulated answers over OIDC, re-probes Toha for any conditional follow-up questions (advancing to round 2 in the browser if needed), or applies the update and opens the pull request crediting the maintainer:
+
+![Interview UI completion view showing Pull Request #42 opened by octocat with the changed files table](/docs/release/interview-ui-pr-opened.png)
+
+To regenerate these synthetic Interview UI screenshots after UI changes, run `node scripts/capture-interview-ui.mjs`.
 
 ## Manage subscriptions and opt out
 
-To check subscription status or inspect recent release fan-out dispatches directly, open:
+To check subscription status or inspect recent release fan-out dispatches directly, look up your repository's positive decimal numeric ID:
+
+```console
+gh api repos/OWNER/REPO --jq .id
+```
+
+Substitute that number for `<repository_id>` in the management URL:
 
 ```text
 https://release.intentional.foo/updates/subscriptions/<repository_id>
@@ -65,12 +85,17 @@ After signing in with GitHub (requiring live write or admin collaborator permiss
 
 To switch a repository from `template_update_ui: true` back to standalone mode (`template_update_ui: false`) while keeping `intentional-release[bot]` installed for service approvals:
 
-1. Run **Update release-chain template** via `workflow_dispatch` with `action` set to `unsubscribe` (which calls `DELETE /v1/template-updates/subscriptions` and skips registration and update probing), or unsubscribe from `https://release.intentional.foo/updates/subscriptions/<repository_id>`.
+1. Run **Update release-chain template** via `workflow_dispatch` on the default branch with `action` set to `unsubscribe` (which calls `DELETE /v1/template-updates/subscriptions` and skips registration and update probing), or unsubscribe from `https://release.intentional.foo/updates/subscriptions/<repository_id>`.
 2. Update the template with `--reanswer` to set `template_update_ui: false` and merge the resulting standalone workflow.
 
 ## Recovery
 
-- **Merge conflicts:** `update-template.yml` never commits or pushes conflict markers. When Toha reports merge conflicts, it discards the working tree and updates the `template-update` tracking issue (or Job Summary) with the conflicted file paths and the exact commit-resolved `toha apply ... --update` command to resolve locally.
-- **Rolling pull request protection:** If an open updater-owned pull request on `intentional-release/template-update` already targets a newer version, or targets the same version against the current `.toha.json`, `update-template.yml` leaves it untouched. If another branch without the updater marker occupies `intentional-release/template-update`, remove or rename that branch before re-running.
-- **Failed or unconfirmed interview dispatch:** If a browser submission's workflow dispatch fails or times out, inspect the repository's **Actions** tab (especially when marked unconfirmed), then click **Retry dispatch** on the session page (which preserves your answers) or run the local `toha apply ... --update` command shown on the page.
-- **Failed or unconfirmed release fan-out:** Open `https://release.intentional.foo/updates/subscriptions/<repository_id>` to see the failed or unconfirmed version, check **Actions** first when unconfirmed, and trigger **Update release-chain template** manually via `workflow_dispatch` with `target_version` set to that version.
+- **Merge conflicts:** `update-template.yml` never commits or pushes conflict markers. When Toha reports merge conflicts, it discards the working tree and updates the `template-update` tracking issue (or Job Summary) with each conflicted file path, its conflict kind, and the exact commit-resolved `toha apply ... --update` command to resolve locally.
+- **Rolling pull request protection:** If an open updater-owned pull request on `intentional-release/template-update` already targets a newer version, or targets the same version against the current `.toha.json`, `update-template.yml` leaves it untouched. If another branch without a corroborated updater marker occupies `intentional-release/template-update`, inspect or remove that branch before re-running.
+- **Stale, expired, or superseded sessions:** If `.toha.json` changed on the default branch (`stale`) or the 30-day session TTL elapsed (`expired`), run **Update release-chain template** again via `workflow_dispatch` on the default branch to start a fresh session. If a newer update pull request or interview session superseded the link (`superseded`), use the newer pull request or session instead.
+- **Failed or unconfirmed interview dispatch:** When a browser submission's workflow dispatch fails or times out without confirmation, the session page switches to the recovery view instead of refreshing:
+
+![Interview UI unconfirmed dispatch recovery view advising to check Actions first, with Retry dispatch button and local Toha CLI fallback command](/docs/release/interview-ui-unconfirmed.png)
+
+  Open the repository's **Actions** tab first when marked unconfirmed to verify no `Update release-chain template` run is already running (avoiding duplicate runs), then click **Retry dispatch** (which preserves your answers and mints a fresh `dispatch_nonce`) or run the local `toha apply ... --update` command shown on the page.
+- **Failed or unconfirmed release fan-out:** Open `https://release.intentional.foo/updates/subscriptions/<repository_id>` to see the failed or unconfirmed version, check **Actions** first when unconfirmed, and trigger **Update release-chain template** manually via `workflow_dispatch` on the default branch with `target_version` set to that version.
