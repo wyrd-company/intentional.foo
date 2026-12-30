@@ -246,7 +246,7 @@ To take a newer version of the template, run the same command with `--update`. T
 toha apply gh:wyrd-company/intentional-release#templates/release-chain . --update
 ```
 
-Add `--reanswer` to change your answers. Commit the changed files and `.toha.json` on your update branch.
+Add `--reanswer` to change your answers. Commit the changed files and `.toha.json` on your update branch. To open template update pull requests automatically (with an optional browser Interview UI for newly added questions), see [Automate template updates](update-template.md).
 
 If your `.toha.json` still records a `level` answer from the retired service chain, update to `release-chain` 0.2.0 first (`ca079fa07849a5c239b3b8e464dc177451561c45`), complete the transition setup steps it lists, commit the result, and then run `--update` again to move to the newest template. `release-chain` 0.3.0 no longer emits those transition setup steps.
 
