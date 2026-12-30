@@ -45,9 +45,11 @@ To keep batches with that answer, set `merge_method: fast-forward` instead. Merg
 
 1. Open each ruleset that requires a pull request on the default branch.
 2. Under **Bypass list**, add Mergify's GitHub App with the mode **Exempt**. **For pull requests only** is not enough, because it still blocks an update that comes without a pull request.
-3. If you set `merge_bot_account`, add that account in the same way.
+3. If you set `merge_bot_account`, add that account too, also as **Exempt**. A ruleset of an organization or enterprise does not offer single accounts, so add a team there whose only member is that account, and do not make the team secret, because GitHub does not offer secret teams. Do not add a role instead, because everyone who holds it could then skip the rule.
 
-With classic branch protection, let them bypass required pull requests there. See [Mergify's guide to GitHub rulesets](https://docs.mergify.com/merge-queue/github-rulesets/).
+See [Mergify's guide to GitHub rulesets](https://docs.mergify.com/merge-queue/github-rulesets/).
+
+With classic branch protection, an organization's repository can let the app and the account bypass required pull requests in the branch protection rule. A personal repository cannot, because GitHub offers that list only to organizations. There, check pull requests one at a time as shown above.
 
 ## GitHub's merge queue
 
