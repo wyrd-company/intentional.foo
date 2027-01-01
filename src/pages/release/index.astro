@@ -13,7 +13,7 @@ const component = componentById('intentional-release')!;
   <Hero>
     <p class="s-product">Intentional Release <span class="s-label">Early preview</span></p>
     <h1><span class="s-node" data-reach aria-hidden="true"></span>Stop writing release glue for every repository.</h1>
-    <p class="s-lede">Build from the tagged commit, smoke-test staged packages, live-verify pre-production Cloudflare environments, optionally pause for human approval, and publish the verified artifacts or deploy production’s staged bundle.</p>
+    <p class="s-lede">Build from the tagged commit, smoke-test staged packages, live-verify pre-production Cloudflare environments, optionally pause for human approval, and publish the verified artifacts or deploy to Cloudflare or GitHub Pages.</p>
     <div class="s-hero-form"><PreviewForm id="s-ep-hero" /></div>
     <p class="s-herolinks"><a href="/docs/release/adopt/">Read how to adopt a repository</a><a href="/">Start today with the intentional CLI</a></p>
   </Hero>
@@ -85,12 +85,12 @@ const component = componentById('intentional-release')!;
 
   <section class="s-sec" aria-labelledby="s-ships-h">
     <h2 id="s-ships-h"><span class="s-node" data-reach aria-hidden="true"></span>One chain for every target you ship.</h2>
-    <p class="s-body">Pick only the targets and gates each repository needs. Publish targets ship the smoke-tested artifacts in dependency order, and Cloudflare deployments verify pre-production environments before deploying production’s staged bundle.</p>
+    <p class="s-body">Pick only the targets and gates each repository needs. Publish targets ship the smoke-tested artifacts in dependency order, and deployments verify pre-production Cloudflare environments before production or publish to GitHub Pages, with optional infrastructure stall gates.</p>
     <dl class="s-caps">
       {capabilities.map((c) => (
         <div class="s-cap">
           <dt>{c.name}</dt>
-          <dd>{c.text} <a href={c.href}>{c.linkText}</a>.</dd>
+          <dd>{c.text} {c.links.map((l, i) => (<>{i > 0 && ' · '}<a href={l.href}>{l.text}</a></>))}.</dd>
         </div>
       ))}
     </dl>
