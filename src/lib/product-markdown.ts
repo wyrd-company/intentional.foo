@@ -61,7 +61,7 @@ function cliLines(): string[] {
     '',
     '## Ship it without writing release glue',
     '',
-    'Early preview. [Intentional Release](/release/index.md) builds, tests and publishes from that tag in one GitHub Actions run.',
+    'Early preview. [Intentional Release](/release/index.md) builds, tests, publishes and deploys from that tag through GitHub Actions.',
     '',
   ];
 }
@@ -72,7 +72,7 @@ function releaseLines(): string[] {
     '',
     '## Stop writing release glue for every repository',
     '',
-    'Build from the tagged commit, smoke-test staged packages, live-verify pre-production Cloudflare environments, optionally pause for human approval, and publish the verified artifacts or deploy production’s staged bundle.',
+    'Build from the tagged commit, smoke-test staged packages, live-verify pre-production Cloudflare environments, optionally pause for human approval, and publish the verified artifacts or deploy to Cloudflare or GitHub Pages.',
     '',
     '## See every step. Recover without starting over',
     '',
@@ -90,7 +90,7 @@ function releaseLines(): string[] {
     '',
     '## One chain for every target you ship',
     '',
-    'Pick only the targets and gates each repository needs. Publish targets ship the smoke-tested artifacts in dependency order, and Cloudflare deployments verify pre-production environments before deploying production’s staged bundle.',
+    'Pick only the targets and gates each repository needs. Publish targets ship the smoke-tested artifacts in dependency order, and deployments verify pre-production Cloudflare environments before production or publish to GitHub Pages, with optional infrastructure stall gates.',
     '',
     ...capabilities.map((c) => `- **${c.name}:** ${c.text}`),
     '',

@@ -38,7 +38,7 @@ export const components: Component[] = [
     repo: 'wyrd-company/intentional-release',
     path: '/release/',
     title: 'Intentional Release: stop writing release glue for every repository',
-    description: 'Intentional Release builds, tests, gates and publishes each tagged version through GitHub Actions — from package registries, containers and Linux repositories to Cloudflare Workers and static sites. Early preview.',
+    description: 'Intentional Release builds, tests, gates and publishes each tagged version through GitHub Actions — from package registries, containers and cross-platform package managers to Cloudflare Workers and static sites. Early preview.',
   },
 ];
 

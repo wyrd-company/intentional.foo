@@ -65,7 +65,7 @@ export const session = [
   { verb: 'add', cmd: 'intentional add --release-unit sample-library:minor --message "Add a user-visible capability."', note: 'Tell the reviewer what users will notice and how much it matters. The intent is a small Markdown file, committed with the code, so they can check one against the other.' },
   { verb: 'status', cmd: 'intentional status', note: 'See at any moment what is waiting and how significant the next release will be: pending intents, current versions from tags, next versions, any drift. Nothing is written.' },
   { verb: 'apply', cmd: 'intentional apply', note: 'At release time the descriptions are already written. One planned operation writes every manifest and changelog and consumes the intents. Preview it first with a dry run.' },
-  { verb: 'commit', cmd: 'git commit -am "chore: apply release"', note: 'Yours, with your message and your branch rules. Intentional never commits.', yours: true },
+  { verb: 'commit', cmd: 'git add -A && git commit -m "chore: apply release"', note: 'Yours, with your message and your branch rules. Intentional never commits.', yours: true },
   { verb: 'tag', cmd: 'intentional tag', note: 'The record of what was released. Each annotated tag binds the version, its commit and the plan digest, so anyone can check it later.' },
   { verb: 'push', cmd: 'git push --follow-tags', note: 'Yours too, and so are building and publishing, in the CI you already run.', yours: true },
 ];
