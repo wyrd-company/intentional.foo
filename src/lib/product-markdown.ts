@@ -61,7 +61,7 @@ function cliLines(): string[] {
     '',
     '## Ship it without writing release glue',
     '',
-    'Early preview. [Intentional Release](/release/index.md) builds, tests and publishes from that tag in one GitHub Actions run.',
+    'Early preview. [Intentional Release](/release/index.md) builds, tests, publishes and deploys from that tag in one GitHub Actions run.',
     '',
   ];
 }

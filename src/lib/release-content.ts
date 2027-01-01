@@ -12,15 +12,15 @@ export const dests = [
 export const capabilities = [
   {
     name: 'Package registries',
-    text: 'Publish to npm (including platform packages) and crates.io with GitHub Actions OIDC trusted publishing, then verify each registry serves the staged bytes.',
+    text: 'Publish to npm (including platform packages), crates.io, PyPI and NuGet with GitHub Actions OIDC trusted publishing, then verify each registry serves the staged bytes.',
     href: '/docs/release/release-chain/#package-registries',
     linkText: 'Package registries',
   },
   {
-    name: 'GitHub Releases & package indexes',
-    text: 'Publish clean GitHub Releases with multi-unit notes, update Homebrew taps directly or by pull request, and ship Linux packages to APT, RPM and AUR repositories.',
+    name: 'GitHub Releases & package managers',
+    text: 'Publish clean GitHub Releases with multi-unit notes, update Homebrew taps directly or by pull request, ship Linux packages to APT, RPM and AUR repositories, and publish Windows packages to Scoop, WinGet and Chocolatey with optional Authenticode signing.',
     href: '/docs/release/release-chain/#github-release',
-    linkText: 'GitHub Releases and taps',
+    linkText: 'GitHub Releases and package managers',
   },
   {
     name: 'Containers, Features & Actions',
@@ -29,8 +29,8 @@ export const capabilities = [
     linkText: 'GHCR and Features',
   },
   {
-    name: 'Cloudflare Workers & static sites',
-    text: 'Stage a bundle per environment from the tagged commit, deploy and live-verify pre-production environments in order, then deploy production’s own staged bundle.',
+    name: 'Cloudflare Workers, static sites & Pages',
+    text: 'Stage a bundle per environment from the tagged commit, deploy and live-verify pre-production environments in order, deploy production’s own staged bundle, and ship GitHub Pages sites with optional infrastructure stall gates.',
     href: '/docs/release/deploy-cloudflare-worker/',
     linkText: 'Deploy a Cloudflare Worker',
   },
@@ -39,6 +39,18 @@ export const capabilities = [
     text: 'Hold production deployment and publishing for human review using GitHub environment reviewers or the optional approval service at release.intentional.foo on any GitHub plan.',
     href: '/docs/release/adopt/#set-up-approval',
     linkText: 'Set up approval',
+  },
+  {
+    name: 'Runners, merge queues & tracing',
+    text: 'Target custom or self-hosted GitHub Actions runners per OS, integrate with GitHub merge queues, and export OpenTelemetry traces for every release run.',
+    href: '/docs/release/choose-runners/',
+    linkText: 'Choose runners',
+  },
+  {
+    name: 'Automated template updates',
+    text: 'Keep generated release workflows current with rolling update pull requests, and answer newly added interview questions locally or in the optional browser Interview UI on release.intentional.foo.',
+    href: '/docs/release/update-template/',
+    linkText: 'Automate template updates',
   },
 ];
 export const questions = [
